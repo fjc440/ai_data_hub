@@ -16,6 +16,7 @@ __pycache__/
 *$py.class
 .nvmrc
 CLAUDE.md
+.claude
 # C extensions
 *.so
 
@@ -66,7 +67,7 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
-./claude
+
 
 # Translations
 *.mo
