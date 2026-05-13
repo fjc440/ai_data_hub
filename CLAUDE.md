@@ -30,6 +30,15 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 | Constants/URLs | `src/lib/constants.ts` |
 | i18n locales | `src/lib/i18n/locales/` |
 | Utility functions | `src/lib/utils/` |
+| Superpower plans | `src/superpowers/` |
+
+---
+
+## Superpower Workflow
+
+- All implementation plans and archives go in `src/superpowers/`.
+- When working on a Superpower task, generate or update the plan in `src/superpowers/implementation-plan.md` first.
+- Mark tasks as Done/In Progress/Pending in the plan as work progresses.
 
 ---
 

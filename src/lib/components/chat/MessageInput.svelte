@@ -1160,7 +1160,7 @@
 			<div
 				class="flex flex-col px-3 {($settings?.widescreenMode ?? null)
 					? 'max-w-full'
-					: 'max-w-6xl'} w-full"
+					: 'max-w-[768px]'} w-full"
 			>
 				<div class="relative">
 					{#if autoScroll === false && history?.currentId}
@@ -1197,7 +1197,7 @@
 			<div
 				class="{($settings?.widescreenMode ?? null)
 					? 'max-w-full'
-					: 'max-w-6xl'} px-2.5 mx-auto inset-x-0"
+					: 'max-w-[768px]'} px-2.5 mx-auto inset-x-0"
 			>
 				<div class="">
 					<input
@@ -1283,9 +1283,9 @@
 
 						<div
 							id="message-input-container"
-							class="flex-1 flex flex-col relative w-full shadow-lg rounded-3xl border {$temporaryChatEnabled
-								? 'border-dashed border-gray-100 dark:border-gray-800 hover:border-gray-200 focus-within:border-gray-200 hover:dark:border-gray-700 focus-within:dark:border-gray-700'
-								: ' border-gray-100/30 dark:border-gray-850/30 hover:border-gray-200 focus-within:border-gray-100 hover:dark:border-gray-800 focus-within:dark:border-gray-800'}  transition px-1 bg-white/5 dark:bg-gray-500/5 backdrop-blur-sm dark:text-gray-100"
+							class="flex-1 flex flex-col relative w-full rounded-[32px] border {$temporaryChatEnabled
+								? 'border-dashed border-[#e5e5e5] dark:border-gray-800 hover:border-[#d4d4d4] focus-within:border-[#d4d4d4] dark:hover:border-gray-700 dark:focus-within:border-gray-700'
+								: 'border-[#e5e5e5] dark:border-gray-850/30 hover:border-[#d4d4d4] focus-within:border-[#d4d4d4] dark:hover:border-gray-800 dark:focus-within:border-gray-800'} transition px-1 bg-white dark:bg-gray-500/5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:text-gray-100"
 							dir={$settings?.chatDirection ?? 'auto'}
 						>
 							{#if atSelectedModel !== undefined}

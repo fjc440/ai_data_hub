@@ -411,12 +411,12 @@
 	{#if confirmEdit}
 		<div
 			id="sidebar-chat-item"
-			class=" w-full flex justify-between rounded-xl px-[11px] py-[6px] {id === $chatId ||
+			class=" w-full flex justify-between rounded-xl px-3 py-[7px] text-[13px] {id === $chatId ||
 			confirmEdit
-				? 'bg-gray-100 dark:bg-gray-900 selected'
+				? 'bg-[#e5e5e5] dark:bg-gray-900 text-[#111] dark:text-white selected'
 				: selected
-					? 'bg-gray-100 dark:bg-gray-950 selected'
-					: 'group-hover:bg-gray-100 dark:group-hover:bg-gray-950'}  whitespace-nowrap text-ellipsis relative {generating
+					? 'bg-[#e5e5e5] dark:bg-gray-950 text-[#111] dark:text-white selected'
+					: 'text-[#676767] dark:text-gray-400 group-hover:bg-[#f0f0f0] group-hover:text-[#111] dark:group-hover:bg-gray-950 dark:group-hover:text-white'}  whitespace-nowrap text-ellipsis relative {generating
 				? 'cursor-not-allowed'
 				: ''}"
 		>
@@ -447,12 +447,12 @@
 	{:else}
 		<a
 			id="sidebar-chat-item"
-			class=" w-full flex justify-between rounded-xl px-[11px] py-[6px] {id === $chatId ||
+			class=" w-full flex justify-between rounded-xl px-3 py-[7px] text-[13px] {id === $chatId ||
 			confirmEdit
-				? 'bg-gray-100 dark:bg-gray-900 selected'
+				? 'bg-[#e5e5e5] dark:bg-gray-900 text-[#111] dark:text-white selected'
 				: selected
-					? 'bg-gray-100 dark:bg-gray-950 selected'
-					: ' group-hover:bg-gray-100 dark:group-hover:bg-gray-950'}  whitespace-nowrap text-ellipsis"
+					? 'bg-[#e5e5e5] dark:bg-gray-950 text-[#111] dark:text-white selected'
+					: 'text-[#676767] dark:text-gray-400 group-hover:bg-[#f0f0f0] group-hover:text-[#111] dark:group-hover:bg-gray-950 dark:group-hover:text-white'}  whitespace-nowrap text-ellipsis"
 			href="/c/{id}"
 			on:click={() => {
 				dispatch('select');
@@ -508,12 +508,6 @@
 				</div>
 			</div>
 
-			<!-- Time ago indicator -->
-			{#if createdAt && !mouseOver}
-				<div class="shrink-0 self-center text-[10px] text-gray-400 dark:text-gray-500 pl-2">
-					{formatTimeAgo(createdAt)}
-				</div>
-			{/if}
 		</a>
 	{/if}
 
