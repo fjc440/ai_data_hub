@@ -790,46 +790,46 @@
 				showSidebar.set(!$showSidebar);
 			}}
 		>
-		<div class="hidden pb-1.5">
-			<Tooltip
-				content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-				placement="right"
-			>
-			<button
-				class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {isWindows
-					? 'cursor-pointer'
-					: 'cursor-[e-resize]'}"
-				aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-			>
-				<div class=" self-center flex items-center justify-center size-9">
-					<img
-						src="/static/lenovo-logo.png"
-						class="sidebar-new-chat-icon size-6 group-hover:hidden"
-						alt=""
-					/>
+			<div class="hidden pb-1.5">
+				<Tooltip
+					content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+					placement="right"
+				>
+					<button
+						class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {isWindows
+							? 'cursor-pointer'
+							: 'cursor-[e-resize]'}"
+						aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+					>
+						<div class=" self-center flex items-center justify-center size-9">
+							<img
+								src="/static/lenovo-logo.png"
+								class="sidebar-new-chat-icon size-6 group-hover:hidden"
+								alt=""
+							/>
 
-					<Sidebar className="size-5 hidden group-hover:flex" />
-				</div>
-			</button>
-			</Tooltip>
-		</div>
+							<Sidebar className="size-5 hidden group-hover:flex" />
+						</div>
+					</button>
+				</Tooltip>
+			</div>
 
 			<div class="-mt-[0.5px]">
 				<div class="">
 					<Tooltip content={$i18n.t('New Chat')} placement="right">
-					<a
-						class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
-						href="/"
-						draggable="false"
-						on:click={async (e) => {
-							e.stopImmediatePropagation();
-							e.preventDefault();
+						<a
+							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
+							href="/"
+							draggable="false"
+							on:click={async (e) => {
+								e.stopImmediatePropagation();
+								e.preventDefault();
 
-							goto('/');
-							newChatHandler();
-						}}
-						aria-label={$i18n.t('New Chat')}
-					>
+								goto('/');
+								newChatHandler();
+							}}
+							aria-label={$i18n.t('New Chat')}
+						>
 							<div class=" self-center flex items-center justify-center size-9">
 								<Plus className="size-5" strokeWidth="1.5" />
 							</div>
@@ -839,17 +839,17 @@
 
 				<div>
 					<Tooltip content={$i18n.t('Search')} placement="right">
-					<button
-						class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
-						on:click={(e) => {
-							e.stopImmediatePropagation();
-							e.preventDefault();
+						<button
+							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
+							on:click={(e) => {
+								e.stopImmediatePropagation();
+								e.preventDefault();
 
-							showSearch.set(true);
-						}}
-						draggable="false"
-						aria-label={$i18n.t('Search')}
-					>
+								showSearch.set(true);
+							}}
+							draggable="false"
+							aria-label={$i18n.t('Search')}
+						>
 							<div class=" self-center flex items-center justify-center size-9">
 								<Search className="size-4.5" />
 							</div>
@@ -863,7 +863,7 @@
 						<div class="">
 							<Tooltip content={$i18n.t(meta.label)} placement="right">
 								<a
-							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
+									class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 									href={meta.href}
 									on:click={async (e) => {
 										e.stopImmediatePropagation();
@@ -1002,71 +1002,58 @@
 				: 'invisible'}"
 		>
 			<div
-				class="sidebar px-3 pt-3 pb-1 flex justify-between items-center text-gray-600 dark:text-gray-400 sticky top-0 z-10 -mb-3"
+				class="sidebar px-3 pt-3 pb-2 flex h-[52px] justify-between items-center text-gray-600 dark:text-gray-400 sticky top-0 z-10 -mb-2"
 			>
-			<a
-				class="flex items-center gap-2 no-drag-region min-w-0"
-				href="/"
-				draggable="false"
-				on:click={newChatHandler}
-			>
-				<div class="w-[36px] h-[36px] flex-shrink-0 flex items-center justify-center">
-					<img
-					src="/static/lenovo-logo.png"
-					class="w-full h-full object-contain"
-						alt="Lenovo"
-					/>
-				</div>
-				<div
-					id="sidebar-webui-name"
-					class="self-center text-[15px] font-semibold text-[#111] dark:text-white tracking-tight font-primary truncate"
+				<a
+					class="flex items-center gap-2 no-drag-region min-w-0"
+					href="/"
+					draggable="false"
+					on:click={newChatHandler}
 				>
-					AI Data Hub
-				</div>
-			</a>
-				<div class="hidden">
-				<Tooltip
-					content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-					placement="bottom"
-				>
-					<button
-						class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition {isWindows
-							? 'cursor-pointer'
-							: 'cursor-[w-resize]'}"
-						on:click={() => {
-							showSidebar.set(!$showSidebar);
-						}}
-						aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+					<div class="w-[36px] h-[36px] flex-shrink-0 flex items-center justify-center">
+						<img src="/static/lenovo-logo.png" class="w-full h-full object-contain" alt="Lenovo" />
+					</div>
+					<div
+						id="sidebar-webui-name"
+						class="self-center text-[15px] font-semibold text-[#111] dark:text-white tracking-tight font-primary truncate"
 					>
-						<div class=" self-center p-1.5">
-							<Sidebar />
-						</div>
-					</button>
-				</Tooltip>
-			</div>
+						AI Data Hub
+					</div>
+				</a>
+				<div class="hidden">
+					<Tooltip
+						content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+						placement="bottom"
+					>
+						<button
+							class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition {isWindows
+								? 'cursor-pointer'
+								: 'cursor-[w-resize]'}"
+							on:click={() => {
+								showSidebar.set(!$showSidebar);
+							}}
+							aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+						>
+							<div class=" self-center p-1.5">
+								<Sidebar />
+							</div>
+						</button>
+					</Tooltip>
+				</div>
 
 				<div
-				class="{scrollTop > 0
-					? 'visible'
-					: 'invisible'} sidebar-bg-gradient-to-b bg-linear-to-b from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mb-6"
+					class="{scrollTop > 0
+						? 'visible'
+						: 'invisible'} sidebar-bg-gradient-to-b bg-linear-to-b from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mb-6"
 				></div>
 			</div>
 
-			<div
-				class="relative flex flex-col flex-1 overflow-y-auto scrollbar-hidden pt-3 pb-3"
-				on:scroll={(e) => {
-					if (e.target.scrollTop === 0) {
-						scrollTop = 0;
-					} else {
-						scrollTop = e.target.scrollTop;
-					}
-				}}
-			>
-			<div class="pb-0">
-				<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
-					<a
-				id="sidebar-new-chat-button"
-					class="group grow flex items-center space-x-3 rounded-xl px-3 py-2 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
+			<div class="relative flex flex-col flex-1 min-h-0 overflow-hidden pt-2 pb-3">
+				<div class="pb-0">
+					<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
+						<a
+							id="sidebar-new-chat-button"
+							class="group grow flex h-10 items-center gap-3 rounded-xl px-3 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
 							href="/"
 							draggable="false"
 							on:click={newChatHandler}
@@ -1077,17 +1064,19 @@
 							</div>
 
 							<div class="flex flex-1 self-center translate-y-[0.5px]">
-								<div class=" self-center text-[13px] font-medium font-primary">{$i18n.t('New Chat')}</div>
+								<div class=" self-center text-[13px] font-medium font-primary">
+									{$i18n.t('New Chat')}
+								</div>
 							</div>
 
 							<HotkeyHint name="newChat" className=" group-hover:visible invisible" />
 						</a>
 					</div>
 
-				<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
-					<button
-				id="sidebar-search-button"
-					class="group grow flex items-center space-x-3 rounded-xl px-3 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
+					<div class="px-2 mt-3 flex justify-center text-gray-800 dark:text-gray-200">
+						<button
+							id="sidebar-search-button"
+							class="group grow flex h-9 items-center gap-3 rounded-xl px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
 							on:click={() => {
 								showSearch.set(true);
 							}}
@@ -1110,12 +1099,12 @@
 							{@const meta = getMenuItemMeta(itemId)}
 							{#if meta && isMenuItemVisible(itemId)}
 								<div
-									class="px-3 flex justify-center text-gray-800 dark:text-gray-200"
+									class="px-2 flex justify-center text-gray-800 dark:text-gray-200"
 									data-id={itemId}
 								>
 									<a
 										id="sidebar-{itemId}-button"
-										class="grow flex items-center space-x-3 rounded-xl px-3 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition"
+										class="grow flex h-9 items-center gap-3 rounded-xl px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
 										href={meta.href}
 										on:click={itemClickHandler}
 										draggable="false"
@@ -1350,13 +1339,13 @@
 					</Folder>
 				{/if}
 
-		<Folder
-			id="sidebar-chats"
-			className="px-2 mt-0.5"
-			name={$i18n.t('Recents')}
-			labelClassName="text-[11px] font-semibold text-[#999] uppercase tracking-wider"
-			chevron={false}
-			nonInteractive={true}
+				<Folder
+					id="sidebar-chats"
+					className="px-2 mt-2 flex-1 min-h-0 flex flex-col"
+					name={$i18n.t('Recents')}
+					labelClassName="text-[11px] font-semibold text-[#999] uppercase tracking-wider"
+					chevron={false}
+					nonInteractive={true}
 					on:change={async (e) => {
 						selectedFolder.set(null);
 					}}
@@ -1506,11 +1495,20 @@
 						</div>
 					{/if}
 
-					<div class=" flex-1 flex flex-col overflow-y-auto scrollbar-hidden">
+					<div
+						class="min-h-0 flex-1 flex flex-col overflow-y-auto scrollbar-hidden"
+						on:scroll={(e) => {
+							const target = e.currentTarget as HTMLDivElement;
+							if (target.scrollTop === 0) {
+								scrollTop = 0;
+							} else {
+								scrollTop = target.scrollTop;
+							}
+						}}
+					>
 						<div class="pt-1.5">
 							{#if $chats}
-							{#each $chats as chat, idx (`chat-${chat?.id ?? idx}`)}
-
+								{#each $chats as chat, idx (`chat-${chat?.id ?? idx}`)}
 									<ChatItem
 										className=""
 										id={chat.id}
@@ -1565,10 +1563,12 @@
 				</Folder>
 			</div>
 
-		<div class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#e5e5e5] dark:border-gray-800">
 			<div
-				class=" sidebar-bg-gradient-to-t bg-linear-to-t from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"
-			></div>
+				class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#e5e5e5] dark:border-gray-800"
+			>
+				<div
+					class=" sidebar-bg-gradient-to-t bg-linear-to-t from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"
+				></div>
 				<div class="flex flex-col font-primary">
 					{#if $user !== undefined && $user !== null}
 						<UserMenu
@@ -1586,7 +1586,9 @@
 								class=" flex items-center rounded-xl px-2 py-2 w-full hover:bg-[#f0f0f0] dark:hover:bg-gray-900/50 transition gap-3"
 							>
 								<div class=" self-center relative flex-shrink-0">
-									<div class="flex items-center justify-center size-7 rounded-full bg-[#111] dark:bg-white text-white dark:text-[#111] text-[11px] font-bold shrink-0">
+									<div
+										class="flex items-center justify-center size-7 rounded-full bg-[#111] dark:bg-white text-white dark:text-[#111] text-[11px] font-bold shrink-0"
+									>
 										{($user?.name ?? '').charAt(0).toUpperCase()}
 									</div>
 
@@ -1603,9 +1605,13 @@
 									{/if}
 								</div>
 								<div class="min-w-0 flex flex-col">
-									<div class="text-[13px] font-medium text-[#111] dark:text-white truncate">{$user?.name}</div>
+									<div class="text-[13px] font-medium text-[#111] dark:text-white truncate">
+										{$user?.name}
+									</div>
 									{#if $user?.email}
-										<div class="text-[11px] text-[#999] dark:text-gray-500 truncate">{$user.email}</div>
+										<div class="text-[11px] text-[#999] dark:text-gray-500 truncate">
+											{$user.email}
+										</div>
 									{/if}
 								</div>
 							</div>

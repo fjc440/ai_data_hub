@@ -12,6 +12,10 @@
 	export let placeholder = '';
 	export let value = '';
 	export let showClearButton = false;
+	export let className = 'px-1 mb-1 flex justify-center space-x-2 relative z-10';
+	export let inputClassName =
+		'w-full rounded-r-xl py-1.5 pl-2.5 text-sm bg-transparent dark:text-gray-300 outline-hidden';
+	export let iconClassName = 'self-center py-2 rounded-l-xl bg-transparent dark:text-gray-300';
 
 	export let onFocus = () => {};
 	export let onKeydown = (e) => {};
@@ -198,15 +202,15 @@
 	};
 </script>
 
-<div class="px-1 mb-1 flex justify-center space-x-2 relative z-10" id="search-container">
+<div class={className} id="search-container">
 	<div class="flex w-full rounded-xl" id="chat-search">
-		<div class="self-center py-2 rounded-l-xl bg-transparent dark:text-gray-300">
+		<div class={iconClassName}>
 			<Search />
 		</div>
 
 		<input
 			id="search-input"
-			class="w-full rounded-r-xl py-1.5 pl-2.5 text-sm bg-transparent dark:text-gray-300 outline-hidden"
+			class={inputClassName}
 			placeholder={placeholder ? placeholder : $i18n.t('Search')}
 			autocomplete="off"
 			maxlength="500"

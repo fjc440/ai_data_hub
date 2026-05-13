@@ -499,15 +499,14 @@
 					</div>
 				{/if}
 				<div
-				dir="auto"
-				class="text-left self-center overflow-hidden w-full h-6 truncate {unread
+					dir="auto"
+					class="text-left self-center overflow-hidden w-full h-6 truncate {unread
 						? 'font-medium text-gray-900 dark:text-gray-100'
 						: ''}"
 				>
 					{title}
 				</div>
 			</div>
-
 		</a>
 	{/if}
 
@@ -522,7 +521,7 @@
 				: 'invisible group-hover:visible from-[#f0f0f0] dark:from-gray-950'}
             absolute {className === 'pr-2'
 			? 'right-[8px]'
-			: 'right-1'} top-[4px] py-1 pr-0.5 mr-1.5 pl-5 bg-linear-to-l from-80%
+			: 'right-1'} top-1/2 -translate-y-1/2 py-1 pr-0.5 mr-1.5 pl-5 bg-linear-to-l from-80%
 
               to-transparent"
 		on:mouseenter={(e) => {
@@ -578,7 +577,7 @@
 				</Tooltip>
 			</div>
 		{:else}
-			<div class="flex self-center z-10 items-end">
+			<div class="flex self-center z-10 items-center">
 				<ChatMenu
 					chatId={id}
 					cloneChatHandler={() => {
@@ -604,7 +603,7 @@
 				>
 					<button
 						aria-label="Chat Menu"
-						class=" self-center dark:hover:text-white transition m-0"
+						class="flex size-6 items-center justify-center rounded-md text-[#bbb] hover:bg-[#e5e5e5] hover:text-[#111] dark:hover:text-white transition m-0"
 						on:click={() => {
 							dispatch('select');
 						}}

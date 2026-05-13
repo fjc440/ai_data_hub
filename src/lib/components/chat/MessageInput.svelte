@@ -1159,7 +1159,7 @@
 	<div class="w-full font-primary">
 		<div class=" mx-auto inset-x-0 bg-transparent flex justify-center">
 			<div
-				class="flex flex-col px-3 {($settings?.widescreenMode ?? null)
+				class="flex flex-col px-3 md:px-0 {($settings?.widescreenMode ?? null)
 					? 'max-w-full'
 					: 'max-w-[768px]'} w-full"
 			>
@@ -1198,7 +1198,7 @@
 			<div
 				class="{($settings?.widescreenMode ?? null)
 					? 'max-w-full'
-					: 'max-w-[768px]'} px-2.5 mx-auto inset-x-0"
+					: 'max-w-[768px]'} px-3 md:px-0 mx-auto inset-x-0"
 			>
 				<div class="">
 					<input
@@ -1411,19 +1411,19 @@
 								</div>
 							{/if}
 
-							<div class="flex items-end gap-1 px-1.5 pb-2">
-							<div class="flex-shrink-0 self-end mb-0.5">
-								<button
-									type="button"
-									class="bg-transparent hover:bg-gray-100 text-gray-700 dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
-									on:click={() => {
-										filesInputElement.click();
-									}}
-									aria-label="Attach file"
-								>
-									<Clip className="size-5" strokeWidth="1.5" />
-								</button>
-							</div>
+							<div class="flex items-center gap-1 px-1.5 py-1">
+								<div class="flex-shrink-0 self-center">
+									<button
+										type="button"
+										class="bg-transparent hover:bg-gray-100 text-[#676767] hover:text-[#111] dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
+										on:click={() => {
+											filesInputElement.click();
+										}}
+										aria-label="Attach file"
+									>
+										<Clip className="size-5" strokeWidth="1.5" />
+									</button>
+								</div>
 								<div
 									class="flex-1 scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-gray-100 outline-hidden w-full pb-1 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
 									0
@@ -1617,97 +1617,119 @@
 										{/key}
 									{/if}
 								</div>
-							<div class="flex-shrink-0 self-end mb-0.5 flex items-center">
-								{#if isActive && prompt === '' && files.length === 0}
-									<Tooltip content={$i18n.t('Stop')}>
-										<button
-											class="bg-white hover:bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 transition rounded-full p-1.5"
-											on:click={() => {
-												stopResponse();
-											}}
-										>
-											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
-												<path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm6-2.438c0-.724.588-1.312 1.313-1.312h4.874c.725 0 1.313.588 1.313 1.313v4.874c0 .725-.588 1.313-1.313 1.313H9.564a1.312 1.312 0 01-1.313-1.313V9.564z" clip-rule="evenodd" />
-											</svg>
-										</button>
-									</Tooltip>
-								{:else}
-									<Tooltip content={uploadPending ? $i18n.t('Waiting for upload...') : $i18n.t('Send message')}>
-										<button
-											id="send-message-button"
-											class="{!(prompt === '' && files.length === 0) || uploadPending
-												? 'bg-black text-white hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100 '
-												: 'text-white bg-gray-200 dark:text-gray-900 dark:bg-gray-700 disabled'} transition rounded-full p-1.5 self-center"
-											type="submit"
-											disabled={(prompt === '' && files.length === 0) || uploadPending}
-										>
-											{#if uploadPending}
-												<Spinner className="size-5" />
-											{:else}
-												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-5">
-													<path fill-rule="evenodd" d="M8 14a.75.75 0 0 1-.75-.75V4.56L4.03 7.78a.75.75 0 0 1-1.06-1.06l4.5-4.5a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L8.75 4.56v8.69A.75.75 0 0 1 8 14Z" clip-rule="evenodd" />
+								<div class="flex-shrink-0 self-center flex items-center">
+									{#if isActive && prompt === '' && files.length === 0}
+										<Tooltip content={$i18n.t('Stop')}>
+											<button
+												class="bg-white hover:bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 transition rounded-full p-1.5"
+												on:click={() => {
+													stopResponse();
+												}}
+											>
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													viewBox="0 0 24 24"
+													fill="currentColor"
+													class="size-5"
+												>
+													<path
+														fill-rule="evenodd"
+														d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm6-2.438c0-.724.588-1.312 1.313-1.312h4.874c.725 0 1.313.588 1.313 1.313v4.874c0 .725-.588 1.313-1.313 1.313H9.564a1.312 1.312 0 01-1.313-1.313V9.564z"
+														clip-rule="evenodd"
+													/>
 												</svg>
-											{/if}
-										</button>
-									</Tooltip>
-								{/if}
-							</div>
+											</button>
+										</Tooltip>
+									{:else}
+										<Tooltip
+											content={uploadPending
+												? $i18n.t('Waiting for upload...')
+												: $i18n.t('Send message')}
+										>
+											<button
+												id="send-message-button"
+												class="{!(prompt === '' && files.length === 0) || uploadPending
+													? 'bg-black text-white hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100 '
+													: 'text-white bg-[#f0f0f0] dark:text-gray-900 dark:bg-gray-700 disabled'} transition rounded-full p-1.5 self-center"
+												type="submit"
+												disabled={(prompt === '' && files.length === 0) || uploadPending}
+											>
+												{#if uploadPending}
+													<Spinner className="size-5" />
+												{:else}
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 16 16"
+														fill="currentColor"
+														class="size-5"
+													>
+														<path
+															fill-rule="evenodd"
+															d="M8 14a.75.75 0 0 1-.75-.75V4.56L4.03 7.78a.75.75 0 0 1-1.06-1.06l4.5-4.5a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L8.75 4.56v8.69A.75.75 0 0 1 8 14Z"
+															clip-rule="evenodd"
+														/>
+													</svg>
+												{/if}
+											</button>
+										</Tooltip>
+									{/if}
+								</div>
 							</div>
 
 							<div class="hidden" dir="ltr">
 								<div class="ml-1 self-end flex items-center flex-1 max-w-[80%]">
-								<button
-									type="button"
-									class="bg-transparent hover:bg-gray-100 text-gray-700 dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
-									on:click={() => {
-										filesInputElement.click();
-									}}
-									aria-label="Attach file"
-								>
-									<Clip className="size-5" strokeWidth="1.5" />
-								</button>
+									<button
+										type="button"
+										class="bg-transparent hover:bg-gray-100 text-gray-700 dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
+										on:click={() => {
+											filesInputElement.click();
+										}}
+										aria-label="Attach file"
+									>
+										<Clip className="size-5" strokeWidth="1.5" />
+									</button>
 
-								<div class="hidden">
-									{#if showWebSearchButton || showImageGenerationButton || showCodeInterpreterButton || showToolsButton || (toggleFilters && toggleFilters.length > 0)}
-										<div
-											class="flex self-center w-[1px] h-4 mx-1 bg-gray-200/50 dark:bg-gray-800/50"
-										/>
-
-										<IntegrationsMenu
-											selectedModels={atSelectedModel ? [atSelectedModel.id] : selectedModels}
-											{toggleFilters}
-											{showWebSearchButton}
-											{showImageGenerationButton}
-											{showCodeInterpreterButton}
-											bind:selectedToolIds
-											bind:selectedFilterIds
-											bind:webSearchEnabled
-											bind:imageGenerationEnabled
-											bind:codeInterpreterEnabled
-											closeOnOutsideClick={integrationsMenuCloseOnOutsideClick}
-											onShowValves={(e) => {
-												const { type, id } = e;
-												selectedValvesType = type;
-												selectedValvesItemId = id;
-												showValvesModal = true;
-												integrationsMenuCloseOnOutsideClick = false;
-											}}
-											onClose={async () => {
-												await tick();
-
-												const chatInput = document.getElementById('chat-input');
-												chatInput?.focus();
-											}}
-										>
+									<div class="hidden">
+										{#if showWebSearchButton || showImageGenerationButton || showCodeInterpreterButton || showToolsButton || (toggleFilters && toggleFilters.length > 0)}
 											<div
-												id="integration-menu-button"
-												class="bg-transparent hover:bg-gray-100 text-gray-700 dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
+												class="flex self-center w-[1px] h-4 mx-1 bg-gray-200/50 dark:bg-gray-800/50"
+											/>
+
+											<IntegrationsMenu
+												selectedModels={atSelectedModel ? [atSelectedModel.id] : selectedModels}
+												{toggleFilters}
+												{showWebSearchButton}
+												{showImageGenerationButton}
+												{showCodeInterpreterButton}
+												bind:selectedToolIds
+												bind:selectedFilterIds
+												bind:webSearchEnabled
+												bind:imageGenerationEnabled
+												bind:codeInterpreterEnabled
+												closeOnOutsideClick={integrationsMenuCloseOnOutsideClick}
+												onShowValves={(e) => {
+													const { type, id } = e;
+													selectedValvesType = type;
+													selectedValvesItemId = id;
+													showValvesModal = true;
+													integrationsMenuCloseOnOutsideClick = false;
+												}}
+												onClose={async () => {
+													await tick();
+
+													const chatInput = document.getElementById('chat-input');
+													chatInput?.focus();
+												}}
 											>
-												<Component className="size-4.5" strokeWidth="1.5" />
-											</div>
-										</IntegrationsMenu>
-									{/if}
-								</div>
+												<div
+													id="integration-menu-button"
+													class="bg-transparent hover:bg-gray-100 text-gray-700 dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
+												>
+													<Component className="size-4.5" strokeWidth="1.5" />
+												</div>
+											</IntegrationsMenu>
+										{/if}
+									</div>
 
 									{#if selectedModelIds.length === 1 && $models.find((m) => m.id === selectedModelIds[0])?.has_user_valves}
 										<div class="ml-1 flex gap-1.5">
@@ -1949,57 +1971,59 @@
 												<TerminalMenu bind:show={showTerminalMenu} />
 											{/if}
 
-										<div class="hidden">
-											{#if $_user?.role === 'admin' || ($_user?.permissions?.chat?.stt ?? true)}
-												<!-- {$i18n.t('Record voice')} -->
-												<Tooltip content={$i18n.t('Dictate')}>
-													<button
-														id="voice-input-button"
-														class=" text-gray-600 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 transition rounded-full p-1.5 self-center mr-0.5"
-														type="button"
-														on:click={async () => {
-															try {
-																let stream = await navigator.mediaDevices
-																	.getUserMedia({ audio: true })
-																	.catch(function (err) {
-																		toast.error(
-																			$i18n.t(
-																				`Permission denied when accessing microphone: {{error}}`,
-																				{
-																					error: err
-																				}
-																			)
-																		);
-																		return null;
-																	});
+											<div class="hidden">
+												{#if $_user?.role === 'admin' || ($_user?.permissions?.chat?.stt ?? true)}
+													<!-- {$i18n.t('Record voice')} -->
+													<Tooltip content={$i18n.t('Dictate')}>
+														<button
+															id="voice-input-button"
+															class=" text-gray-600 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 transition rounded-full p-1.5 self-center mr-0.5"
+															type="button"
+															on:click={async () => {
+																try {
+																	let stream = await navigator.mediaDevices
+																		.getUserMedia({ audio: true })
+																		.catch(function (err) {
+																			toast.error(
+																				$i18n.t(
+																					`Permission denied when accessing microphone: {{error}}`,
+																					{
+																						error: err
+																					}
+																				)
+																			);
+																			return null;
+																		});
 
-																if (stream) {
-																	recording = true;
-																	const tracks = stream.getTracks();
-																	tracks.forEach((track) => track.stop());
+																	if (stream) {
+																		recording = true;
+																		const tracks = stream.getTracks();
+																		tracks.forEach((track) => track.stop());
+																	}
+																	stream = null;
+																} catch {
+																	toast.error(
+																		$i18n.t('Permission denied when accessing microphone')
+																	);
 																}
-																stream = null;
-															} catch {
-																toast.error($i18n.t('Permission denied when accessing microphone'));
-															}
-														}}
-														aria-label="Voice Input"
-													>
-														<svg
-															xmlns="http://www.w3.org/2000/svg"
-															viewBox="0 0 20 20"
-															fill="currentColor"
-															class="size-5 translate-y-[0.5px]"
+															}}
+															aria-label="Voice Input"
 														>
-															<path d="M7 4a3 3 0 016 0v6a3 3 0 11-6 0V4z" />
-															<path
-																d="M5.5 9.643a.75.75 0 00-1.5 0V10c0 3.06 2.29 5.585 5.25 5.954V17.5h-1.5a.75.75 0 000 1.5h4.5a.75.75 0 000-1.5h-1.5v-1.546A6.001 6.001 0 0016 10v-.357a.75.75 0 00-1.5 0V10a4.5 4.5 0 01-9 0v-.357z"
-															/>
-														</svg>
-													</button>
-												</Tooltip>
-											{/if}
-										</div>
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																viewBox="0 0 20 20"
+																fill="currentColor"
+																class="size-5 translate-y-[0.5px]"
+															>
+																<path d="M7 4a3 3 0 016 0v6a3 3 0 11-6 0V4z" />
+																<path
+																	d="M5.5 9.643a.75.75 0 00-1.5 0V10c0 3.06 2.29 5.585 5.25 5.954V17.5h-1.5a.75.75 0 000 1.5h4.5a.75.75 0 000-1.5h-1.5v-1.546A6.001 6.001 0 0016 10v-.357a.75.75 0 00-1.5 0V10a4.5 4.5 0 01-9 0v-.357z"
+																/>
+															</svg>
+														</button>
+													</Tooltip>
+												{/if}
+											</div>
 										{/if}
 
 										{#if false}

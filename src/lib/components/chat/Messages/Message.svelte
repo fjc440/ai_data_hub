@@ -49,7 +49,7 @@
 	role="listitem"
 	class="flex flex-col justify-between px-5 mb-6 w-full {($settings?.widescreenMode ?? null)
 		? 'max-w-full'
-		: 'max-w-[768px]'} mx-auto rounded-lg group message-listitem"
+		: 'max-w-[840px]'} mx-auto rounded-lg group message-listitem"
 >
 	{#if history.messages[messageId]}
 		{#if history.messages[messageId].role === 'user'}

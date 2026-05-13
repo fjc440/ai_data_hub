@@ -69,19 +69,34 @@
 	const SCENARIOS = [
 		{
 			greeting: { en: 'Let me help you with Product Recommendation', zh: '让我来帮你完成产品推荐' },
-			placeholder: { en: 'recommend docks with 4 USB-A ports...', zh: '推荐带有4个USB-A端口的扩展坞...' }
+			placeholder: {
+				en: 'recommend docks with 4 USB-A ports...',
+				zh: '推荐带有4个USB-A端口的扩展坞...'
+			}
 		},
 		{
-			greeting: { en: 'Let me help you with Amazon Listing Template', zh: '让我来帮你生成亚马逊商品模板' },
-			placeholder: { en: 'generate amazon listing for Bluetooth Silent Mouse...', zh: '为蓝牙静音鼠标生成亚马逊商品页...' }
+			greeting: {
+				en: 'Let me help you with Amazon Listing Template',
+				zh: '让我来帮你生成亚马逊商品模板'
+			},
+			placeholder: {
+				en: 'generate amazon listing for Bluetooth Silent Mouse...',
+				zh: '为蓝牙静音鼠标生成亚马逊商品页...'
+			}
 		},
 		{
 			greeting: { en: 'Let me help you with Generate Report', zh: '让我来帮你生成报告' },
-			placeholder: { en: 'give me product report for Universal 100W USB-C Dock...', zh: '为通用100W USB-C扩展坞生成产品报告...' }
+			placeholder: {
+				en: 'give me product report for Universal 100W USB-C Dock...',
+				zh: '为通用100W USB-C扩展坞生成产品报告...'
+			}
 		},
 		{
 			greeting: { en: 'Let me help you with Product Q&A', zh: '让我来帮你进行产品问答' },
-			placeholder: { en: 'give me information about X9 Charging Dock...', zh: '告诉我关于X9充电底座的信息...' }
+			placeholder: {
+				en: 'give me information about X9 Charging Dock...',
+				zh: '告诉我关于X9充电底座的信息...'
+			}
 		}
 	];
 
@@ -90,7 +105,9 @@
 	const isChinese = (lang) => lang?.startsWith('zh');
 
 	$: scenarioGreeting = isChinese($i18n.language) ? scenario.greeting.zh : scenario.greeting.en;
-	$: scenarioPlaceholder = isChinese($i18n.language) ? scenario.placeholder.zh : scenario.placeholder.en;
+	$: scenarioPlaceholder = isChinese($i18n.language)
+		? scenario.placeholder.zh
+		: scenario.placeholder.en;
 
 	$: if (selectedModels.length > 0) {
 		selectedModelIdx = models.length - 1;
@@ -99,7 +116,10 @@
 	$: models = selectedModels.map((id) => $_models.find((m) => m.id === id));
 </script>
 
-<div class="m-auto w-full max-w-[768px] px-4 flex flex-col items-center justify-center h-full fade-in-interface" style="margin-top: -10vh;">
+<div
+	class="m-auto w-full max-w-[768px] px-4 md:px-0 flex flex-col items-center justify-center h-full fade-in-interface"
+	style="margin-top: -7.5vh;"
+>
 	{#if $temporaryChatEnabled}
 		<Tooltip
 			content={$i18n.t("This chat won't appear in history and your messages will not be saved.")}
@@ -112,9 +132,7 @@
 		</Tooltip>
 	{/if}
 
-	<div
-		class="w-full font-primary"
-	>
+	<div class="w-full font-primary">
 		<div class="w-full flex flex-col justify-center items-center">
 			{#if $selectedFolder}
 				<FolderTitle
@@ -139,7 +157,6 @@
 						{scenarioGreeting}
 					</div>
 				</div>
-
 			{/if}
 
 			<div class="w-full {atSelectedModel ? 'mt-2' : ''}">

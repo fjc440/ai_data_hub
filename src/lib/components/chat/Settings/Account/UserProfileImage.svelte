@@ -5,9 +5,7 @@
 	const i18n = getContext('i18n');
 
 	import { getGravatarUrl } from '$lib/apis/utils';
-	import { canvasPixelTest, generateInitialsImage } from '$lib/utils';
-
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { canvasPixelTest } from '$lib/utils';
 
 	export let profileImageUrl;
 	export let user = null;
@@ -15,6 +13,8 @@
 	export let imageClassName = 'size-14 md:size-18';
 
 	let profileImageInputElement;
+
+	$: initials = (user?.name ?? '').trim().slice(0, 2).toUpperCase();
 </script>
 
 <input
@@ -88,11 +88,19 @@
 				profileImageInputElement.click();
 			}}
 		>
-			<img
-				src={profileImageUrl !== '' ? profileImageUrl : generateInitialsImage(user?.name)}
-				alt="profile"
-				class=" rounded-full {imageClassName} object-cover"
-			/>
+			{#if profileImageUrl !== ''}
+				<img
+					src={profileImageUrl}
+					alt="profile"
+					class=" rounded-full {imageClassName} object-cover"
+				/>
+			{:else}
+				<div
+					class="rounded-full {imageClassName} flex items-center justify-center bg-[#111] text-white text-xl font-semibold"
+				>
+					{initials}
+				</div>
+			{/if}
 
 			<div class="absolute bottom-0 right-0 opacity-0 group-hover:opacity-100 transition">
 				<div class="p-1 rounded-full bg-white text-black border-gray-100 shadow">
@@ -115,7 +123,7 @@
 			class=" text-xs text-center text-gray-500 rounded-lg py-0.5 opacity-0 group-hover:opacity-100 transition-all"
 			type="button"
 			on:click={async () => {
-				profileImageUrl = `${WEBUI_BASE_URL}/user.png`;
+				profileImageUrl = '';
 			}}>{$i18n.t('Remove')}</button
 		>
 
@@ -124,7 +132,7 @@
 			type="button"
 			on:click={async () => {
 				if (canvasPixelTest()) {
-					profileImageUrl = generateInitialsImage(user?.name);
+					profileImageUrl = '';
 				} else {
 					toast.info(
 						$i18n.t(

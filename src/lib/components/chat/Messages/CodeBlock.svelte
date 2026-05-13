@@ -434,7 +434,7 @@
 
 <div>
 	<div
-		class="relative {className} flex flex-col rounded-2xl bg-[#f7f7f8] dark:bg-[#1e1e1e] my-0.5 overflow-hidden"
+		class="chatgpt-code-block relative {className} flex flex-col rounded-2xl border border-[#e5e5e5] bg-[#f7f7f8] dark:border-[#2a2a2a] dark:bg-[#1e1e1e] my-2 overflow-hidden"
 		dir="ltr"
 	>
 		{#if ['mermaid', 'vega', 'vega-lite'].includes(lang)}
@@ -457,13 +457,14 @@
 				</div>
 			{/if}
 		{:else}
-		<div
-			class="py-1.5 px-3.5 gap-2 flex items-center justify-end w-full z-10 text-xs text-gray-600 dark:text-[#d4d4d4] bg-[#f7f7f8] dark:bg-[#282828] border-b border-gray-200 dark:border-[#2a2a2a] rounded-t-2xl"
-		>
-				<div class="flex-1 truncate">
+			<div
+				class="min-h-10 py-2 px-4 gap-2 flex items-center justify-end w-full z-10 text-xs text-gray-600 dark:text-[#d4d4d4] bg-[#f7f7f8] dark:bg-[#282828] border-b border-[#ececec] dark:border-[#2a2a2a] rounded-t-2xl"
+			>
+				<div class="flex-1 min-w-0 flex items-center gap-2 truncate">
+					<CommandLine className="size-3.5 shrink-0 text-gray-500 dark:text-gray-400" />
 					<Tooltip content={lang} placement="top-start">
-						<span class=" truncate text-ellipsis">
-							{lang}
+						<span class="truncate text-ellipsis font-medium">
+							{lang || 'text'}
 						</span>
 					</Tooltip>
 				</div>
@@ -484,9 +485,7 @@
 
 					{#if ($config?.features?.enable_code_execution ?? true) && (lang.toLowerCase() === 'python' || lang.toLowerCase() === 'py' || (lang === '' && checkPythonCode(code)))}
 						{#if executing}
-							<div
-								class="run-code-button bg-none border-none p-0.5 cursor-not-allowed"
-							>
+							<div class="run-code-button bg-none border-none p-0.5 cursor-not-allowed">
 								{$i18n.t('Running')}
 							</div>
 						{:else if run}
@@ -505,23 +504,23 @@
 						{/if}
 					{/if}
 
-				{#if save}
+					{#if save}
+						<button
+							class="save-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
+							on:click={saveCode}
+						>
+							{saved ? $i18n.t('Saved') : $i18n.t('Save')}
+						</button>
+					{/if}
+
 					<button
-						class="save-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
-						on:click={saveCode}
+						class="copy-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
+						on:click={copyCode}>{copied ? $i18n.t('Copied') : $i18n.t('Copy')}</button
 					>
-						{saved ? $i18n.t('Saved') : $i18n.t('Save')}
-					</button>
-				{/if}
 
-				<button
-					class="copy-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
-					on:click={copyCode}>{copied ? $i18n.t('Copied') : $i18n.t('Copy')}</button
-				>
-
-				{#if preview && ['html', 'svg'].includes(lang)}
-					<button
-						class="flex gap-1 items-center run-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
+					{#if preview && ['html', 'svg'].includes(lang)}
+						<button
+							class="flex gap-1 items-center run-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
 							on:click={previewCode}
 						>
 							<div>
@@ -532,14 +531,14 @@
 				</div>
 			</div>
 
-		<div
-			class="language-{lang} {editorClassName
-				? editorClassName
-				: executing || stdout || stderr || result
-					? ''
-					: 'rounded-b-2xl'} overflow-hidden"
-		>
-			{#if !collapsed}
+			<div
+				class="language-{lang} {editorClassName
+					? editorClassName
+					: executing || stdout || stderr || result
+						? ''
+						: 'rounded-b-2xl'} overflow-hidden"
+			>
+				{#if !collapsed}
 					{#if edit}
 						<CodeEditor
 							value={code}
@@ -560,15 +559,15 @@
 								stderr ||
 								result) &&
 								'border-bottom-left-radius: 0px; border-bottom-right-radius: 0px;'}"><code
-								class="language-{lang} rounded-t-none whitespace-pre text-[13px] leading-[1.7]"
+								class="language-{lang} rounded-t-none whitespace-pre text-[12px] leading-[1.65]"
 								>{@html hljs.highlightAuto(code, hljs.getLanguage(lang)?.aliases).value ||
 									code}</code
 							></pre>
 					{/if}
 				{:else}
-			<div
-				class="bg-[#f7f7f8] dark:bg-[#1e1e1e] text-gray-500 dark:text-[#d4d4d4] rounded-b-2xl! pt-1 pb-2 px-4 flex flex-col gap-2 text-xs"
-			>
+					<div
+						class="bg-[#f7f7f8] dark:bg-[#1e1e1e] text-gray-500 dark:text-[#d4d4d4] rounded-b-2xl! pt-1 pb-2 px-4 flex flex-col gap-2 text-xs"
+					>
 						<span class="text-gray-500 italic">
 							{$i18n.t('{{COUNT}} hidden lines', {
 								COUNT: code.split('\n').length
@@ -630,3 +629,61 @@
 		{/if}
 	</div>
 </div>
+
+<style>
+	:global(html:not(.dark)) .chatgpt-code-block :global(pre.hljs) {
+		background: #f7f7f8 !important;
+		color: #1f2328 !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(pre.hljs code) {
+		background: transparent !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.cm-editor),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.cm-gutters) {
+		background: #f7f7f8 !important;
+	}
+
+	.chatgpt-code-block :global(.cm-editor),
+	.chatgpt-code-block :global(pre.hljs code) {
+		font-size: 12px !important;
+		line-height: 1.65 !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.cm-gutters) {
+		border-right-color: #ececec !important;
+		color: #8b8b8b !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-comment),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-quote) {
+		color: #6e7781 !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-keyword),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-selector-tag),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-subst) {
+		color: #cf222e !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-string),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-regexp),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-addition) {
+		color: #0a7f45 !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-title),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-section),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-name) {
+		color: #8250df !important;
+	}
+
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-attr),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-attribute),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-number),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-literal),
+	:global(html:not(.dark)) .chatgpt-code-block :global(.hljs-variable) {
+		color: #0550ae !important;
+	}
+</style>

@@ -82,6 +82,7 @@
 		});
 
 		if (chat) {
+			selectedChat = chat;
 			if (chat?.chat?.history) {
 				selectedModels =
 					(chat?.chat?.models ?? undefined) !== undefined
@@ -93,7 +94,7 @@
 
 				// scroll to the bottom of the messages container
 				await tick();
-				const messagesContainerElement = document.getElementById('chat-preview');
+				const messagesContainerElement = document.getElementById('chat-preview-messages');
 				if (messagesContainerElement) {
 					messagesContainerElement.scrollTop = messagesContainerElement.scrollHeight;
 				}
@@ -256,21 +257,27 @@
 	});
 </script>
 
-<Modal size="xl" bind:show>
-	<div class="py-3 dark:text-gray-300 text-gray-700 fade-in-interface">
-		<div class="px-4 pb-1.5">
+<Modal
+	size="lg"
+	bind:show
+	containerClassName="p-4"
+	className="bg-white dark:bg-gray-900 rounded-[28px]"
+>
+	<div class="dark:text-gray-300 text-gray-700 fade-in-interface">
+		<div class="px-5 pt-4 pb-3 border-b border-[#ececec] dark:border-gray-800">
 			<SearchInput
 				bind:value={query}
 				on:input={searchHandler}
-				placeholder={$i18n.t('Search')}
+				placeholder={$i18n.t('Search conversations...')}
 				showClearButton={true}
+				className="flex h-10 items-center gap-3"
+				iconClassName="self-center text-[#999] dark:text-gray-400"
+				inputClassName="flex-1 bg-transparent text-[15px] text-[#111] placeholder:text-[#999] dark:text-gray-100 dark:placeholder:text-gray-500 outline-hidden"
 				onFocus={() => {
 					selectedIdx = null;
 					messages = null;
 				}}
 				onKeydown={(e) => {
-					console.log('e', e);
-
 					if (e.code === 'Enter' && (chatList ?? []).length > 0) {
 						const item = document.querySelector(`[data-arrow-selected="true"]`);
 						if (item) {
@@ -293,24 +300,24 @@
 			/>
 		</div>
 
-		<!-- <hr class="border-gray-50 dark:border-gray-850/30 my-1" /> -->
-
-		<div class="flex px-4 pb-1">
+		<div class="flex min-h-[34rem] max-h-[min(42rem,calc(100vh-12rem))]">
 			<div
-				class="flex flex-col overflow-y-auto h-96 md:h-[40rem] max-h-full scrollbar-hidden w-full flex-1 pr-2"
+				class="flex flex-col overflow-y-auto scrollbar-hidden w-full md:w-[380px] md:shrink-0 border-r border-[#f3f3f3] dark:border-gray-800"
 			>
-				<div class="w-full text-xs text-gray-500 dark:text-gray-500 font-medium pb-2 px-2">
+				<div
+					class="w-full text-[11px] uppercase tracking-wide text-[#999] dark:text-gray-500 font-semibold pt-4 pb-1.5 px-5"
+				>
 					{$i18n.t('Actions')}
 				</div>
 
 				{#each actions as action, idx (action.label)}
 					<button
-					class=" w-full flex items-center rounded-xl text-sm py-2 px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-850 {selectedIdx ===
-					idx
-						? 'bg-[#f0f0f0] dark:bg-gray-850'
-						: ''}"
+						class="mx-3 w-[calc(100%-1.5rem)] flex items-center gap-2.5 rounded-xl text-[13px] py-2 px-2 text-[#676767] dark:text-gray-300 hover:bg-[#f5f5f5] dark:hover:bg-gray-850 {selectedIdx ===
+						idx
+							? 'bg-[#f5f5f5] dark:bg-gray-850 text-[#111] dark:text-white'
+							: ''}"
 						data-arrow-selected={selectedIdx === idx ? 'true' : undefined}
-						dragabble="false"
+						draggable="false"
 						on:mouseenter={() => {
 							selectedIdx = idx;
 						}}
@@ -318,7 +325,7 @@
 							await action.onClick();
 						}}
 					>
-						<div class="pr-2">
+						<div class="shrink-0">
 							<svelte:component this={action.icon} />
 						</div>
 						<div class=" flex-1 text-left">
@@ -330,8 +337,6 @@
 				{/each}
 
 				{#if chatList}
-					<hr class="border-gray-50 dark:border-gray-850/30 my-3" />
-
 					{#if chatList.length === 0}
 						<div class="text-xs text-gray-500 dark:text-gray-400 text-center px-5 py-4">
 							{$i18n.t('No results found')}
@@ -339,12 +344,12 @@
 					{/if}
 
 					{#each chatList as chat, idx (chat.id)}
-						{#if false}
-							{#if idx === 0 || (idx > 0 && chat.time_range !== chatList[idx - 1].time_range)}
+						{#if idx === 0 || (idx > 0 && chat.time_range !== chatList[idx - 1].time_range)}
 							<div
-								class="w-full text-xs text-gray-500 dark:text-gray-500 font-medium {idx === 0
-									? ''
-									: 'pt-5'} pb-2 px-2"
+								class="w-full text-[11px] uppercase tracking-wide text-[#999] dark:text-gray-500 font-semibold {idx ===
+								0
+									? 'pt-5'
+									: 'pt-6'} pb-1.5 px-5"
 							>
 								{$i18n.t(chat.time_range)}
 								<!-- localisation keys for time_range to be recognized from the i18next parser (so they don't get automatically removed):
@@ -367,13 +372,12 @@
 							-->
 							</div>
 						{/if}
-						{/if}
 
-					<a
-					class=" w-full flex items-center rounded-xl text-sm py-2 px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-850 {selectedIdx ===
-					idx + actions.length
-						? 'bg-[#f0f0f0] dark:bg-gray-850'
-						: ''}"
+						<a
+							class="w-full flex items-center justify-between gap-3 text-left text-[13px] py-2.5 px-5 hover:bg-[#fafafa] dark:hover:bg-gray-850 transition-colors {selectedIdx ===
+							idx + actions.length
+								? 'bg-[#f5f5f5] dark:bg-gray-850'
+								: ''}"
 							href="/c/{chat.id}"
 							draggable="false"
 							data-arrow-selected={selectedIdx === idx + actions.length ? 'true' : undefined}
@@ -386,11 +390,14 @@
 								onClose();
 							}}
 						>
-						<div class=" flex-1">
-							<div class="text-ellipsis line-clamp-1 w-full">
-								{chat?.title}
+							<div class="min-w-0 flex-1">
+								<div class="text-ellipsis line-clamp-1 w-full text-[#111] dark:text-gray-100">
+									{chat?.title}
+								</div>
+								<div class="mt-0.5 text-[11px] text-[#999] dark:text-gray-500">
+									{$i18n.t(chat.time_range)}
+								</div>
 							</div>
-						</div>
 						</a>
 					{/each}
 
@@ -416,7 +423,7 @@
 			</div>
 			<div
 				id="chat-preview"
-				class="hidden md:flex md:flex-1 w-full overflow-y-auto h-96 md:h-[40rem] scrollbar-hidden @container"
+				class="hidden md:flex md:flex-1 w-full overflow-hidden bg-white dark:bg-gray-900"
 			>
 				{#if messages === null}
 					<div
@@ -426,19 +433,36 @@
 					</div>
 				{:else}
 					<div class="w-full h-full flex flex-col text-[13px]">
-						<Messages
-							className="h-full flex pt-4 pb-8 w-full"
-							chatId={`chat-preview-${selectedChat?.id ?? ''}`}
-							user={$user}
-							readOnly={true}
-							{selectedModels}
-							bind:history
-							bind:messages
-							autoScroll={true}
-							sendMessage={() => {}}
-							continueResponse={() => {}}
-							regenerateResponse={() => {}}
-						/>
+						<div class="shrink-0 flex justify-end px-5 pt-4 pb-2 bg-white dark:bg-gray-900">
+							<a
+								href="/c/{selectedChat?.id}"
+								class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px] text-[#676767] border border-[#e5e5e5] bg-white hover:bg-[#f5f5f5] dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-850 transition"
+								on:click={() => {
+									show = false;
+									onClose();
+								}}
+							>
+								{$i18n.t('Open chat')}
+							</a>
+						</div>
+						<div
+							id="chat-preview-messages"
+							class="min-h-0 flex-1 overflow-y-auto scrollbar-hidden @container"
+						>
+							<Messages
+								className="h-full flex pt-0 pb-8 w-full"
+								chatId={`chat-preview-${selectedChat?.id ?? ''}`}
+								user={$user}
+								readOnly={true}
+								{selectedModels}
+								bind:history
+								bind:messages
+								autoScroll={true}
+								sendMessage={() => {}}
+								continueResponse={() => {}}
+								regenerateResponse={() => {}}
+							/>
+						</div>
 					</div>
 				{/if}
 			</div>
