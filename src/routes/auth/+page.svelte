@@ -153,10 +153,10 @@
 
 			if (isDarkMode) {
 				const darkImage = new Image();
-				darkImage.src = `${WEBUI_BASE_URL}/static/favicon-dark.png`;
+				darkImage.src = `/static/favicon-dark.png`;
 
 				darkImage.onload = () => {
-					logo.src = `${WEBUI_BASE_URL}/static/favicon-dark.png`;
+					logo.src = `/static/favicon-dark.png`;
 					logo.style.filter = ''; // Ensure no inversion is applied if favicon-dark.png exists
 				};
 
@@ -237,7 +237,7 @@
 							<img
 								id="logo"
 								crossorigin="anonymous"
-								src="{WEBUI_BASE_URL}/static/lenovo-logo.png"
+								src="/static/lenovo-logo.png"
 								class="w-full h-full object-contain"
 								alt="{$WEBUI_NAME} logo"
 							/>
@@ -394,7 +394,7 @@
 													bind:value={password}
 													type="password"
 													id="password"
-													outerClassName="flex w-full rounded-2xl border border-[#e5e5e5] dark:border-gray-700 bg-[#fafafa] dark:bg-gray-900 focus-within:border-[#d4d4d4] dark:focus-within:border-gray-600 focus-within:bg-white dark:focus-within:bg-gray-800 transition-all"
+													outerClassName="flex w-full rounded-2xl border border-[#e5e5e5] dark:border-gray-700 bg-[#fafafa] dark:bg-gray-900 focus-within:border-[#d4d4d4] dark:focus-within:border-gray-600 focus-within:bg-white dark:focus-within:bg-gray-800 transition-all overflow-hidden"
 													inputClassName="w-full pl-10 pr-2 py-3 text-sm text-[#111] dark:text-white bg-transparent outline-hidden placeholder:text-[#bbb] dark:placeholder:text-gray-600"
 													showButtonClassName="pr-3 flex items-center text-[#bbb] dark:text-gray-600 hover:text-[#676767] dark:hover:text-gray-400 transition bg-transparent"
 													placeholder={$i18n.t('Enter Your Password')}
@@ -417,7 +417,7 @@
 														bind:value={confirmPassword}
 														type="password"
 														id="confirm-password"
-														outerClassName="flex w-full rounded-2xl border border-[#e5e5e5] dark:border-gray-700 bg-[#fafafa] dark:bg-gray-900 focus-within:border-[#d4d4d4] dark:focus-within:border-gray-600 focus-within:bg-white dark:focus-within:bg-gray-800 transition-all"
+														outerClassName="flex w-full rounded-2xl border border-[#e5e5e5] dark:border-gray-700 bg-[#fafafa] dark:bg-gray-900 focus-within:border-[#d4d4d4] dark:focus-within:border-gray-600 focus-within:bg-white dark:focus-within:bg-gray-800 transition-all overflow-hidden"
 														inputClassName="w-full pl-10 pr-2 py-3 text-sm text-[#111] dark:text-white bg-transparent outline-hidden placeholder:text-[#bbb] dark:placeholder:text-gray-600"
 														showButtonClassName="pr-3 flex items-center text-[#bbb] dark:text-gray-600 hover:text-[#676767] dark:hover:text-gray-400 transition bg-transparent"
 														placeholder={$i18n.t('Confirm Your Password')}

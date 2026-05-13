@@ -1429,7 +1429,7 @@
 									0
 										? atSelectedModel !== undefined
 											? 'pt-1.5'
-											: 'pt-2.5'
+											: 'pt-1'
 										: ''}"
 									id="chat-input-container"
 								>
