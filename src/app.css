@@ -121,10 +121,26 @@ textarea::placeholder {
 	@apply prose dark:prose-invert prose-blockquote:border-s-gray-100 prose-blockquote:dark:border-gray-800 prose-blockquote:border-s-2 prose-blockquote:not-italic prose-blockquote:font-normal  prose-headings:font-semibold prose-hr:my-4 prose-hr:border-gray-50 prose-hr:dark:border-gray-850 prose-p:my-0 prose-img:my-1 prose-headings:my-1 prose-pre:my-0 prose-table:my-0 prose-blockquote:my-0 prose-ul:-my-0 prose-ol:-my-0 prose-li:-my-0 whitespace-pre-line;
 }
 
-/* Headings use em so they scale with the 14px prose base, not the 16px root */
-.markdown-prose h1 { font-size: 1.25em; }   /* 17.5px */
-.markdown-prose h2 { font-size: 1.1em; }    /* 15.4px */
-.markdown-prose h3 { font-size: 1em; }      /* 14px — same as body, differentiated by weight */
+/* Use px + !important to reliably override Tailwind Typography specificity */
+.markdown-prose h1 { font-size: 17px !important; }
+.markdown-prose h2 { font-size: 15px !important; }
+.markdown-prose h3 { font-size: 14px !important; }
+
+/* Table — subtle card background */
+.markdown-prose table {
+	background-color: #f7f7f8;
+	border-radius: 8px;
+	overflow: hidden;
+}
+.dark .markdown-prose table {
+	background-color: rgba(255, 255, 255, 0.04);
+}
+.markdown-prose thead tr {
+	background-color: #efefef;
+}
+.dark .markdown-prose thead tr {
+	background-color: rgba(255, 255, 255, 0.07);
+}
 
 .markdown-prose-sm {
 	@apply text-sm prose dark:prose-invert prose-blockquote:border-s-gray-100 prose-blockquote:dark:border-gray-800 prose-blockquote:border-s-2 prose-blockquote:not-italic prose-blockquote:font-normal  prose-headings:font-semibold prose-hr:my-2  prose-hr:border-gray-50 prose-hr:dark:border-gray-850 prose-p:my-0 prose-img:my-1 prose-headings:my-1 prose-pre:my-0 prose-table:my-0 prose-blockquote:my-0 prose-ul:-my-0 prose-ol:-my-0 prose-li:-my-0 whitespace-pre-line;
