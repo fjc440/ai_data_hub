@@ -324,3 +324,34 @@ npm run i18n:parse
 - **Port**: Backend serves on 8080, frontend is embedded as static files
 - **Version**: Git commit hash or package.json version, polled every 60s
 - **Production optimizations**: Console logs stripped via esbuild, source maps enabled
+
+---
+
+## 8. Customization Decisions (Fork-Specific)
+
+### UI / Design
+
+- **Branding**: `$WEBUI_NAME` is overridden by backend config. "AI Data Hub" is hardcoded in visible UI places (sidebar logo, login page) because the backend override is unreliable in this deployment.
+- **CodeBlock theme**: Light frame in day mode (`bg-[#f7f7f8]`), dark in night mode (`dark:bg-[#1e1e1e]`). The code area (pre/hljs) always uses `github-dark.min.css` for syntax highlighting. Do **not** revert to an always-dark frame.
+- **CodeMirror overrides** (`src/app.css`): `.cm-editor.cm-focused { outline: none }` and `.cm-activeLine` background are neutralised to prevent the default blue focus ring and active-line highlight.
+- **max-w-[768px]** message width: do not change.
+- **`--app-text-scale`**: CSS variable that scales all paddings in `#sidebar-chat-item`. Always use `calc(Xpx * var(--app-text-scale, 1))` for any new hard-coded pixel values on that element.
+
+### i18n
+
+- Locale list trimmed to `en-US` and `zh-CN` only (see `src/lib/i18n/locales/languages.json`).
+- Translation infrastructure (i18next) is kept intact; only the language list is pruned.
+
+### Settings
+
+- Non-admin users see only `General` and `Account` tabs in the Settings modal (enforced in `SettingsModal.svelte`).
+
+### Sidebar
+
+- RECENTS section header uses `nonInteractive={true}` on the `<Folder>` component so it renders as a plain `<div>` label (no hover, no collapse).
+- Chat item hover gradient colors match the item background exactly: `from-[#f0f0f0]` on hover, `from-[#e5e5e5]` on active/selected.
+
+### Snapshots
+
+- All screenshots taken by `agent-browser` or any automated tool must be saved to `snapshots/` at the project root.
+- `snapshots/` is in `.gitignore` and must never be committed.

@@ -86,6 +86,19 @@ math {
 	@apply rounded-lg;
 }
 
+/* CodeMirror: remove blue focused outline and active-line blue tint */
+.cm-editor.cm-focused {
+	outline: none !important;
+}
+.cm-activeLine,
+.cm-activeLineGutter {
+	background-color: rgba(0, 0, 0, 0.04) !important;
+}
+.dark .cm-activeLine,
+.dark .cm-activeLineGutter {
+	background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
 input::placeholder {
 	direction: auto;
 }

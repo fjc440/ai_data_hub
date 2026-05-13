@@ -42,6 +42,14 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 
 ---
 
+## Screenshots / Snapshots
+
+- **All screenshots taken by `agent-browser` or any automated tool must be saved to `snapshots/`** at the project root.
+- The `snapshots/` directory is listed in `.gitignore` and must never be committed.
+- Do not store screenshots in `src/`, `public/`, or any other tracked directory.
+
+---
+
 ## Working Style
 
 - State assumptions before making non-trivial changes.
@@ -174,3 +182,8 @@ npm run cy:open      # Cypress E2E tests
 - **Auth guard**: Root `+layout.svelte` handles authentication redirect. Authenticated routes are under `(app)/`.
 - **Socket.io**: Realtime events managed in root layout, referenced via `$socket` store.
 - **Custom `.env`**: This fork points `PUBLIC_API_BASE_URL` to a custom backend and uses DeepSeek as the OpenAI provider.
+- **Tailwind v4 arbitrary values**: `h-[24px]` style arbitrary values do NOT generate CSS in Tailwind v4 dev mode unless the value matches a known scale. Prefer scale utilities (`h-6`) or ensure the value is in the safelist.
+- **`#sidebar-chat-item` ID rule**: `src/app.css` sets `padding-inline` and `min-height` on `#sidebar-chat-item`, overriding any Tailwind padding/height classes on that element.
+- **npm build broken**: Pre-existing `@rollup/rollup-darwin-arm64` missing. Use `svelte-check` for type checking instead of a full build.
+- **CodeBlock theme**: The outer container and header use `bg-[#f7f7f8] dark:bg-[#1e1e1e]` so the frame is light in day mode and dark in night mode. The code area (pre/hljs) is always dark from `github-dark.min.css`. Do not revert to always-dark.
+- **CodeMirror focus styles**: `.cm-editor.cm-focused` outline and `.cm-activeLine` are overridden in `src/app.css` to remove the default blue highlight. Do not remove these overrides.

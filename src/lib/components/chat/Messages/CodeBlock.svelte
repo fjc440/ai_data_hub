@@ -434,7 +434,7 @@
 
 <div>
 	<div
-		class="relative {className} flex flex-col rounded-2xl bg-[#1e1e1e] my-0.5 overflow-hidden"
+		class="relative {className} flex flex-col rounded-2xl bg-[#f7f7f8] dark:bg-[#1e1e1e] my-0.5 overflow-hidden"
 		dir="ltr"
 	>
 		{#if ['mermaid', 'vega', 'vega-lite'].includes(lang)}
@@ -458,7 +458,7 @@
 			{/if}
 		{:else}
 		<div
-			class="py-1.5 px-3.5 gap-2 flex items-center justify-end w-full z-10 text-xs text-[#d4d4d4] bg-[#1e1e1e] border-b border-[#2a2a2a] rounded-t-2xl"
+			class="py-1.5 px-3.5 gap-2 flex items-center justify-end w-full z-10 text-xs text-gray-600 dark:text-[#d4d4d4] bg-[#f7f7f8] dark:bg-[#282828] border-b border-gray-200 dark:border-[#2a2a2a] rounded-t-2xl"
 		>
 				<div class="flex-1 truncate">
 					<Tooltip content={lang} placement="top-start">
@@ -470,7 +470,7 @@
 
 				<div class="flex items-center gap-0.5 shrink-0">
 					<button
-						class="flex gap-1 items-center bg-none border-none transition rounded-md px-1.5 py-0.5 bg-[#1e1e1e] hover:bg-[#2a2a2a]"
+						class="flex gap-1 items-center bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
 						on:click={collapseCodeBlock}
 					>
 						<div class=" -translate-y-[0.5px]">
@@ -485,13 +485,13 @@
 					{#if ($config?.features?.enable_code_execution ?? true) && (lang.toLowerCase() === 'python' || lang.toLowerCase() === 'py' || (lang === '' && checkPythonCode(code)))}
 						{#if executing}
 							<div
-								class="run-code-button bg-none border-none p-0.5 cursor-not-allowed bg-[#1e1e1e]"
+								class="run-code-button bg-none border-none p-0.5 cursor-not-allowed"
 							>
 								{$i18n.t('Running')}
 							</div>
 						{:else if run}
 							<button
-								class="flex gap-1 items-center run-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 bg-[#1e1e1e] hover:bg-[#2a2a2a]"
+								class="flex gap-1 items-center run-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
 								on:click={async () => {
 									code = _code;
 									await tick();
@@ -507,7 +507,7 @@
 
 				{#if save}
 					<button
-						class="save-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 bg-[#1e1e1e] hover:bg-[#2a2a2a]"
+						class="save-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
 						on:click={saveCode}
 					>
 						{saved ? $i18n.t('Saved') : $i18n.t('Save')}
@@ -515,13 +515,13 @@
 				{/if}
 
 				<button
-					class="copy-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 bg-[#1e1e1e] hover:bg-[#2a2a2a]"
+					class="copy-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
 					on:click={copyCode}>{copied ? $i18n.t('Copied') : $i18n.t('Copy')}</button
 				>
 
 				{#if preview && ['html', 'svg'].includes(lang)}
 					<button
-						class="flex gap-1 items-center run-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 bg-[#1e1e1e] hover:bg-[#2a2a2a]"
+						class="flex gap-1 items-center run-code-button bg-none border-none transition rounded-md px-1.5 py-0.5 hover:bg-gray-200 dark:hover:bg-[#2a2a2a]"
 							on:click={previewCode}
 						>
 							<div>
@@ -566,9 +566,9 @@
 							></pre>
 					{/if}
 				{:else}
-				<div
-					class="bg-[#1e1e1e] text-[#d4d4d4] rounded-b-2xl! pt-1 pb-2 px-4 flex flex-col gap-2 text-xs"
-				>
+			<div
+				class="bg-[#f7f7f8] dark:bg-[#1e1e1e] text-gray-500 dark:text-[#d4d4d4] rounded-b-2xl! pt-1 pb-2 px-4 flex flex-col gap-2 text-xs"
+			>
 						<span class="text-gray-500 italic">
 							{$i18n.t('{{COUNT}} hidden lines', {
 								COUNT: code.split('\n').length
