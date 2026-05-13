@@ -75,16 +75,14 @@
 />
 
 <nav
-	class="sticky top-0 z-30 w-full {chat?.id
+	class="sticky top-0 z-30 w-full bg-white dark:bg-gray-900 border-b border-[#f0f0f0] dark:border-gray-800 {chat?.id
 		? 'pt-0.5 pb-1'
 		: 'pt-1 pb-1'} -mb-12 flex flex-col items-center drag-region"
 >
 	<div class="flex items-center w-full pl-1.5 pr-1">
 		<div
 			id="navbar-bg-gradient-to-b"
-			class="{chat?.id
-				? 'visible'
-				: 'invisible'} bg-linear-to-b via-40% to-97% from-white/90 via-white/50 to-transparent dark:from-gray-900/90 dark:via-gray-900/50 dark:to-transparent pointer-events-none absolute inset-0 -bottom-10 z-[-1]"
+			class="invisible bg-linear-to-b via-40% to-97% from-white/90 via-white/50 to-transparent dark:from-gray-900/90 dark:via-gray-900/50 dark:to-transparent pointer-events-none absolute inset-0 -bottom-10 z-[-1]"
 		></div>
 
 		<div class=" flex max-w-full w-full mx-auto px-1.5 md:px-2 pt-0.5 bg-transparent">
@@ -204,6 +202,7 @@
 							{$i18n.t('Share')}
 						</button>
 
+					<div class="hidden">
 						<Menu
 							{chat}
 							{shareEnabled}
@@ -228,6 +227,7 @@
 								</div>
 							</button>
 						</Menu>
+					</div>
 					{/if}
 
 					{#if $user?.role === 'admin' || ($user?.permissions.chat?.controls ?? true)}

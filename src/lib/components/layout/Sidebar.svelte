@@ -789,29 +789,29 @@
 				showSidebar.set(!$showSidebar);
 			}}
 		>
-			<div class="pb-1.5">
-				<Tooltip
-					content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-					placement="right"
-				>
-				<button
-					class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {isWindows
-						? 'cursor-pointer'
-						: 'cursor-[e-resize]'}"
-					aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-				>
-					<div class=" self-center flex items-center justify-center size-9">
-						<img
-							src="{WEBUI_BASE_URL}/static/lenovo-logo.png"
-							class="sidebar-new-chat-icon size-6 group-hover:hidden"
-							alt=""
-						/>
+		<div class="hidden pb-1.5">
+			<Tooltip
+				content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+				placement="right"
+			>
+			<button
+				class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {isWindows
+					? 'cursor-pointer'
+					: 'cursor-[e-resize]'}"
+				aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
+			>
+				<div class=" self-center flex items-center justify-center size-9">
+					<img
+						src="/static/lenovo-logo.png"
+						class="sidebar-new-chat-icon size-6 group-hover:hidden"
+						alt=""
+					/>
 
-						<Sidebar className="size-5 hidden group-hover:flex" />
-					</div>
-				</button>
-				</Tooltip>
-			</div>
+					<Sidebar className="size-5 hidden group-hover:flex" />
+				</div>
+			</button>
+			</Tooltip>
+		</div>
 
 			<div class="-mt-[0.5px]">
 				<div class="">
@@ -1011,8 +1011,8 @@
 			>
 				<div class="w-[36px] h-[36px] flex-shrink-0 flex items-center justify-center">
 					<img
-						src="{WEBUI_BASE_URL}/static/lenovo-logo.png"
-						class="w-full h-full object-contain"
+					src="/static/lenovo-logo.png"
+					class="w-full h-full object-contain"
 						alt="Lenovo"
 					/>
 				</div>
@@ -1023,6 +1023,7 @@
 					AI Data Hub
 				</div>
 			</a>
+				<div class="hidden">
 				<Tooltip
 					content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
 					placement="bottom"
@@ -1041,6 +1042,7 @@
 						</div>
 					</button>
 				</Tooltip>
+			</div>
 
 				<div
 				class="{scrollTop > 0
@@ -1347,11 +1349,12 @@
 					</Folder>
 				{/if}
 
-				<Folder
-					id="sidebar-chats"
-					className="px-2 mt-0.5"
-					name={$i18n.t('Chats')}
-					chevron={false}
+			<Folder
+				id="sidebar-chats"
+				className="px-2 mt-0.5"
+				name="RECENTS"
+				labelClassName="text-[11px] font-semibold text-[#999] uppercase tracking-wider"
+				chevron={false}
 					on:change={async (e) => {
 						selectedFolder.set(null);
 					}}
@@ -1598,7 +1601,7 @@
 									{/if}
 								</div>
 								<div class="min-w-0 flex flex-col">
-									<div class=" self-center text-[13px] font-medium text-[#111] dark:text-white truncate">{$user?.name}</div>
+									<div class="text-[13px] font-medium text-[#111] dark:text-white truncate">{$user?.name}</div>
 									{#if $user?.email}
 										<div class="text-[11px] text-[#999] dark:text-gray-500 truncate">{$user.email}</div>
 									{/if}

@@ -313,6 +313,7 @@
 				</button>
 			{/if}
 
+		<div class="hidden">
 			<DropdownSub
 				contentClass="select-none rounded-2xl p-1 z-50 bg-white dark:bg-gray-850 dark:text-white shadow-lg border border-gray-100 dark:border-gray-800"
 			>
@@ -357,6 +358,7 @@
 					<div class="flex items-center line-clamp-1">{$i18n.t('PDF document (.pdf)')}</div>
 				</button>
 			</DropdownSub>
+		</div>
 
 			<button
 				draggable="false"
@@ -387,6 +389,7 @@
 				{/if}
 			</button>
 
+		<div class="hidden">
 			<button
 				draggable="false"
 				class="flex gap-2 items-center px-3 py-1.5 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl w-full"
@@ -429,7 +432,9 @@
 					{/each}
 				</DropdownSub>
 			{/if}
+		</div>
 
+		<div class="hidden">
 			<button
 				draggable="false"
 				class="flex gap-2 items-center px-3 py-1.5 text-sm cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl w-full"
@@ -440,6 +445,7 @@
 				<ArchiveBox strokeWidth="1.5" />
 				<div class="flex items-center">{$i18n.t('Archive')}</div>
 			</button>
+		</div>
 
 			<button
 				draggable="false"
