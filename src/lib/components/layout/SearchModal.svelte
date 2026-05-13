@@ -369,11 +369,11 @@
 						{/if}
 						{/if}
 
-						<a
-						class=" w-full flex justify-between items-center rounded-xl text-sm py-2 px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-850 {selectedIdx ===
-						idx + actions.length
-							? 'bg-[#f0f0f0] dark:bg-gray-850'
-							: ''}"
+					<a
+					class=" w-full flex items-center rounded-xl text-sm py-2 px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-850 {selectedIdx ===
+					idx + actions.length
+						? 'bg-[#f0f0f0] dark:bg-gray-850'
+						: ''}"
 							href="/c/{chat.id}"
 							draggable="false"
 							data-arrow-selected={selectedIdx === idx + actions.length ? 'true' : undefined}
@@ -386,24 +386,11 @@
 								onClose();
 							}}
 						>
-							<div class=" flex-1">
-								<div class="text-ellipsis line-clamp-1 w-full">
-									{chat?.title}
-								</div>
+						<div class=" flex-1">
+							<div class="text-ellipsis line-clamp-1 w-full">
+								{chat?.title}
 							</div>
-
-							<div class=" pl-3 shrink-0 text-gray-500 dark:text-gray-400 text-xs">
-								{$i18n.t(
-									dayjs(chat?.updated_at * 1000).calendar(null, {
-										sameDay: '[Today]',
-										nextDay: '[Tomorrow]',
-										nextWeek: 'dddd',
-										lastDay: '[Yesterday]',
-										lastWeek: '[Last] dddd',
-										sameElse: 'L' // use localized format, otherwise dayjs.calendar() defaults to DD/MM/YYYY
-									})
-								)}
-							</div>
+						</div>
 						</a>
 					{/each}
 

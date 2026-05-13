@@ -1062,11 +1062,11 @@
 					}
 				}}
 			>
-				<div class="pb-1.5">
-					<div class="px-3 flex justify-center text-gray-800 dark:text-gray-200">
-						<a
-					id="sidebar-new-chat-button"
-						class="group grow flex items-center space-x-3 rounded-xl px-3 py-2.5 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
+			<div class="pb-0">
+				<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
+					<a
+				id="sidebar-new-chat-button"
+					class="group grow flex items-center space-x-3 rounded-xl px-3 py-2 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
 							href="/"
 							draggable="false"
 							on:click={newChatHandler}
@@ -1084,10 +1084,10 @@
 						</a>
 					</div>
 
-					<div class="px-3 flex justify-center text-gray-800 dark:text-gray-200">
-						<button
-					id="sidebar-search-button"
-						class="group grow flex items-center space-x-3 rounded-xl px-3 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
+				<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
+					<button
+				id="sidebar-search-button"
+					class="group grow flex items-center space-x-3 rounded-xl px-3 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
 							on:click={() => {
 								showSearch.set(true);
 							}}
@@ -1350,12 +1350,13 @@
 					</Folder>
 				{/if}
 
-			<Folder
-				id="sidebar-chats"
-				className="px-2 mt-0.5"
-				name="RECENTS"
-				labelClassName="text-[11px] font-semibold text-[#999] uppercase tracking-wider"
-				chevron={false}
+		<Folder
+			id="sidebar-chats"
+			className="px-2 mt-0.5"
+			name={$i18n.t('Recents')}
+			labelClassName="text-[11px] font-semibold text-[#999] uppercase tracking-wider"
+			chevron={false}
+			nonInteractive={true}
 					on:change={async (e) => {
 						selectedFolder.set(null);
 					}}

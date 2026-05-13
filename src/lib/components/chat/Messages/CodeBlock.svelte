@@ -458,7 +458,7 @@
 			{/if}
 		{:else}
 		<div
-			class="sticky {stickyButtonsClassName} left-0 right-0 py-1.5 px-3.5 gap-2 flex items-center justify-end w-full z-10 text-xs text-[#d4d4d4] bg-[#1e1e1e] border-b border-[#2a2a2a] rounded-t-2xl"
+			class="py-1.5 px-3.5 gap-2 flex items-center justify-end w-full z-10 text-xs text-[#d4d4d4] bg-[#1e1e1e] border-b border-[#2a2a2a] rounded-t-2xl"
 		>
 				<div class="flex-1 truncate">
 					<Tooltip content={lang} placement="top-start">
@@ -532,16 +532,14 @@
 				</div>
 			</div>
 
-			<div
-				class="language-{lang} rounded-t-2xl -mt-8 {editorClassName
-					? editorClassName
-					: executing || stdout || stderr || result
-						? ''
-						: 'rounded-b-2xl'} overflow-hidden"
-			>
-				<div class=" pt-6.5 bg-[#1e1e1e]"></div>
-
-				{#if !collapsed}
+		<div
+			class="language-{lang} {editorClassName
+				? editorClassName
+				: executing || stdout || stderr || result
+					? ''
+					: 'rounded-b-2xl'} overflow-hidden"
+		>
+			{#if !collapsed}
 					{#if edit}
 						<CodeEditor
 							value={code}
