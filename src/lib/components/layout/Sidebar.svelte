@@ -65,6 +65,7 @@
 	import ChannelModal from './Sidebar/ChannelModal.svelte';
 	import ChannelItem from './Sidebar/ChannelItem.svelte';
 	import PencilSquare from '../icons/PencilSquare.svelte';
+	import Plus from '../icons/Plus.svelte';
 	import Search from '../icons/Search.svelte';
 	import SearchModal from './SearchModal.svelte';
 	import FolderModal from './Sidebar/Folders/FolderModal.svelte';
@@ -830,7 +831,7 @@
 						aria-label={$i18n.t('New Chat')}
 					>
 							<div class=" self-center flex items-center justify-center size-9">
-								<PencilSquare className="size-4.5" />
+								<Plus className="size-5" strokeWidth="1.5" />
 							</div>
 						</a>
 					</Tooltip>
@@ -1072,7 +1073,7 @@
 							aria-label={$i18n.t('New Chat')}
 						>
 							<div class="self-center">
-								<PencilSquare className=" size-4.5" strokeWidth="2" />
+								<Plus className="size-4" strokeWidth="1.5" />
 							</div>
 
 							<div class="flex flex-1 self-center translate-y-[0.5px]">
@@ -1104,17 +1105,17 @@
 						</button>
 					</div>
 
-					<div id="pinned-menu-items-list">
+					<div id="pinned-menu-items-list" class="mt-2">
 						{#each pinnedItems as itemId (itemId)}
 							{@const meta = getMenuItemMeta(itemId)}
 							{#if meta && isMenuItemVisible(itemId)}
 								<div
-									class="px-[0.4375rem] flex justify-center text-gray-800 dark:text-gray-200"
+									class="px-3 flex justify-center text-gray-800 dark:text-gray-200"
 									data-id={itemId}
 								>
 									<a
 										id="sidebar-{itemId}-button"
-										class="grow flex items-center space-x-3 rounded-2xl px-2.5 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition"
+										class="grow flex items-center space-x-3 rounded-xl px-3 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition"
 										href={meta.href}
 										on:click={itemClickHandler}
 										draggable="false"

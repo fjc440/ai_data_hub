@@ -484,6 +484,10 @@
 	let searchDebounceTimeout;
 
 	const getAvailableSettings = () => {
+		if ($user?.role !== 'admin') {
+			return allSettings.filter((tab) => tab.id === 'general' || tab.id === 'account');
+		}
+
 		return allSettings.filter((tab) => {
 			if (tab.id === 'connections') {
 				return $config?.features?.enable_direct_connections;

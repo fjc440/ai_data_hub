@@ -1411,9 +1411,21 @@
 								</div>
 							{/if}
 
-							<div class="px-2.5">
+							<div class="flex items-end gap-1 px-1.5 pb-2">
+							<div class="flex-shrink-0 self-end mb-0.5">
+								<button
+									type="button"
+									class="bg-transparent hover:bg-gray-100 text-gray-700 dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
+									on:click={() => {
+										filesInputElement.click();
+									}}
+									aria-label="Attach file"
+								>
+									<Clip className="size-5" strokeWidth="1.5" />
+								</button>
+							</div>
 								<div
-									class="scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-gray-100 outline-hidden w-full pb-1 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
+									class="flex-1 scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-gray-100 outline-hidden w-full pb-1 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
 									0
 										? atSelectedModel !== undefined
 											? 'pt-1.5'
@@ -1605,9 +1617,44 @@
 										{/key}
 									{/if}
 								</div>
+							<div class="flex-shrink-0 self-end mb-0.5 flex items-center">
+								{#if isActive && prompt === '' && files.length === 0}
+									<Tooltip content={$i18n.t('Stop')}>
+										<button
+											class="bg-white hover:bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 transition rounded-full p-1.5"
+											on:click={() => {
+												stopResponse();
+											}}
+										>
+											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
+												<path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm6-2.438c0-.724.588-1.312 1.313-1.312h4.874c.725 0 1.313.588 1.313 1.313v4.874c0 .725-.588 1.313-1.313 1.313H9.564a1.312 1.312 0 01-1.313-1.313V9.564z" clip-rule="evenodd" />
+											</svg>
+										</button>
+									</Tooltip>
+								{:else}
+									<Tooltip content={uploadPending ? $i18n.t('Waiting for upload...') : $i18n.t('Send message')}>
+										<button
+											id="send-message-button"
+											class="{!(prompt === '' && files.length === 0) || uploadPending
+												? 'bg-black text-white hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100 '
+												: 'text-white bg-gray-200 dark:text-gray-900 dark:bg-gray-700 disabled'} transition rounded-full p-1.5 self-center"
+											type="submit"
+											disabled={(prompt === '' && files.length === 0) || uploadPending}
+										>
+											{#if uploadPending}
+												<Spinner className="size-5" />
+											{:else}
+												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="size-5">
+													<path fill-rule="evenodd" d="M8 14a.75.75 0 0 1-.75-.75V4.56L4.03 7.78a.75.75 0 0 1-1.06-1.06l4.5-4.5a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06L8.75 4.56v8.69A.75.75 0 0 1 8 14Z" clip-rule="evenodd" />
+												</svg>
+											{/if}
+										</button>
+									</Tooltip>
+								{/if}
+							</div>
 							</div>
 
-							<div class=" flex justify-between mt-0.5 mb-2.5 mx-0.5 max-w-full" dir="ltr">
+							<div class="hidden" dir="ltr">
 								<div class="ml-1 self-end flex items-center flex-1 max-w-[80%]">
 								<button
 									type="button"

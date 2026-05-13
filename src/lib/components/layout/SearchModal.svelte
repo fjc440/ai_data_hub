@@ -339,7 +339,8 @@
 					{/if}
 
 					{#each chatList as chat, idx (chat.id)}
-						{#if idx === 0 || (idx > 0 && chat.time_range !== chatList[idx - 1].time_range)}
+						{#if false}
+							{#if idx === 0 || (idx > 0 && chat.time_range !== chatList[idx - 1].time_range)}
 							<div
 								class="w-full text-xs text-gray-500 dark:text-gray-500 font-medium {idx === 0
 									? ''
@@ -365,6 +366,7 @@
 							{$i18n.t('December')}
 							-->
 							</div>
+						{/if}
 						{/if}
 
 						<a
@@ -436,7 +438,7 @@
 						{$i18n.t('Select a conversation to preview')}
 					</div>
 				{:else}
-					<div class="w-full h-full flex flex-col">
+					<div class="w-full h-full flex flex-col text-[13px]">
 						<Messages
 							className="h-full flex pt-4 pb-8 w-full"
 							chatId={`chat-preview-${selectedChat?.id ?? ''}`}

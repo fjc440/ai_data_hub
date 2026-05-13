@@ -35,6 +35,7 @@
 	import ChevronUp from '../icons/ChevronUp.svelte';
 	import ChevronDown from '../icons/ChevronDown.svelte';
 	import Spinner from './Spinner.svelte';
+	import Sparkles from '../icons/Sparkles.svelte';
 
 	export let open = false;
 
@@ -73,34 +74,32 @@
 			}}
 		>
 			<div
-				class=" w-full flex items-center justify-between gap-2 {attributes?.done &&
+				class=" w-full flex items-center gap-1.5 {attributes?.done &&
 				attributes?.done !== 'true' &&
 				!messageDone
 					? 'shimmer'
 					: ''}
 			"
 			>
-				{#if attributes?.done && attributes?.done !== 'true' && !messageDone}
-					<div>
-						<Spinner className="size-4" />
+				{#if attributes?.type === 'reasoning'}
+					<div class="flex-shrink-0">
+						{#if attributes?.done && attributes?.done !== 'true' && !messageDone}
+							<Spinner className="size-3.5" />
+						{:else}
+							<Sparkles className="size-3.5 text-amber-500" strokeWidth="1.5" />
+						{/if}
 					</div>
+				{:else}
+					{#if attributes?.done && attributes?.done !== 'true' && !messageDone}
+						<div class="flex-shrink-0">
+							<Spinner className="size-4" />
+						</div>
+					{/if}
 				{/if}
 
-				<div class="">
+				<div class="flex-1">
 					{#if attributes?.type === 'reasoning'}
-						{#if (attributes?.done === 'true' || messageDone) && attributes?.duration}
-							{#if attributes.duration < 1}
-								{$i18n.t('Thought for less than a second')}
-							{:else if attributes.duration < 60}
-								{$i18n.t('Thought for {{DURATION}} seconds', {
-									DURATION: attributes.duration
-								})}
-							{:else}
-								{$i18n.t('Thought for {{DURATION}}', {
-									DURATION: dayjs.duration(attributes.duration, 'seconds').humanize()
-								})}
-							{/if}
-						{:else if attributes?.done === 'true' || messageDone}
+						{#if attributes?.done === 'true' || messageDone}
 							{$i18n.t('Thought')}
 						{:else}
 							{$i18n.t('Thinking...')}
@@ -117,13 +116,25 @@
 				</div>
 
 				{#if !disabled}
-					<div class="flex self-center translate-y-[1px]">
+					<div class="flex-shrink-0 flex self-center translate-y-[1px]">
 						{#if open}
 							<ChevronUp strokeWidth="3.5" className="size-3.5" />
 						{:else}
 							<ChevronDown strokeWidth="3.5" className="size-3.5" />
 						{/if}
 					</div>
+				{/if}
+
+				{#if attributes?.type === 'reasoning' && (attributes?.done === 'true' || messageDone) && attributes?.duration}
+					<span class="flex-shrink-0 text-[11px] text-[#bbb] dark:text-gray-500 ml-0.5">
+						{#if attributes.duration < 1}
+							{$i18n.t('< 1s')}
+						{:else if attributes.duration < 60}
+							{attributes.duration}{$i18n.t('s')}
+						{:else}
+							{dayjs.duration(attributes.duration, 'seconds').humanize()}
+						{/if}
+					</span>
 				{/if}
 			</div>
 		</div>
