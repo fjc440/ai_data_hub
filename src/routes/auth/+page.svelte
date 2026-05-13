@@ -242,7 +242,7 @@
 								alt="{$WEBUI_NAME} logo"
 							/>
 						</div>
-						<span class="text-lg font-semibold text-[#111] dark:text-white">{$WEBUI_NAME}</span>
+						<span class="text-lg font-semibold text-[#111] dark:text-white">AI Data Hub</span>
 					</div>
 
 					<!-- Login tabs -->
@@ -296,18 +296,18 @@
 					{#if activeTab === 'account'}
 						<div class="flex flex-col min-h-[320px]">
 							{#if $config?.onboarding ?? false}
-								<h2 class="text-xl font-semibold text-[#111] dark:text-white text-center mb-1">
-									{$i18n.t('Get started with {{WEBUI_NAME}}', { WEBUI_NAME: $WEBUI_NAME })}
-								</h2>
+							<h2 class="text-xl font-semibold text-[#111] dark:text-white text-center mb-1">
+								{$i18n.t('Get started with {{WEBUI_NAME}}', { WEBUI_NAME: 'AI Data Hub' })}
+							</h2>
 								<p class="text-[13px] text-[#999] dark:text-gray-500 text-center mb-8">
 									{$i18n.t('does not make any external connections, and your data stays securely on your locally hosted server.')}
 								</p>
 							{:else}
-								<h2 class="text-xl font-semibold text-[#111] dark:text-white text-center mb-1">
-									{mode === 'signup'
-										? $i18n.t('Create your account')
-										: $i18n.t('Welcome to {{WEBUI_NAME}}', { WEBUI_NAME: $WEBUI_NAME })}
-								</h2>
+							<h2 class="text-xl font-semibold text-[#111] dark:text-white text-center mb-1">
+								{mode === 'signup'
+									? $i18n.t('Create your account')
+									: $i18n.t('Welcome to {{WEBUI_NAME}}', { WEBUI_NAME: 'AI Data Hub' })}
+							</h2>
 								<p class="text-[13px] text-[#999] dark:text-gray-500 text-center mb-8">
 									{mode === 'signup'
 										? $i18n.t('Fill in your details to get started')

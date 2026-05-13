@@ -499,8 +499,8 @@
 					</div>
 				{/if}
 				<div
-					dir="auto"
-					class="text-left self-center overflow-hidden w-full h-[20px] truncate {unread
+				dir="auto"
+				class="text-left self-center overflow-hidden w-full h-6 truncate {unread
 						? 'font-medium text-gray-900 dark:text-gray-100'
 						: ''}"
 				>

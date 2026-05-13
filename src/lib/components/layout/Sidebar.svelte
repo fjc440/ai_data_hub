@@ -1001,10 +1001,10 @@
 				: 'invisible'}"
 		>
 			<div
-				class="sidebar px-[0.5625rem] pt-2 pb-1.5 flex justify-between space-x-1 text-gray-600 dark:text-gray-400 sticky top-0 z-10 -mb-3"
+				class="sidebar px-3 pt-3 pb-1 flex justify-between items-center text-gray-600 dark:text-gray-400 sticky top-0 z-10 -mb-3"
 			>
 			<a
-				class="flex items-center h-full justify-center no-drag-region"
+				class="flex items-center gap-2 no-drag-region min-w-0"
 				href="/"
 				draggable="false"
 				on:click={newChatHandler}
@@ -1016,14 +1016,11 @@
 						alt="Lenovo"
 					/>
 				</div>
-			</a>
-
-			<a href="/" class="flex flex-1 px-0.5" on:click={newChatHandler}>
 				<div
 					id="sidebar-webui-name"
-					class=" self-center text-[15px] font-semibold text-[#111] dark:text-white tracking-tight font-primary"
+					class="self-center text-[15px] font-semibold text-[#111] dark:text-white tracking-tight font-primary truncate"
 				>
-					{$WEBUI_NAME}
+					AI Data Hub
 				</div>
 			</a>
 				<Tooltip
@@ -1063,10 +1060,10 @@
 				}}
 			>
 				<div class="pb-1.5">
-					<div class="px-[0.4375rem] flex justify-center text-gray-800 dark:text-gray-200">
+					<div class="px-3 flex justify-center text-gray-800 dark:text-gray-200">
 						<a
 					id="sidebar-new-chat-button"
-						class="group grow flex items-center space-x-3 rounded-2xl px-2.5 py-2.5 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
+						class="group grow flex items-center space-x-3 rounded-xl px-3 py-2.5 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
 							href="/"
 							draggable="false"
 							on:click={newChatHandler}
@@ -1084,10 +1081,10 @@
 						</a>
 					</div>
 
-					<div class="px-[0.4375rem] flex justify-center text-gray-800 dark:text-gray-200">
+					<div class="px-3 flex justify-center text-gray-800 dark:text-gray-200">
 						<button
 					id="sidebar-search-button"
-						class="group grow flex items-center space-x-3 rounded-2xl px-2.5 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
+						class="group grow flex items-center space-x-3 rounded-xl px-3 py-2 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
 							on:click={() => {
 								showSearch.set(true);
 							}}
@@ -1563,7 +1560,7 @@
 				</Folder>
 			</div>
 
-		<div class="px-3 pt-1.5 pb-2 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#e5e5e5] dark:border-gray-800">
+		<div class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#e5e5e5] dark:border-gray-800">
 			<div
 				class=" sidebar-bg-gradient-to-t bg-linear-to-t from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"
 			></div>
@@ -1581,9 +1578,9 @@
 							}}
 						>
 							<div
-								class=" flex items-center rounded-2xl py-2 px-1.5 w-full hover:bg-[#f0f0f0] dark:hover:bg-gray-900/50 transition"
+								class=" flex items-center rounded-xl px-2 py-2 w-full hover:bg-[#f0f0f0] dark:hover:bg-gray-900/50 transition gap-3"
 							>
-								<div class=" self-center mr-3 relative">
+								<div class=" self-center relative flex-shrink-0">
 									<div class="flex items-center justify-center size-7 rounded-full bg-[#111] dark:bg-white text-white dark:text-[#111] text-[11px] font-bold shrink-0">
 										{($user?.name ?? '').charAt(0).toUpperCase()}
 									</div>
@@ -1600,7 +1597,12 @@
 										</div>
 									{/if}
 								</div>
-								<div class=" self-center text-[13px] font-medium text-[#111] dark:text-white">{$user?.name}</div>
+								<div class="min-w-0 flex flex-col">
+									<div class=" self-center text-[13px] font-medium text-[#111] dark:text-white truncate">{$user?.name}</div>
+									{#if $user?.email}
+										<div class="text-[11px] text-[#999] dark:text-gray-500 truncate">{$user.email}</div>
+									{/if}
+								</div>
 							</div>
 						</UserMenu>
 					{/if}

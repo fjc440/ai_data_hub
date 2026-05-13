@@ -43,15 +43,15 @@ html {
 
 #sidebar-chat-item {
 	/* sidebar item sizing scales for the chat list entries */
-	min-height: calc(32px * var(--app-text-scale, 1));
-	padding-inline: calc(11px * var(--app-text-scale, 1));
-	padding-block: calc(6px * var(--app-text-scale, 1));
+	min-height: calc(38px * var(--app-text-scale, 1));
+	padding-inline: calc(12px * var(--app-text-scale, 1));
+	padding-block: calc(7px * var(--app-text-scale, 1));
 }
 
 #sidebar-chat-item div[dir='auto'] {
 	/* chat title line height follows the text scale */
-	height: calc(20px * var(--app-text-scale, 1));
-	line-height: calc(20px * var(--app-text-scale, 1));
+	height: calc(24px * var(--app-text-scale, 1));
+	line-height: calc(24px * var(--app-text-scale, 1));
 }
 
 #sidebar-chat-item input {
