@@ -149,9 +149,9 @@
 					}}
 				/>
 			{:else}
-				<div class="w-full text-center mb-6">
+				<div class="w-full text-center mb-11">
 					<div
-						class="text-[20px] font-normal text-[#111] dark:text-gray-100"
+						class="text-[24px] font-normal text-[#111] dark:text-gray-100"
 						in:fade={{ duration: 100 }}
 					>
 						{scenarioGreeting}
@@ -159,7 +159,7 @@
 				</div>
 			{/if}
 
-			<div class="w-full {atSelectedModel ? 'mt-2' : ''}">
+			<div class="w-full welcome-message-input {atSelectedModel ? 'mt-2' : ''}">
 				<MessageInput
 					bind:this={messageInput}
 					{history}
@@ -199,3 +199,10 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.welcome-message-input
+		:global(#chat-input-container .ProseMirror p.is-editor-empty:first-child::before) {
+		font-size: 16px;
+	}
+</style>

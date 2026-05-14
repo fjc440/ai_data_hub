@@ -370,7 +370,7 @@
 					<div class="flex {($settings?.chatBubble ?? true) ? 'justify-end pb-1' : 'w-full'}">
 						<div
 							class="rounded-3xl {($settings?.chatBubble ?? true)
-								? `max-w-[90%] px-5 py-2.5 bg-[#f0f0f0] dark:bg-gray-850 text-[15px] text-[#111] dark:text-white leading-[1.65] ${
+								? `max-w-[90%] px-5 py-2.5 bg-[#f0f0f0] dark:bg-gray-850 text-[14px] text-[#111] dark:text-white leading-[1.65] ${
 										message.files ? 'rounded-tr-lg' : ''
 									}`
 								: ' w-full'}"

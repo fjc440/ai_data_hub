@@ -82,7 +82,7 @@
 <div class="flex flex-col self-start group">
 	<div class="self-center flex">
 		<button
-			class="relative rounded-full dark:bg-gray-700"
+			class="relative rounded-full bg-gray-100 dark:bg-gray-700"
 			type="button"
 			on:click={() => {
 				profileImageInputElement.click();

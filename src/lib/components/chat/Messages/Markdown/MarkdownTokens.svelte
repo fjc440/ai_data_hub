@@ -444,7 +444,12 @@
 				className="w-full space-y-1"
 				dir="auto"
 			>
-				<div class="{token?.attributes?.type === 'reasoning' ? 'bg-[#fafafa] dark:bg-gray-850/50 border border-[#f0f0f0] dark:border-gray-700 rounded-xl p-3 text-[12px] text-[#676767] dark:text-gray-400 leading-relaxed mt-1' : 'mb-1.5'}" slot="content">
+				<div
+					class={token?.attributes?.type === 'reasoning'
+						? 'bg-[#fafafa] dark:bg-gray-850/50 border border-[#f0f0f0] dark:border-gray-700 rounded-xl p-3 text-[12px] text-[#676767] dark:text-gray-400 leading-relaxed'
+						: 'mb-1.5'}
+					slot="content"
+				>
 					<svelte:self
 						id={`${id}-${tokenIdx}-d`}
 						tokens={marked.lexer(decode(token.text))}

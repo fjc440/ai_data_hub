@@ -6,7 +6,7 @@
 	import { updateUserProfile, createAPIKey, getAPIKey, getSessionUser } from '$lib/apis/auths';
 
 	import UpdatePassword from './Account/UpdatePassword.svelte';
-	import { copyToClipboard } from '$lib/utils';
+	import { copyToClipboard, generateInitialsImage } from '$lib/utils';
 	import Plus from '$lib/components/icons/Plus.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
@@ -88,6 +88,13 @@
 			name = user?.name ?? '';
 			profileImageUrl = user?.profile_image_url ?? '';
 			bio = user?.bio ?? '';
+
+			if (name && profileImageUrl) {
+				const legacyInitialsImage = generateInitialsImage(name, '#F39C12');
+				if (profileImageUrl === legacyInitialsImage) {
+					profileImageUrl = generateInitialsImage(name);
+				}
+			}
 
 			_gender = user?.gender ?? '';
 			gender = _gender;

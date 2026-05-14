@@ -261,18 +261,18 @@
 	size="lg"
 	bind:show
 	containerClassName="p-4"
-	className="bg-white dark:bg-gray-900 rounded-[28px]"
+	className="bg-white dark:bg-gray-900 rounded-[28px] overflow-hidden"
 >
 	<div class="dark:text-gray-300 text-gray-700 fade-in-interface">
-		<div class="px-5 pt-4 pb-3 border-b border-[#ececec] dark:border-gray-800">
+		<div class="px-5 pt-3 pb-3 border-b border-[#ececec] dark:border-gray-800">
 			<SearchInput
 				bind:value={query}
 				on:input={searchHandler}
 				placeholder={$i18n.t('Search conversations...')}
 				showClearButton={true}
-				className="flex h-10 items-center gap-3"
-				iconClassName="self-center text-[#999] dark:text-gray-400"
-				inputClassName="flex-1 bg-transparent text-[15px] text-[#111] placeholder:text-[#999] dark:text-gray-100 dark:placeholder:text-gray-500 outline-hidden"
+				className="flex h-9 items-center gap-4"
+				iconClassName="self-center pl-0.5 pr-1.5 text-[#999] dark:text-gray-400"
+				inputClassName="flex-1 bg-transparent text-[14px] text-[#111] placeholder:text-[#999] dark:text-gray-100 dark:placeholder:text-gray-500 outline-hidden"
 				onFocus={() => {
 					selectedIdx = null;
 					messages = null;
@@ -300,155 +300,174 @@
 			/>
 		</div>
 
-		<div class="flex min-h-[34rem] max-h-[min(42rem,calc(100vh-12rem))]">
+		<div class="flex overflow-hidden" style="height: min(35rem, calc(100vh - 8rem));">
 			<div
-				class="flex flex-col overflow-y-auto scrollbar-hidden w-full md:w-[380px] md:shrink-0 border-r border-[#f3f3f3] dark:border-gray-800"
+				class="flex flex-col overflow-hidden w-full md:w-[380px] md:shrink-0 border-r border-[#f3f3f3] dark:border-gray-800 bg-white dark:bg-gray-900"
 			>
-				<div
-					class="w-full text-[11px] uppercase tracking-wide text-[#999] dark:text-gray-500 font-semibold pt-4 pb-1.5 px-5"
-				>
-					{$i18n.t('Actions')}
+				<div class="shrink-0 border-b border-[#f0f0f0] dark:border-gray-800">
+					<div
+						class="w-full text-[11px] uppercase tracking-wide text-[#999] dark:text-gray-500 font-semibold pt-4 pb-1.5 px-5"
+					>
+						{$i18n.t('Actions')}
+					</div>
+
+					<div class="px-3 pb-3">
+						{#each actions as action, idx (action.label)}
+							<button
+								class="w-full flex items-center gap-2.5 rounded-xl text-[13px] py-2 px-2 text-[#676767] dark:text-gray-300 hover:bg-[#f5f5f5] dark:hover:bg-gray-850 {selectedIdx ===
+								idx
+									? 'bg-[#f5f5f5] dark:bg-gray-850 text-[#111] dark:text-white'
+									: ''}"
+								data-arrow-selected={selectedIdx === idx ? 'true' : undefined}
+								draggable="false"
+								on:mouseenter={() => {
+									selectedIdx = idx;
+								}}
+								on:click={async () => {
+									await action.onClick();
+								}}
+							>
+								<div class="shrink-0">
+									<svelte:component this={action.icon} />
+								</div>
+								<div class="flex-1 text-left">
+									<div class="text-ellipsis line-clamp-1 w-full">
+										{$i18n.t(action.label)}
+									</div>
+								</div>
+							</button>
+						{/each}
+					</div>
 				</div>
 
-				{#each actions as action, idx (action.label)}
-					<button
-						class="mx-3 w-[calc(100%-1.5rem)] flex items-center gap-2.5 rounded-xl text-[13px] py-2 px-2 text-[#676767] dark:text-gray-300 hover:bg-[#f5f5f5] dark:hover:bg-gray-850 {selectedIdx ===
-						idx
-							? 'bg-[#f5f5f5] dark:bg-gray-850 text-[#111] dark:text-white'
-							: ''}"
-						data-arrow-selected={selectedIdx === idx ? 'true' : undefined}
-						draggable="false"
-						on:mouseenter={() => {
-							selectedIdx = idx;
-						}}
-						on:click={async () => {
-							await action.onClick();
-						}}
-					>
-						<div class="shrink-0">
-							<svelte:component this={action.icon} />
-						</div>
-						<div class=" flex-1 text-left">
-							<div class="text-ellipsis line-clamp-1 w-full">
-								{$i18n.t(action.label)}
-							</div>
-						</div>
-					</button>
-				{/each}
-
-				{#if chatList}
-					{#if chatList.length === 0}
-						<div class="text-xs text-gray-500 dark:text-gray-400 text-center px-5 py-4">
-							{$i18n.t('No results found')}
-						</div>
-					{/if}
-
-					{#each chatList as chat, idx (chat.id)}
-						{#if idx === 0 || (idx > 0 && chat.time_range !== chatList[idx - 1].time_range)}
-							<div
-								class="w-full text-[11px] uppercase tracking-wide text-[#999] dark:text-gray-500 font-semibold {idx ===
-								0
-									? 'pt-5'
-									: 'pt-6'} pb-1.5 px-5"
-							>
-								{$i18n.t(chat.time_range)}
-								<!-- localisation keys for time_range to be recognized from the i18next parser (so they don't get automatically removed):
-							{$i18n.t('Today')}
-							{$i18n.t('Yesterday')}
-							{$i18n.t('Previous 7 days')}
-							{$i18n.t('Previous 30 days')}
-							{$i18n.t('January')}
-							{$i18n.t('February')}
-							{$i18n.t('March')}
-							{$i18n.t('April')}
-							{$i18n.t('May')}
-							{$i18n.t('June')}
-							{$i18n.t('July')}
-							{$i18n.t('August')}
-							{$i18n.t('September')}
-							{$i18n.t('October')}
-							{$i18n.t('November')}
-							{$i18n.t('December')}
-							-->
+				<div class="min-h-0 flex-1 overflow-y-auto scrollbar-hidden">
+					{#if chatList}
+						{#if chatList.length === 0}
+							<div class="text-xs text-gray-500 dark:text-gray-400 text-center px-5 py-4">
+								{$i18n.t('No results found')}
 							</div>
 						{/if}
 
-						<a
-							class="w-full flex items-center justify-between gap-3 text-left text-[13px] py-2.5 px-5 hover:bg-[#fafafa] dark:hover:bg-gray-850 transition-colors {selectedIdx ===
-							idx + actions.length
-								? 'bg-[#f5f5f5] dark:bg-gray-850'
-								: ''}"
-							href="/c/{chat.id}"
-							draggable="false"
-							data-arrow-selected={selectedIdx === idx + actions.length ? 'true' : undefined}
-							on:mouseenter={() => {
-								selectedIdx = idx + actions.length;
-							}}
-							on:click={async () => {
-								await goto(`/c/${chat.id}`);
-								show = false;
-								onClose();
-							}}
-						>
-							<div class="min-w-0 flex-1">
-								<div class="text-ellipsis line-clamp-1 w-full text-[#111] dark:text-gray-100">
-									{chat?.title}
-								</div>
-								<div class="mt-0.5 text-[11px] text-[#999] dark:text-gray-500">
+						{#each chatList as chat, idx (chat.id)}
+							{#if idx === 0 || (idx > 0 && chat.time_range !== chatList[idx - 1].time_range)}
+								<div
+									class="w-full text-[11px] uppercase tracking-wide text-[#999] dark:text-gray-500 font-semibold {idx ===
+									0
+										? 'pt-5'
+										: 'pt-6'} pb-1.5 px-5"
+								>
 									{$i18n.t(chat.time_range)}
+									<!-- localisation keys for time_range to be recognized from the i18next parser (so they don't get automatically removed):
+								{$i18n.t('Today')}
+								{$i18n.t('Yesterday')}
+								{$i18n.t('Previous 7 days')}
+								{$i18n.t('Previous 30 days')}
+								{$i18n.t('January')}
+								{$i18n.t('February')}
+								{$i18n.t('March')}
+								{$i18n.t('April')}
+								{$i18n.t('May')}
+								{$i18n.t('June')}
+								{$i18n.t('July')}
+								{$i18n.t('August')}
+								{$i18n.t('September')}
+								{$i18n.t('October')}
+								{$i18n.t('November')}
+								{$i18n.t('December')}
+								-->
 								</div>
-							</div>
-						</a>
-					{/each}
+							{/if}
 
-					{#if !allChatsLoaded}
-						<Loader
-							on:visible={(e) => {
-								if (!chatListLoading) {
-									loadMoreChats();
-								}
-							}}
-						>
-							<div class="w-full flex justify-center py-4 text-xs animate-pulse items-center gap-2">
-								<Spinner className=" size-4" />
-								<div class=" ">{$i18n.t('Loading...')}</div>
-							</div>
-						</Loader>
+							<a
+								class="w-full flex items-center justify-between gap-3 text-left text-[13px] py-2.5 px-5 hover:bg-[#fafafa] dark:hover:bg-gray-850 transition-colors {selectedIdx ===
+								idx + actions.length
+									? 'bg-[#f5f5f5] dark:bg-gray-850'
+									: ''}"
+								href="/c/{chat.id}"
+								draggable="false"
+								data-arrow-selected={selectedIdx === idx + actions.length ? 'true' : undefined}
+								on:mouseenter={() => {
+									selectedIdx = idx + actions.length;
+								}}
+								on:click={async () => {
+									await goto(`/c/${chat.id}`);
+									show = false;
+									onClose();
+								}}
+							>
+								<div class="min-w-0 flex flex-1 items-center gap-3">
+									<div class="text-ellipsis line-clamp-1 flex-1 text-[#111] dark:text-gray-100">
+										{chat?.title}
+									</div>
+									<div class="shrink-0 text-[11px] text-[#999] dark:text-gray-500">
+										{$i18n.t(chat.time_range)}
+									</div>
+								</div>
+							</a>
+						{/each}
+
+						{#if !allChatsLoaded}
+							<Loader
+								on:visible={(e) => {
+									if (!chatListLoading) {
+										loadMoreChats();
+									}
+								}}
+							>
+								<div
+									class="w-full flex justify-center py-4 text-xs animate-pulse items-center gap-2"
+								>
+									<Spinner className=" size-4" />
+									<div class=" ">{$i18n.t('Loading...')}</div>
+								</div>
+							</Loader>
+						{/if}
+					{:else}
+						<div class="w-full h-full flex justify-center items-center">
+							<Spinner className="size-5" />
+						</div>
 					{/if}
-				{:else}
-					<div class="w-full h-full flex justify-center items-center">
-						<Spinner className="size-5" />
-					</div>
-				{/if}
+				</div>
 			</div>
 			<div
 				id="chat-preview"
-				class="hidden md:flex md:flex-1 w-full overflow-hidden bg-white dark:bg-gray-900"
+				class="hidden md:flex md:flex-1 w-full overflow-hidden bg-[#fafafa] dark:bg-gray-950/40"
 			>
-				{#if messages === null}
+				<div class="w-full h-full flex flex-col text-[13px]">
 					<div
-						class="w-full h-full flex justify-center items-center text-gray-500 dark:text-gray-400 text-sm"
+						class="shrink-0 flex items-center justify-between gap-4 px-5 pt-5 pb-2 bg-[#fafafa] dark:bg-gray-950/40"
 					>
-						{$i18n.t('Select a conversation to preview')}
-					</div>
-				{:else}
-					<div class="w-full h-full flex flex-col text-[13px]">
-						<div class="shrink-0 flex justify-end px-5 pt-4 pb-2 bg-white dark:bg-gray-900">
+						{#if selectedChat?.id}
+							<div class="min-w-0">
+								<div class="text-[15px] font-semibold text-[#111] dark:text-gray-100 truncate">
+									{selectedChat?.title ?? $i18n.t('Conversation')}
+								</div>
+							</div>
 							<a
 								href="/c/{selectedChat?.id}"
-								class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[12px] text-[#676767] border border-[#e5e5e5] bg-white hover:bg-[#f5f5f5] dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-850 transition"
+								class="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#e7e7e7] dark:border-gray-800 text-[12px] text-[#676767] bg-white hover:bg-[#f5f5f5] dark:bg-gray-900 dark:hover:bg-gray-850 transition"
 								on:click={() => {
 									show = false;
 									onClose();
 								}}
 							>
-								{$i18n.t('Open chat')}
+								&gt; {$i18n.t('Open chat')}
 							</a>
-						</div>
-						<div
-							id="chat-preview-messages"
-							class="min-h-0 flex-1 overflow-y-auto scrollbar-hidden @container"
-						>
+						{:else}
+							<div class="h-8 w-full"></div>
+						{/if}
+					</div>
+					<div
+						id="chat-preview-messages"
+						class="min-h-0 flex-1 overflow-y-auto scrollbar-hidden @container"
+					>
+						{#if messages === null}
+							<div
+								class="w-full h-full flex justify-center items-center text-gray-500 dark:text-gray-400 text-sm"
+							>
+								{$i18n.t('Select a conversation to preview')}
+							</div>
+						{:else}
 							<Messages
 								className="h-full flex pt-0 pb-8 w-full"
 								chatId={`chat-preview-${selectedChat?.id ?? ''}`}
@@ -462,10 +481,35 @@
 								continueResponse={() => {}}
 								regenerateResponse={() => {}}
 							/>
-						</div>
+						{/if}
 					</div>
-				{/if}
+				</div>
 			</div>
 		</div>
 	</div>
 </Modal>
+
+<style>
+	#chat-preview-messages :global(.markdown-prose),
+	#chat-preview-messages :global(.markdown-prose-sm) {
+		font-size: 13px;
+		line-height: 1.6;
+	}
+
+	#chat-preview-messages :global(.markdown-prose p),
+	#chat-preview-messages :global(.markdown-prose-sm p) {
+		margin-top: 0.25rem;
+		margin-bottom: 0.25rem;
+	}
+
+	#chat-preview-messages :global(.chat-user .rounded-3xl) {
+		font-size: 13px !important;
+		line-height: 1.6 !important;
+		padding: 0.5rem 0.875rem !important;
+	}
+
+	#chat-preview,
+	#chat-preview-messages {
+		overscroll-behavior: contain;
+	}
+</style>

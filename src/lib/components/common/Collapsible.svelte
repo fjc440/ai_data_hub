@@ -89,12 +89,10 @@
 							<Sparkles className="size-3.5 text-amber-500" strokeWidth="1.5" />
 						{/if}
 					</div>
-				{:else}
-					{#if attributes?.done && attributes?.done !== 'true' && !messageDone}
-						<div class="flex-shrink-0">
-							<Spinner className="size-4" />
-						</div>
-					{/if}
+				{:else if attributes?.done && attributes?.done !== 'true' && !messageDone}
+					<div class="flex-shrink-0">
+						<Spinner className="size-4" />
+					</div>
 				{/if}
 
 				<div class="flex-1">
@@ -170,6 +168,8 @@
 				{#if grow}
 					{#if open && !hide}
 						<div
+							class="overflow-hidden"
+							style="overflow-anchor: none;"
 							transition:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
 							on:pointerup={(e) => {
 								e.stopPropagation();
@@ -185,7 +185,11 @@
 
 	{#if !grow}
 		{#if open && !hide}
-			<div transition:slide={{ duration: 300, easing: quintOut, axis: 'y' }}>
+			<div
+				class="overflow-hidden"
+				style="overflow-anchor: none;"
+				transition:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
+			>
 				<slot name="content" />
 			</div>
 		{/if}

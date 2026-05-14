@@ -55,6 +55,10 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 - State assumptions before making non-trivial changes.
 - Keep changes small and scoped to the request.
 - Read the surrounding code before editing.
+- For frontend work, default to a code-first workflow: inspect the relevant route, component, store, and CSS files before opening the browser.
+- Do not blind-edit UI when the visual result matters. Make the code change first, then verify the result in the browser at meaningful checkpoints.
+- Reuse an already-running local dev server on port `5173` when available. Start a separate dev server only when the existing one is unavailable, out of sync with the workspace, or isolation is required for debugging.
+- Do not reopen the browser after every small edit. Batch related UI changes and verify them together unless the change is unusually risky.
 - Match existing conventions even when another style looks cleaner.
 - If existing patterns conflict, choose the newer or better-tested one and say why.
 - Do not refactor adjacent code unless the task explicitly asks for it.

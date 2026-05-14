@@ -157,7 +157,10 @@
 	</button>
 
 	{#if open}
-		<div transition:slide={{ duration: 300, easing: quintOut, axis: 'y' }}>
+		<div
+			style="overflow-anchor: none;"
+			transition:slide={{ duration: 300, easing: quintOut, axis: 'y' }}
+		>
 			<div class="mb-0.5 space-y-0.5">
 				<slot name="content" />
 			</div>
