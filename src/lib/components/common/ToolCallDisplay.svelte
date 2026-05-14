@@ -11,7 +11,6 @@
 	import ChevronUp from '../icons/ChevronUp.svelte';
 	import ChevronDown from '../icons/ChevronDown.svelte';
 	import Spinner from './Spinner.svelte';
-	import Markdown from '../chat/Messages/Markdown.svelte';
 	import WrenchSolid from '../icons/WrenchSolid.svelte';
 	import CheckCircle from '../icons/CheckCircle.svelte';
 	import Image from './Image.svelte';
@@ -87,6 +86,16 @@
 
 	$: parsedArgs = parseArguments(args);
 	$: parsedResult = parseJSONString(result);
+	$: executingLabel = $i18n
+		.t('Executing **{{NAME}}**...', {
+			NAME: attributes.name
+		})
+		.replaceAll('**', '');
+	$: resultLabel = $i18n
+		.t('View Result from **{{NAME}}**', {
+			NAME: attributes.name
+		})
+		.replaceAll('**', '');
 </script>
 
 <div {id} class={className}>
@@ -119,7 +128,7 @@
 			}}
 		>
 			<div
-				class="w-full max-w-full font-medium flex items-center gap-1.5 {isExecuting
+				class="w-full max-w-full text-[13px] font-medium flex items-center gap-1.5 {isExecuting
 					? 'shimmer'
 					: ''}"
 			>
@@ -143,21 +152,11 @@
 					<!-- Short label (below md) -->
 					<span class="@md:hidden text-black dark:text-white">{attributes.name}</span>
 					<!-- Full label (md and above) -->
-					<span class="hidden @md:inline font-normal">
+					<span class="hidden @md:inline font-normal text-gray-500 dark:text-gray-300">
 						{#if isDone}
-							<Markdown
-								id={`${componentId}-tool-call-title`}
-								content={$i18n.t('View Result from **{{NAME}}**', {
-									NAME: attributes.name
-								})}
-							/>
+							{resultLabel}
 						{:else}
-							<Markdown
-								id={`${componentId}-tool-call-executing`}
-								content={$i18n.t('Executing **{{NAME}}**...', {
-									NAME: attributes.name
-								})}
-							/>
+							{executingLabel}
 						{/if}
 					</span>
 				</div>
