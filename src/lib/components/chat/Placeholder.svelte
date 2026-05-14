@@ -68,34 +68,37 @@
 
 	const SCENARIOS = [
 		{
-			greeting: { en: 'Let me help you with Product Recommendation', zh: '让我来帮你完成产品推荐' },
+			greeting: {
+				en: 'Let me help you with Product Recommendation.',
+				zh: '我可以帮你进行产品推荐'
+			},
 			placeholder: {
-				en: 'recommend docks with 4 USB-A ports...',
-				zh: '推荐带有4个USB-A端口的扩展坞...'
+				en: 'Recommend docks with 4 USB-A ports...',
+				zh: '给我推荐一个有4个USB-A口的扩展坞'
 			}
 		},
 		{
 			greeting: {
-				en: 'Let me help you with Amazon Listing Template',
-				zh: '让我来帮你生成亚马逊商品模板'
+				en: 'Let me help you with Amazon Listing Template.',
+				zh: '我可以帮你生成亚马逊模板'
 			},
 			placeholder: {
-				en: 'generate amazon listing for Bluetooth Silent Mouse...',
-				zh: '为蓝牙静音鼠标生成亚马逊商品页...'
+				en: 'Generate amazon listing for Bluetooth Silent Mouse...',
+				zh: '给联想蓝牙静音鼠标生成一个亚马逊上架模板'
 			}
 		},
 		{
-			greeting: { en: 'Let me help you with Generate Report', zh: '让我来帮你生成报告' },
+			greeting: { en: 'Let me help you with report Generation.', zh: '我可以帮你生成产品报告' },
 			placeholder: {
-				en: 'give me product report for Universal 100W USB-C Dock...',
-				zh: '为通用100W USB-C扩展坞生成产品报告...'
+				en: 'Give me product report for  X9 Charging Dock...',
+				zh: '针对联想X9充电扩展坞生成一个报告'
 			}
 		},
 		{
-			greeting: { en: 'Let me help you with Product Q&A', zh: '让我来帮你进行产品问答' },
+			greeting: { en: 'Let me help you with Product Q&A.', zh: '我可以帮你查询产品信息' },
 			placeholder: {
-				en: 'give me information about X9 Charging Dock...',
-				zh: '告诉我关于X9充电底座的信息...'
+				en: 'Give me information about 6550 headset',
+				zh: '帮我查下6550这款耳机'
 			}
 		}
 	];
