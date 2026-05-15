@@ -21,6 +21,7 @@
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import Download from '$lib/components/icons/Download.svelte';
 	import ConsecutiveDetailsGroup from './ConsecutiveDetailsGroup.svelte';
+	import IntentMenuPanel from '$lib/components/chat/Messages/IntentMenuPanel.svelte';
 
 	import HtmlToken from './HTMLToken.svelte';
 	import Clipboard from '$lib/components/icons/Clipboard.svelte';
@@ -49,6 +50,7 @@
 
 	export let onTaskClick: Function = () => {};
 	export let onSourceClick: Function = () => {};
+	export let onMenuSelect: Function = () => {};
 
 	const headerComponent = (depth: number) => {
 		return 'h' + depth;
@@ -279,6 +281,7 @@
 					{onTaskClick}
 					{sourceIds}
 					{onSourceClick}
+					{onMenuSelect}
 				/>
 			</blockquote>
 		{/if}
@@ -314,6 +317,7 @@
 							{onTaskClick}
 							{sourceIds}
 							{onSourceClick}
+							{onMenuSelect}
 						/>
 					</li>
 				{/each}
@@ -349,6 +353,7 @@
 									{onTaskClick}
 									{sourceIds}
 									{onSourceClick}
+									{onMenuSelect}
 								/>
 							</div>
 						{:else}
@@ -361,6 +366,7 @@
 								{onTaskClick}
 								{sourceIds}
 								{onSourceClick}
+								{onMenuSelect}
 							/>
 						{/if}
 					</li>
@@ -406,6 +412,7 @@
 									{onTaskClick}
 									{sourceIds}
 									{onSourceClick}
+									{onMenuSelect}
 								/>
 							</div>
 						</Collapsible>
@@ -426,7 +433,17 @@
 	{:else if token.type === 'details'}
 		{@const textContent = getDetailTextContent(token)}
 
-		{#if token?.attributes?.type === 'tool_calls'}
+		{#if token?.attributes?.type === 'intent_menu'}
+			{#if done}
+				{@const schema = (() => { try { return JSON.parse(token.attributes.arguments ?? '{}'); } catch { return null; } })()}
+				{#if schema}
+					<IntentMenuPanel
+						{schema}
+						onSelect={(text) => onMenuSelect(text)}
+					/>
+				{/if}
+			{/if}
+		{:else if token?.attributes?.type === 'tool_calls'}
 			<!-- Tool calls have dedicated handling with ToolCallDisplay component -->
 			<ToolCallDisplay
 				id={`${id}-${tokenIdx}-tc`}
@@ -459,6 +476,7 @@
 						{onTaskClick}
 						{sourceIds}
 						{onSourceClick}
+						{onMenuSelect}
 					/>
 				</div>
 			</Collapsible>
@@ -520,6 +538,7 @@
 						{done}
 						{sourceIds}
 						{onSourceClick}
+						{onMenuSelect}
 					/>
 				{:else}
 					{unescapeHtml(token.text)}

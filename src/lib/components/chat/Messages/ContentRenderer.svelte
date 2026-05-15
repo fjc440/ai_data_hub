@@ -89,6 +89,7 @@
 	export let onSourceClick = (e) => {};
 	export let onTaskClick = (e) => {};
 	export let onSetInputText = (text) => {};
+	export let onMenuSelect = (text) => {};
 
 	let contentContainerElement;
 	let floatingButtonsElement;
@@ -228,9 +229,19 @@
 	{#if $settings?.renderMarkdownInAssistantMessages ?? true}
 		<Markdown
 			{id}
-			content={model?.info?.meta?.capabilities?.citations == false
-				? content.replace(/\s*(\[(?:\d+(?:#[^,\]\s]+)?(?:,\s*\d+(?:#[^,\]\s]+)?)*)\])+/g, '')
-				: content}
+			content={(() => {
+				// During streaming, strip incomplete or complete intent_menu blocks so raw HTML never flashes.
+				// Once done=true the full block is present and marked tokenises it correctly.
+				let c = model?.info?.meta?.capabilities?.citations == false
+					? content.replace(/\s*(\[(?:\d+(?:#[^,\]\s]+)?(?:,\s*\d+(?:#[^,\]\s]+)?)*)\])+/g, '')
+					: content;
+				if (!done) {
+					// Remove any complete intent_menu block first, then any trailing incomplete opener
+					c = c.replace(/<details type="intent_menu"[\s\S]*?<\/details>/g, '');
+					c = c.replace(/<details type="intent_menu"[\s\S]*/g, '');
+				}
+				return c;
+			})()}
 			{model}
 			{save}
 			{preview}
@@ -240,6 +251,7 @@
 			{sourceIds}
 			{onSourceClick}
 			{onTaskClick}
+			{onMenuSelect}
 			{onSave}
 			onUpdate={async (token) => {
 				const { lang, text: code } = token;

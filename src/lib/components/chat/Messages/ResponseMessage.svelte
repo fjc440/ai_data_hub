@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { createEventDispatcher, onDestroy } from 'svelte';
-	import { onMount, tick, getContext } from 'svelte';
+	import { onMount, tick, getContext, setContext } from 'svelte';
 	import type { Writable } from 'svelte/store';
 	import type { i18n as i18nType, t } from 'i18next';
 
@@ -148,6 +148,17 @@
 	export let regenerateResponse: Function;
 
 	export let addMessages: Function;
+
+	setContext('menuSelectHandler', (text: string) => {
+		submitMessage(message?.id, text);
+	});
+
+	// Find any existing user-message child of this assistant message so the panel
+	// can restore its submitted state when the component is recreated (chat switch / reload).
+	const _menuReply = Object.values(history.messages).find(
+		(m: any) => m.parentId === messageId && m.role === 'user'
+	) as any;
+	setContext('menuSubmittedText', (_menuReply?.content as string) ?? null);
 
 	export let isLastMessage = true;
 	export let readOnly = false;
@@ -821,6 +832,9 @@
 									}}
 									onSetInputText={(text) => {
 										setInputText(text);
+									}}
+									onMenuSelect={(text) => {
+										submitMessage(message?.id, text);
 									}}
 									onSave={({ raw, oldContent, newContent }) => {
 										history.messages[message.id].content = history.messages[

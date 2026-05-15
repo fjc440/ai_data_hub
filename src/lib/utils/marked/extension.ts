@@ -15,13 +15,13 @@ function findMatchingClosingTag(src: string, openTag: string, closeTag: string):
 	return depth === 0 ? index + closeTag.length : -1;
 }
 
-// Function to parse attributes from tag
+// Function to parse attributes from tag (handles both double-quoted and single-quoted values)
 function parseAttributes(tag: string): { [key: string]: string } {
 	const attributes: { [key: string]: string } = {};
-	const attrRegex = /(\w+)="(.*?)"/g;
+	const attrRegex = /(\w+)=(?:"([^"]*)"|'([^']*)')/g;
 	let match;
 	while ((match = attrRegex.exec(tag)) !== null) {
-		attributes[match[1]] = match[2];
+		attributes[match[1]] = match[2] !== undefined ? match[2] : match[3];
 	}
 	return attributes;
 }

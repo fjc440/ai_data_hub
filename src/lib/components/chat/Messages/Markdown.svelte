@@ -35,6 +35,7 @@
 
 	export let onSourceClick = () => {};
 	export let onTaskClick = () => {};
+	export let onMenuSelect = (text) => {};
 
 	let tokens = [];
 	let pendingUpdate = null;
@@ -108,6 +109,7 @@
 		{allowEmbeds}
 		{onTaskClick}
 		{onSourceClick}
+		{onMenuSelect}
 		{onSave}
 		{onUpdate}
 		{onPreview}
