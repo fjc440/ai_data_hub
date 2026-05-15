@@ -670,7 +670,7 @@
 				<div class="chat-{message.role} w-full min-w-full markdown-prose text-[15px]">
 					<div class="space-y-1">
 						{#if model?.info?.meta?.capabilities?.status_updates ?? true}
-							<StatusHistory statusHistory={message?.statusHistory} />
+							<StatusHistory statusHistory={message?.statusHistory} expand={!message?.done} />
 						{/if}
 
 						{#if message?.files && message.files?.filter( (f) => ['image', 'file'].includes(f.type) ).length > 0}

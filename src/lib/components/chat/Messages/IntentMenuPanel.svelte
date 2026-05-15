@@ -93,7 +93,7 @@
 	</div>
 
 	{#if schema.description}
-		<p class="pb-4 text-sm text-gray-500 dark:text-gray-400">{schema.description}</p>
+		<p class="pb-4 text-sm text-gray-500 dark:text-gray-400" style="line-height: 22px">{schema.description}</p>
 	{/if}
 
 	<!-- Groups layout -->

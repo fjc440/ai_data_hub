@@ -171,6 +171,7 @@
 					bind:this={messageInput}
 					{history}
 					{selectedModels}
+					forceRichText={false}
 					bind:files
 					bind:prompt
 					bind:autoScroll

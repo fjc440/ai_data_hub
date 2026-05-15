@@ -10,6 +10,7 @@
 
 	import AdvancedParams from './Advanced/AdvancedParams.svelte';
 	import Textarea from '$lib/components/common/Textarea.svelte';
+	import Select from '$lib/components/common/Select.svelte';
 	export let saveSettings: Function;
 	export let getModels: Function;
 
@@ -192,6 +193,19 @@
 		localStorage.setItem('theme', _theme);
 		applyTheme(_theme);
 	};
+
+	const BASE_THEME_ITEMS = [
+		{ value: 'system', label: '⚙️ System' },
+		{ value: 'dark', label: '🌑 Dark' },
+		{ value: 'oled-dark', label: '🌃 OLED Dark' },
+		{ value: 'light', label: '☀️ Light' }
+	];
+
+	$: themeItems = $config?.features?.enable_easter_eggs
+		? [...BASE_THEME_ITEMS, { value: 'her', label: '🌷 Her' }]
+		: BASE_THEME_ITEMS;
+
+	$: languageItems = languages.map((l) => ({ value: l['code'], label: l['title'] }));
 </script>
 
 <div class="flex flex-col h-full justify-between text-sm" id="tab-general">
@@ -202,42 +216,34 @@
 			<div class="flex w-full justify-between">
 				<div class=" self-center text-xs font-medium">{$i18n.t('Theme')}</div>
 				<div class="flex items-center relative">
-					<select
-						class="w-fit pr-8 rounded-sm py-2 px-2 text-xs bg-transparent text-right {$settings.highContrastMode
-							? ''
-							: 'outline-hidden'}"
-						bind:value={selectedTheme}
-						placeholder={$i18n.t('Select a theme')}
-						on:change={() => themeChangeHandler(selectedTheme)}
-					>
-						<option value="system">⚙️ {$i18n.t('System')}</option>
-						<option value="dark">🌑 {$i18n.t('Dark')}</option>
-						<option value="oled-dark">🌃 {$i18n.t('OLED Dark')}</option>
-						<option value="light">☀️ {$i18n.t('Light')}</option>
-						{#if $config?.features?.enable_easter_eggs}
-							<option value="her">🌷 Her</option>
-						{/if}
-					</select>
+					<Select
+						value={selectedTheme}
+						items={themeItems}
+						align="end"
+						triggerClass="flex items-center gap-1 text-xs py-1 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-850 transition"
+						labelClass="text-gray-700 dark:text-gray-300"
+						onChange={(v) => {
+							selectedTheme = v;
+							themeChangeHandler(v);
+						}}
+					/>
 				</div>
 			</div>
 
 			<div class=" flex w-full justify-between">
 				<div class=" self-center text-xs font-medium">{$i18n.t('Language')}</div>
 				<div class="flex items-center relative">
-					<select
-						class="w-fit pr-8 rounded-sm py-2 px-2 text-xs bg-transparent text-right {$settings.highContrastMode
-							? ''
-							: 'outline-hidden'}"
-						bind:value={lang}
-						placeholder={$i18n.t('Select a language')}
-						on:change={(e) => {
-							changeLanguage(lang);
+					<Select
+						value={lang}
+						items={languageItems}
+						align="end"
+						triggerClass="flex items-center gap-1 text-xs py-1 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-850 transition"
+						labelClass="text-gray-700 dark:text-gray-300"
+						onChange={(v) => {
+							lang = v;
+							changeLanguage(v);
 						}}
-					>
-						{#each languages as language}
-							<option value={language['code']}>{language['title']}</option>
-						{/each}
-					</select>
+					/>
 				</div>
 			</div>
 			{#if $i18n.language === 'en-US' && !($config?.license_metadata ?? false)}
@@ -259,27 +265,6 @@
 				</div>
 			{/if}
 
-			<div>
-				<div class=" py-0.5 flex w-full justify-between">
-					<div class=" self-center text-xs font-medium">{$i18n.t('Notifications')}</div>
-
-					<button
-						class="p-1 px-3 text-xs flex rounded-sm transition"
-						on:click={() => {
-							toggleNotification();
-						}}
-						type="button"
-						role="switch"
-						aria-checked={notificationEnabled}
-					>
-						{#if notificationEnabled === true}
-							<span class="ml-2 self-center">{$i18n.t('On')}</span>
-						{:else}
-							<span class="ml-2 self-center">{$i18n.t('Off')}</span>
-						{/if}
-					</button>
-				</div>
-			</div>
 		</div>
 
 		{#if $user?.role === 'admin' || (($user?.permissions.chat?.controls ?? true) && ($user?.permissions.chat?.system_prompt ?? true))}

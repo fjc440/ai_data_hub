@@ -3098,6 +3098,7 @@
 									{history}
 									{taskIds}
 									{selectedModels}
+									forceRichText={false}
 									bind:files
 									bind:prompt
 									bind:autoScroll

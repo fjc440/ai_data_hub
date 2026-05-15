@@ -7,7 +7,7 @@
 	export let statusHistory = [];
 	export let expand = false;
 
-	let showHistory = true;
+	let showHistory = false;
 
 	$: if (expand) {
 		showHistory = true;

@@ -107,6 +107,8 @@
 	export let onUpload: Function = (e) => {};
 	export let onChange: Function = () => {};
 
+	export let forceRichText: boolean | undefined = undefined;
+
 	export let createMessagePair: Function;
 	export let stopResponse: Function;
 
@@ -1411,8 +1413,8 @@
 								</div>
 							{/if}
 
-							<div class="flex items-center gap-1 px-1.5 py-1">
-								<div class="flex-shrink-0 self-center">
+							<div class="flex items-end gap-1 px-1.5 py-1">
+								<div class="flex-shrink-0 self-end mb-1.5">
 									<button
 										type="button"
 										class="bg-transparent hover:bg-gray-100 text-[#676767] hover:text-[#111] dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
@@ -1451,7 +1453,7 @@
 									{/if}
 
 									{#if suggestions}
-										{#key $settings?.richTextInput ?? true}
+										{#key forceRichText !== undefined ? forceRichText : ($settings?.richTextInput ?? true)}
 											{#key $settings?.showFormattingToolbar ?? false}
 												<RichTextInput
 													bind:this={chatInputElement}
@@ -1463,7 +1465,9 @@
 														command = getCommand();
 													}}
 													json={true}
-													richText={$settings?.richTextInput ?? true}
+													richText={forceRichText !== undefined
+														? forceRichText
+														: ($settings?.richTextInput ?? true)}
 													messageInput={true}
 													showFormattingToolbar={$settings?.showFormattingToolbar ?? false}
 													floatingMenuPlacement={'top-start'}
@@ -1617,7 +1621,7 @@
 										{/key}
 									{/if}
 								</div>
-								<div class="flex-shrink-0 self-center flex items-center">
+								<div class="flex-shrink-0 self-end mb-1.5 flex items-center">
 									{#if isActive && prompt === '' && files.length === 0}
 										<Tooltip content={$i18n.t('Stop')}>
 											<button

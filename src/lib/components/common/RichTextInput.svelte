@@ -963,10 +963,9 @@
 						event.preventDefault();
 						const { state, dispatch } = view;
 
-						const plainText = (event.clipboardData?.getData('text/plain') ?? '').replace(
-							/\r\n/g,
-							'\n'
-						);
+						const plainText = (event.clipboardData?.getData('text/plain') ?? '')
+						.replace(/\r\n/g, '\n')
+						.trim();
 
 						const lines = plainText.split('\n');
 						const nodes = [];
