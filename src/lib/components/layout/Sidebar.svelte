@@ -803,7 +803,7 @@
 					>
 						<div class=" self-center flex items-center justify-center size-9">
 							<img
-								src="/static/lenovo-logo.png"
+								src="/static/lenovo-logo.svg"
 								class="sidebar-new-chat-icon size-6 group-hover:hidden"
 								alt=""
 							/>
@@ -1011,7 +1011,7 @@
 					on:click={newChatHandler}
 				>
 					<div class="w-[36px] h-[36px] flex-shrink-0 flex items-center justify-center">
-						<img src="/static/lenovo-logo.png" class="w-full h-full object-contain" alt="Lenovo" />
+						<img src="/static/lenovo-logo.svg" class="w-full h-full object-contain" alt="Lenovo" />
 					</div>
 					<div
 						id="sidebar-webui-name"

@@ -237,7 +237,7 @@
 							<img
 								id="logo"
 								crossorigin="anonymous"
-								src="/static/lenovo-logo.png"
+								src="/static/lenovo-logo.svg"
 								class="w-full h-full object-contain"
 								alt="{$WEBUI_NAME} logo"
 							/>
