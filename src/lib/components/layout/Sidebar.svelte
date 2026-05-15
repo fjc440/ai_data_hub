@@ -790,27 +790,13 @@
 				showSidebar.set(!$showSidebar);
 			}}
 		>
-			<div class="hidden pb-1.5">
-				<Tooltip
-					content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-					placement="right"
-				>
-					<button
-						class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {isWindows
-							? 'cursor-pointer'
-							: 'cursor-[e-resize]'}"
-						aria-label={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
-					>
-						<div class=" self-center flex items-center justify-center size-9">
-							<img
-								src="/static/lenovo-logo.svg"
-								class="sidebar-new-chat-icon size-6 group-hover:hidden"
-								alt=""
-							/>
-
-							<Sidebar className="size-5 hidden group-hover:flex" />
+			<div class="pb-1.5">
+				<Tooltip content={$i18n.t('Open Sidebar')} placement="right">
+					<div class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition">
+						<div class="self-center flex items-center justify-center size-9">
+							<Sidebar className="size-5" />
 						</div>
-					</button>
+					</div>
 				</Tooltip>
 			</div>
 
@@ -1010,23 +996,23 @@
 					draggable="false"
 					on:click={newChatHandler}
 				>
-					<div class="w-[36px] h-[36px] flex-shrink-0 flex items-center justify-center">
+					<div class="w-[72px] h-[36px] flex-shrink-0 flex items-center justify-center">
 						<img src="/static/lenovo-logo.svg" class="w-full h-full object-contain" alt="Lenovo" />
 					</div>
 					<div
 						id="sidebar-webui-name"
-						class="self-center text-[15px] font-semibold text-[#111] dark:text-white tracking-tight font-primary truncate"
+						class="self-center text-[18px] font-semibold text-[#111] dark:text-white tracking-tight font-primary truncate"
 					>
 						AI Data Hub
 					</div>
 				</a>
-				<div class="hidden">
+				<div>
 					<Tooltip
 						content={$showSidebar ? $i18n.t('Close Sidebar') : $i18n.t('Open Sidebar')}
 						placement="bottom"
 					>
 						<button
-							class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition {isWindows
+							class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition text-gray-500 dark:text-gray-400 {isWindows
 								? 'cursor-pointer'
 								: 'cursor-[w-resize]'}"
 							on:click={() => {

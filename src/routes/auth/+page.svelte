@@ -233,7 +233,7 @@
 				{:else}
 					<!-- Logo header -->
 					<div class="flex items-center justify-center gap-2 mb-8">
-						<div class="w-9 h-9 flex items-center justify-center">
+						<div class="w-[72px] h-9 flex items-center justify-center">
 							<img
 								id="logo"
 								crossorigin="anonymous"

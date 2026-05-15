@@ -68,6 +68,7 @@
 
 	const SCENARIOS = [
 		{
+			label: { en: 'Product Recommendation', zh: '产品推荐' },
 			greeting: {
 				en: 'Let me help you with Product Recommendation.',
 				zh: '我可以帮你进行产品推荐'
@@ -78,6 +79,7 @@
 			}
 		},
 		{
+			label: { en: 'Amazon Listing', zh: '亚马逊模板' },
 			greeting: {
 				en: 'Let me help you with Amazon Listing Template.',
 				zh: '我可以帮你生成亚马逊模板'
@@ -88,6 +90,7 @@
 			}
 		},
 		{
+			label: { en: 'Report Generation', zh: '产品报告' },
 			greeting: { en: 'Let me help you with report Generation.', zh: '我可以帮你生成产品报告' },
 			placeholder: {
 				en: 'Give me product report for  X9 Charging Dock...',
@@ -95,6 +98,7 @@
 			}
 		},
 		{
+			label: { en: 'Product Q&A', zh: '产品问答' },
 			greeting: { en: 'Let me help you with Product Q&A.', zh: '我可以帮你查询产品信息' },
 			placeholder: {
 				en: 'Give me information about 6550 headset',
@@ -189,6 +193,20 @@
 						dispatch('submit', e.detail);
 					}}
 				/>
+			</div>
+
+			<div class="flex flex-wrap gap-2 mt-4 justify-center">
+				{#each SCENARIOS as s}
+					<button
+						class="px-4.5 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-colors font-primary"
+						on:click={() => {
+							const text = isChinese($i18n.language) ? s.placeholder.zh : s.placeholder.en;
+							messageInput.setText(text);
+						}}
+					>
+						{isChinese($i18n.language) ? s.label.zh : s.label.en}
+					</button>
+				{/each}
 			</div>
 		</div>
 	</div>
