@@ -6,12 +6,14 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount, onDestroy, tick } from 'svelte';
+	import { get } from 'svelte/store';
 	import {
 		terminalServers,
 		settings,
 		showFileNavPath,
 		showFileNavDir,
-		selectedTerminalId
+		selectedTerminalId,
+		pendingTerminalPreviewPath
 	} from '$lib/stores';
 	import {
 		getCwd,
@@ -285,6 +287,7 @@
 					const dir = cwd ? (cwd.endsWith('/') ? cwd : cwd + '/') : '/';
 					savedPath = dir;
 					loadDir(dir);
+					await consumePendingPreview();
 				})();
 			}
 		}
@@ -371,6 +374,17 @@
 			entries = [];
 		} else {
 			entries = sortEntries(result);
+		}
+	};
+
+	// Consume any pending auto-preview path set before FileNav was ready.
+	// Call at the end of each init flow (onMount and chatChanged) after loadDir().
+	const consumePendingPreview = async () => {
+		await tick();
+		const path = get(pendingTerminalPreviewPath);
+		if (path) {
+			pendingTerminalPreviewPath.set(null);
+			showFileNavPath.set(path);
 		}
 	};
 
@@ -840,6 +854,7 @@
 				if (cwd) savedPath = cwd.endsWith('/') ? cwd : cwd + '/';
 			}
 			loadDir(savedPath);
+			await consumePendingPreview();
 		}
 
 		mounted = true;

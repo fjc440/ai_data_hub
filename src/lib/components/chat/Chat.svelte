@@ -47,6 +47,7 @@
 		selectedTerminalId,
 		showFileNavPath,
 		showFileNavDir,
+		pendingTerminalPreviewPath,
 		chatRequestQueues,
 		desktopEvent
 	} from '$lib/stores';
@@ -1476,7 +1477,10 @@
 			}
 		}
 		if (lastPath) {
-			showFileNavPath.set(lastPath);
+			// Open the panel first, then let FileNav consume the pending path
+			// at the end of its chatChanged/onMount init flow (after loadDir).
+			showControls.set(true);
+			pendingTerminalPreviewPath.set(lastPath);
 		}
 	};
 
