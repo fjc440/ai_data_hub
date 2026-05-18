@@ -74,7 +74,7 @@
 				zh: '我可以帮你进行产品推荐'
 			},
 			placeholder: {
-				en: 'Recommend docks with 4 USB-A ports...',
+				en: 'Recommend me a dock with 4 USB-A ports...',
 				zh: '给我推荐一个有4个USB-A口的扩展坞'
 			}
 		},
@@ -85,24 +85,24 @@
 				zh: '我可以帮你生成亚马逊模板'
 			},
 			placeholder: {
-				en: 'Generate amazon listing for Bluetooth Silent Mouse...',
-				zh: '给联想蓝牙静音鼠标生成一个亚马逊上架模板'
+				en: 'Generate amazon listing for TBT5 Smart Dock...',
+				zh: '给联想TBT5 Smart Dock生成一个亚马逊上架模板'
 			}
 		},
 		{
 			label: { en: 'Report Generation', zh: '产品报告' },
 			greeting: { en: 'Let me help you with report Generation.', zh: '我可以帮你生成产品报告' },
 			placeholder: {
-				en: 'Give me product report for  X9 Charging Dock...',
-				zh: '针对联想X9充电扩展坞生成一个报告'
+				en: 'Give me product report for X9 Earbuds-NA Version...',
+				zh: '针对X9 Earbuds-NA Version生成一个报告'
 			}
 		},
 		{
 			label: { en: 'Product Q&A', zh: '产品问答' },
 			greeting: { en: 'Let me help you with Product Q&A.', zh: '我可以帮你查询产品信息' },
 			placeholder: {
-				en: 'Give me information about 6550 headset',
-				zh: '帮我查下6550这款耳机'
+				en: 'Give me specifications about Headset 6550',
+				zh: '帮我查下6550这款耳机的规格'
 			}
 		}
 	];
