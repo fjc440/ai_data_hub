@@ -10,6 +10,7 @@
 
 	import { WEBUI_BASE_URL } from '$lib/constants';
 	import { copyToClipboard, unescapeHtml } from '$lib/utils';
+	import { showFileNavPath } from '$lib/stores';
 
 	import Image from '$lib/components/common/Image.svelte';
 	import KatexRenderer from './KatexRenderer.svelte';
@@ -49,6 +50,13 @@
 	 * Handle link clicks - intercept same-origin app URLs for in-app navigation
 	 */
 	const handleLinkClick = (e: MouseEvent, href: string) => {
+		// Terminal file preview links — open in FileNav right panel
+		if (href.startsWith('terminal-preview://')) {
+			e.preventDefault();
+			const path = href.slice('terminal-preview://'.length);
+			showFileNavPath.set(path);
+			return;
+		}
 		try {
 			const url = new URL(href, window.location.origin);
 			// Check if same origin and an in-app route

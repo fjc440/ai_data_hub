@@ -1449,10 +1449,34 @@
 
 				await tick();
 
+				// Auto-preview the last terminal file linked in this conversation
+				autoPreviewLastTerminalFile();
+
 				return true;
 			} else {
 				return null;
 			}
+		}
+	};
+
+	const autoPreviewLastTerminalFile = () => {
+		const pattern = /\(terminal-preview:\/\/([^)]+)\)/g;
+		let lastPath: string | null = null;
+		let lastTimestamp = 0;
+		for (const message of Object.values(history.messages)) {
+			const content =
+				typeof message.content === 'string' ? message.content : JSON.stringify(message.content ?? '');
+			let match;
+			while ((match = pattern.exec(content)) !== null) {
+				const ts = (message as any).timestamp ?? 0;
+				if (ts >= lastTimestamp) {
+					lastTimestamp = ts;
+					lastPath = match[1];
+				}
+			}
+		}
+		if (lastPath) {
+			showFileNavPath.set(lastPath);
 		}
 	};
 
