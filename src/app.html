@@ -63,10 +63,13 @@
 				} else if (localStorage.theme === 'light') {
 					document.documentElement.classList.add('light');
 					metaThemeColorTag.setAttribute('content', '#ffffff');
-				} else if (localStorage.theme === 'her') {
-					document.documentElement.classList.add('her');
-					metaThemeColorTag.setAttribute('content', '#983724');
+				// } else if (localStorage.theme === 'her') {
+				// 	// 'her' easter-egg theme removed in this fork — fall through to dark
+				// 	document.documentElement.classList.add('her');
+				// 	metaThemeColorTag.setAttribute('content', '#983724');
 				} else {
+					// migrate any leftover 'her' localStorage value to dark
+					if (localStorage.theme === 'her') { localStorage.theme = 'dark'; }
 					document.documentElement.classList.add('dark');
 					metaThemeColorTag.setAttribute('content', '#171717');
 				}
@@ -104,10 +107,7 @@
 
 				document.addEventListener('DOMContentLoaded', function () {
 					const splash = document.getElementById('splash-screen');
-					if (document.documentElement.classList.contains('her')) {
-						return;
-					}
-
+					// 'her' class guard removed — logo always shown
 					if (splash) splash.prepend(logo);
 				});
 			})();
@@ -145,6 +145,7 @@
 					align-items: center;
 				"
 			>
+				<!-- 'her' easter-egg elements removed in this fork
 				<img
 					id="logo-her"
 					style="width: auto; height: 13rem"
@@ -179,6 +180,7 @@
 						class="bg-white"
 					></div>
 				</div>
+				-->
 			</div>
 
 			<!-- <span style="position: absolute; bottom: 32px; left: 50%; margin: -36px 0 0 -36px">
@@ -201,6 +203,7 @@
 			background: #000;
 		}
 
+		/* 'her' easter-egg theme removed in this fork
 		html.her #splash-screen {
 			background: #983724;
 		}
@@ -253,5 +256,6 @@
 		.animate-pulse-fast {
 			animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 		}
+		*/
 	</style>
 </html>

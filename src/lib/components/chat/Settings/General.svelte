@@ -125,7 +125,7 @@
 	});
 
 	const applyTheme = (_theme: string) => {
-		let themeToApply = _theme === 'oled-dark' ? 'dark' : _theme === 'her' ? 'light' : _theme;
+		let themeToApply = _theme === 'oled-dark' ? 'dark' : /* _theme === 'her' ? 'light' : */ _theme;
 
 		if (_theme === 'system') {
 			themeToApply = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -166,9 +166,8 @@
 						? '#171717'
 						: _theme === 'oled-dark'
 							? '#000000'
-							: _theme === 'her'
-								? '#983724'
-								: '#ffffff'
+							// : _theme === 'her' ? '#983724'  // 'her' removed
+							: '#ffffff'
 				);
 			}
 		}
@@ -201,9 +200,11 @@
 		{ value: 'light', label: '☀️ Light' }
 	];
 
-	$: themeItems = $config?.features?.enable_easter_eggs
-		? [...BASE_THEME_ITEMS, { value: 'her', label: '🌷 Her' }]
-		: BASE_THEME_ITEMS;
+	// 'her' easter-egg theme removed in this fork
+	// $: themeItems = $config?.features?.enable_easter_eggs
+	// 	? [...BASE_THEME_ITEMS, { value: 'her', label: '🌷 Her' }]
+	// 	: BASE_THEME_ITEMS;
+	$: themeItems = BASE_THEME_ITEMS;
 
 	$: languageItems = languages.map((l) => ({ value: l['code'], label: l['title'] }));
 </script>
