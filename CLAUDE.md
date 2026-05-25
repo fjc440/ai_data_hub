@@ -52,17 +52,20 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 
 ## Working Style
 
-- State assumptions before making non-trivial changes.
-- Keep changes small and scoped to the request.
-- Read the surrounding code before editing.
+- State assumptions before making non-trivial changes. No silent assumptions — surface tradeoffs, ask before guessing, push back when a simpler approach exists.
+- Keep changes small and scoped to the request. Minimum code that solves the problem. No speculative features, no abstractions for single-use code.
+- Read the surrounding code before editing. Before adding code in a file, read the file's exports, the immediate caller, and any obvious shared utilities.
 - For frontend work, default to a code-first workflow: inspect the relevant route, component, store, and CSS files before opening the browser.
 - Do not blind-edit UI when the visual result matters. Make the code change first, then verify the result in the browser at meaningful checkpoints.
 - Reuse an already-running local dev server on port `5173` when available. Start a separate dev server only when the existing one is unavailable, out of sync with the workspace, or isolation is required for debugging.
 - Do not reopen the browser after every small edit. Batch related UI changes and verify them together unless the change is unusually risky.
-- Match existing conventions even when another style looks cleaner.
-- If existing patterns conflict, choose the newer or better-tested one and say why.
+- Match existing conventions even when another style looks cleaner. Conformance > taste.
+- If existing patterns conflict, choose the newer or better-tested one and say why. Flag the other for cleanup — don't average or fork silently.
 - Do not refactor adjacent code unless the task explicitly asks for it.
 - If unsure, stop and ask instead of guessing.
+- Define success criteria before starting a multi-step task. Loop until verified — don't prescribe steps, define what success looks like and iterate.
+- Fail loud: if you can't be sure something worked, say so explicitly. "Migration completed" is wrong if records were skipped silently. "Tests pass" is wrong if any were skipped.
+- Checkpoint after every significant step: summarize what was done, what's verified, what's left. If you lose track, stop and restate.
 
 ---
 
@@ -72,6 +75,15 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 - If tests are skipped, say exactly which tests were skipped and why.
 - Do not report success unless the requested behavior was verified.
 - Prefer deterministic tools for formatting, linting, renaming, and validation.
+- Tests verify intent, not just behavior. Every test must encode WHY the behavior matters, not just WHAT it does.
+
+---
+
+## Commit Conventions
+
+- **Granularity by feature/phase**: merge one phase or one independent feature into 1–2 commits. Do not create a commit per sub-step.
+- Scope commit messages: `feat(phase2): ...` / `fix(router): ...` / `chore: ...`.
+- Only commit when the user explicitly asks. Do not rewrite already-pushed history on the default branch.
 
 ---
 
@@ -85,6 +97,9 @@ npm run format       # Prettier (frontend) + ruff (backend)
 npm run test:frontend  # Vitest unit tests
 npm run cy:open      # Cypress E2E tests
 ```
+
+Local frontend: `http://localhost:5173`
+Test account: `gaoxy31@lenovo.com` / `123456`
 
 ---
 
