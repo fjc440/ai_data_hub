@@ -9,7 +9,7 @@
 	import DOMPurify from 'dompurify';
 
 	import { onMount, getContext, tick, createEventDispatcher } from 'svelte';
-	import { blur, fade, fly } from 'svelte/transition';
+	import { fly, fade } from 'svelte/transition';
 
 	const dispatch = createEventDispatcher();
 
@@ -30,7 +30,7 @@
 
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
-	import AdjustmentsHorizontal from '$lib/components/icons/AdjustmentsHorizontal.svelte';
+	import Funnel from '$lib/components/icons/Funnel.svelte';
 	import ListBullet from '$lib/components/icons/ListBullet.svelte';
 	import ChartBar from '$lib/components/icons/ChartBar.svelte';
 	import QuestionMarkCircle from '$lib/components/icons/QuestionMarkCircle.svelte';
@@ -77,8 +77,9 @@
 
 	const SCENARIOS = [
 		{
-			icon: AdjustmentsHorizontal,
+			icon: Funnel,
 			label: { en: 'Product Recommendation', zh: '产品推荐' },
+			guide: { en: 'Describe your needs', zh: '告诉我，你的需求' },
 			suggestions: [
 				{ en: 'Describe your needs', zh: '告诉我，你的需求' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
@@ -88,6 +89,7 @@
 		{
 			icon: ListBullet,
 			label: { en: 'Amazon Listing', zh: '亚马逊模板' },
+			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
 				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
@@ -97,6 +99,7 @@
 		{
 			icon: ChartBar,
 			label: { en: 'Report Generation', zh: '产品报告' },
+			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
 				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
@@ -106,6 +109,7 @@
 		{
 			icon: QuestionMarkCircle,
 			label: { en: 'Product Q&A', zh: '产品问答' },
+			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
 				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
@@ -158,6 +162,13 @@
 		displayedPlaceholder = placeholderFull;
 	}
 
+	// When a scenario is active, show its guide text as placeholder; otherwise show the default
+	$: inputPlaceholder = activeScenario
+		? isChinese($i18n.language)
+			? activeScenario.guide.zh
+			: activeScenario.guide.en
+		: displayedPlaceholder;
+
 	$: if (selectedModels.length > 0) {
 		selectedModelIdx = models.length - 1;
 	}
@@ -181,7 +192,7 @@
 					clearInterval(timer);
 					typewriterPlayed = true;
 				}
-			}, 50);
+			}, 60);
 		}, 300);
 
 		return () => {
@@ -240,7 +251,10 @@
 				</div>
 			{/if}
 
-			<div class="w-full welcome-message-input {atSelectedModel ? 'mt-2' : ''}">
+			<div
+				class="w-full welcome-message-input {atSelectedModel ? 'mt-2' : ''}"
+				on:click|stopPropagation
+			>
 				<MessageInput
 					bind:this={messageInput}
 					{history}
@@ -261,7 +275,7 @@
 					{toolServers}
 					{stopResponse}
 					{createMessagePair}
-					placeholder={displayedPlaceholder}
+					placeholder={inputPlaceholder}
 					{onChange}
 					{onUpload}
 					on:submit={(e) => {
@@ -270,44 +284,43 @@
 				/>
 			</div>
 
-			<!-- Scenario capsules / sub-question list -->
-			<div class="w-full mt-4 min-h-[2.5rem]">
+			<!-- Scenario capsules / sub-question list
+			     Outer div is in flow and maintains stable height.
+			     Inner content is absolutely positioned so expanding list never shifts greeting/input above. -->
+			<div class="w-full mt-4 relative min-h-[2.5rem]">
 				{#if activeScenario}
-					<!-- Sub-question list -->
+					<!-- Sub-question list: absolutely positioned, expands downward -->
 					<div
-						class="w-full"
+						class="absolute inset-x-0 top-0"
 						in:fly={{ y: 8, duration: 180, opacity: 0 }}
-						out:fly={{ y: 4, duration: 120, opacity: 0 }}
+						out:fade={{ duration: 80 }}
 						on:click|stopPropagation
 					>
 						{#each activeScenario.suggestions as suggestion, i}
-							<button
-								class="w-full flex items-center gap-3 px-1 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors text-left {i <
-								activeScenario.suggestions.length - 1
-									? 'border-b border-gray-100 dark:border-gray-800'
-									: ''}"
-								on:click={() => {
-									const text = isChinese($i18n.language)
-										? suggestion.zh
-										: suggestion.en;
-									messageInput.setText(text);
-									activeScenario = null;
-								}}
-							>
-								<svelte:component
-									this={activeScenario.icon}
-									className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500"
-								/>
-								{isChinese($i18n.language) ? suggestion.zh : suggestion.en}
-							</button>
+							<div class="px-2">
+								<button
+									class="w-full flex items-center gap-2 pl-[14px] pr-2 py-3 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800/60 rounded-lg text-left"
+									on:click={() => {
+										const text = isChinese($i18n.language) ? suggestion.zh : suggestion.en;
+										messageInput.setText(text);
+										activeScenario = null;
+									}}
+								>
+									<svelte:component this={activeScenario.icon} className="size-4 shrink-0" />
+									{isChinese($i18n.language) ? suggestion.zh : suggestion.en}
+								</button>
+							</div>
+							{#if i < activeScenario.suggestions.length - 1}
+								<div class="mx-2 h-px bg-gray-100 dark:bg-gray-800"></div>
+							{/if}
 						{/each}
 					</div>
 				{:else}
-					<!-- Capsule buttons -->
+					<!-- Capsule buttons: absolutely positioned -->
 					<div
-						class="flex flex-wrap gap-2 justify-center"
+						class="absolute inset-x-0 top-0 flex flex-wrap gap-2 justify-center"
 						in:fly={{ y: 4, duration: 150, opacity: 0 }}
-						out:fly={{ y: -4, duration: 100, opacity: 0 }}
+						out:fade={{ duration: 80 }}
 					>
 						{#each SCENARIOS as s}
 							<button
@@ -318,7 +331,7 @@
 							>
 								<svelte:component
 									this={s.icon}
-									className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500"
+									className="size-4 shrink-0 text-gray-600 dark:text-gray-400"
 								/>
 								{isChinese($i18n.language) ? s.label.zh : s.label.en}
 							</button>
