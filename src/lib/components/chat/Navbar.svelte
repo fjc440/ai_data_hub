@@ -108,11 +108,11 @@
 				{/if}
 
 				<div
-					class="flex-1 overflow-hidden max-w-full mt-0.5 py-0.5
+					class="flex-1 overflow-hidden max-w-full mt-0.5 py-0.5 min-h-16
 			{$showSidebar ? 'ml-1' : ''}
 			"
 				>
-				{#if showModelSelector && ($user?.role === 'admin' || $models.length > 1)}
+				{#if showModelSelector && ($user?.role === 'admin' || $models.filter((m) => !(m?.info?.meta?.hidden ?? false)).length > 1)}
 					<ModelSelector bind:selectedModels showSetDefault={!shareEnabled} />
 				{/if}
 				</div>
