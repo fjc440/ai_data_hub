@@ -55,6 +55,7 @@
 
 	import ArchivedChatsModal from './ArchivedChatsModal.svelte';
 	import UserMenu from './Sidebar/UserMenu.svelte';
+	import UserAvatar from '$lib/components/common/UserAvatar.svelte';
 	import ChatItem from './Sidebar/ChatItem.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import Loader from '../common/Loader.svelte';
@@ -75,6 +76,8 @@
 	import Code from '../icons/Code.svelte';
 	import { slide } from 'svelte/transition';
 	import HotkeyHint from '../common/HotkeyHint.svelte';
+	import ChatBubble from '../icons/ChatBubble.svelte';
+	import RecentChatsDropdown from './Sidebar/RecentChatsDropdown.svelte';
 
 	const BREAKPOINT = 768;
 	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace'];
@@ -99,6 +102,8 @@
 	let showPinnedNotes = false;
 	let showChannels = false;
 	let showFolders = false;
+	let showRecentDropdown = false;
+	let recentsBtnEl: HTMLElement | null = null;
 
 	let folders = {};
 	let folderRegistry = {};
@@ -519,6 +524,12 @@
 
 		showSidebar.set(!$mobile ? localStorage.sidebar === 'true' : false);
 
+		// Always load the chat list on mount so the collapsed recent-chats dropdown
+		// has data regardless of whether the sidebar starts expanded or collapsed.
+		if (!$showSidebar) {
+			await initChatList();
+		}
+
 		const unsubscribers = [
 			mobile.subscribe((value) => {
 				if ($showSidebar && value) {
@@ -781,7 +792,7 @@
 
 {#if !$mobile && !$showSidebar}
 	<div
-		class=" pb-2 px-2 flex flex-col justify-between text-black dark:text-white bg-[#f9f9f9] dark:bg-gray-950/70 hover:bg-[#f0f0f0]/30 dark:hover:bg-gray-950/30 h-full z-10 border-e border-[#e5e5e5] dark:border-gray-850/30"
+		class=" pb-0 px-2 flex flex-col justify-between text-black dark:text-white bg-[#f9f9f9] dark:bg-gray-950/70 hover:bg-[#f0f0f0]/30 dark:hover:bg-gray-950/30 h-full z-10 border-e border-[#f0f0f0] dark:border-gray-800"
 		id="sidebar"
 	>
 		<button
@@ -811,9 +822,9 @@
 				</Tooltip>
 			</div>
 
-			<div class="-mt-[0.5px]">
-				<div class="">
-					<Tooltip content={$i18n.t('New Chat')} placement="right">
+		<div class="-mt-[0.5px] flex flex-col gap-0">
+			<div>
+				<Tooltip content={$i18n.t('New Chat')} placement="right">
 						<a
 							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 							href="/"
@@ -834,8 +845,8 @@
 					</Tooltip>
 				</div>
 
-				<div class="mt-3">
-					<Tooltip content={$i18n.t('Search')} placement="right">
+			<div>
+				<Tooltip content={$i18n.t('Search')} placement="right">
 						<button
 							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 							on:click={(e) => {
@@ -854,8 +865,8 @@
 					</Tooltip>
 				</div>
 
-				<div class="mt-2">
-					{#each pinnedItems as itemId (itemId)}
+			<div>
+				{#each pinnedItems as itemId (itemId)}
 						{@const meta = getMenuItemMeta(itemId)}
 						{#if meta && isMenuItemVisible(itemId)}
 							<div class="">
@@ -930,50 +941,64 @@
 						{/if}
 					{/each}
 				</div>
+
+			<div>
+				<Tooltip content={$i18n.t('Recents')} placement="right">
+					<button
+						bind:this={recentsBtnEl}
+						class="cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {showRecentDropdown
+								? 'bg-[#e5e5e5] dark:bg-gray-850'
+								: ''}"
+							on:click={(e) => {
+								e.stopImmediatePropagation();
+								e.preventDefault();
+								showRecentDropdown = !showRecentDropdown;
+							}}
+							aria-label={$i18n.t('Recents')}
+						>
+							<div class="self-center flex items-center justify-center size-9">
+								<ChatBubble className="size-4.5" strokeWidth="1.5" />
+							</div>
+						</button>
+					</Tooltip>
+				</div>
 			</div>
 		</button>
 
 		<div>
-			<div>
-				<div class=" py-2 flex justify-center items-center">
-					{#if $user !== undefined && $user !== null}
-						<UserMenu
-							role={$user?.role}
-							profile={false}
-							showActiveUsers={false}
-							on:show={(e) => {
-								if (e.detail === 'archived-chat') {
-									showArchivedChats.set(true);
-								}
-							}}
+			<div class="py-3 flex justify-center border-t border-[#f0f0f0] dark:border-gray-800">
+				{#if $user !== undefined && $user !== null}
+					<UserMenu
+						role={$user?.role}
+						profile={true}
+						showActiveUsers={false}
+						on:show={(e) => {
+							if (e.detail === 'archived-chat') {
+								showArchivedChats.set(true);
+							}
+						}}
+					>
+						<div
+							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 						>
-							<div
-								class=" cursor-pointer flex rounded-xl hover:bg-gray-100 dark:hover:bg-gray-850 transition group"
-							>
-								<div class="self-center relative">
-									<img
-										src={`${WEBUI_API_BASE_URL}/users/${$user?.id}/profile/image`}
-										class=" size-7 object-cover rounded-full"
-										alt={$i18n.t('Open User Profile Menu')}
-										aria-label={$i18n.t('Open User Profile Menu')}
-									/>
+							<div class="self-center relative flex items-center justify-center size-9">
+								<UserAvatar name={$user?.name ?? ''} />
 
-									{#if $config?.features?.enable_user_status}
-										<div class="absolute -bottom-0.5 -right-0.5">
-											<span class="relative flex size-2.5">
-												<span
-													class="relative inline-flex size-2.5 rounded-full {true
-														? 'bg-green-500'
-														: 'bg-gray-300 dark:bg-gray-700'} border-2 border-white dark:border-gray-900"
-												></span>
-											</span>
-										</div>
-									{/if}
-								</div>
+								{#if $config?.features?.enable_user_status}
+									<div class="absolute bottom-0.5 right-0.5">
+										<span class="relative flex size-2.5">
+											<span
+												class="relative inline-flex size-2.5 rounded-full {true
+													? 'bg-green-500'
+													: 'bg-gray-300 dark:bg-gray-700'} border-2 border-[#f9f9f9] dark:border-gray-950"
+											></span>
+										</span>
+									</div>
+								{/if}
 							</div>
-						</UserMenu>
-					{/if}
-				</div>
+						</div>
+					</UserMenu>
+				{/if}
 			</div>
 		</div>
 	</div>
@@ -981,6 +1006,13 @@
 
 <!-- {$i18n.t('New Folder')} -->
 <!-- {$i18n.t('Pinned')} -->
+
+<RecentChatsDropdown
+	show={showRecentDropdown && !$mobile && !$showSidebar}
+	buttonEl={recentsBtnEl}
+	on:close={() => { showRecentDropdown = false; }}
+	on:change={() => { initChatList(); }}
+/>
 
 {#if $showSidebar}
 	<div
@@ -990,7 +1022,7 @@
 			? `${$mobile ? 'bg-[#f9f9f9] dark:bg-gray-950' : 'bg-[#f9f9f9] dark:bg-gray-950/70'} z-50`
 			: ' bg-transparent z-0 '} {$isApp
 			? `ml-[4.5rem] md:ml-0 `
-			: ' transition-colors duration-300 '} shrink-0 text-gray-900 dark:text-gray-200 text-sm fixed top-0 left-0 overflow-x-hidden border-e border-[#e5e5e5] dark:border-gray-850/30
+			: ' transition-colors duration-300 '} shrink-0 text-gray-900 dark:text-gray-200 text-sm fixed top-0 left-0 overflow-x-hidden border-e border-[#f0f0f0] dark:border-gray-800
         "
 		transition:slide={{ duration: 250, axis: 'x' }}
 		data-state={$showSidebar}
@@ -1072,27 +1104,7 @@
 						</a>
 					</div>
 
-					<div class="px-2 mt-3 flex justify-center text-gray-800 dark:text-gray-200">
-						<button
-							id="sidebar-search-button"
-							class="group grow flex h-9 items-center gap-3 rounded-xl px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
-							on:click={() => {
-								showSearch.set(true);
-							}}
-							draggable="false"
-							aria-label={$i18n.t('Search')}
-						>
-							<div class="self-center">
-								<Search strokeWidth="2" className="size-4.5" />
-							</div>
-
-							<div class="flex flex-1 self-center translate-y-[0.5px]">
-								<div class=" self-center text-[13px] font-primary">{$i18n.t('Search')}</div>
-							</div>
-							<HotkeyHint name="search" className=" group-hover:visible invisible" />
-						</button>
-					</div>
-
+	
 					<div id="pinned-menu-items-list" class="mt-2">
 						{#each pinnedItems as itemId (itemId)}
 							{@const meta = getMenuItemMeta(itemId)}
@@ -1408,6 +1420,16 @@
 						}
 					}}
 				>
+					<svelte:fragment slot="actions">
+						<button
+							class="p-1 rounded-lg text-[#999] hover:text-[#333] dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-900 transition"
+							on:click|stopPropagation={() => showSearch.set(true)}
+							aria-label={$i18n.t('Search')}
+						>
+							<Search strokeWidth="2" className="size-3.5" />
+						</button>
+					</svelte:fragment>
+
 					{#if $pinnedChats.length > 0}
 						<div class="mb-1">
 							<div class="flex flex-col space-y-1 rounded-xl">
@@ -1563,33 +1585,29 @@
 			</div>
 
 			<div
-				class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#e5e5e5] dark:border-gray-800"
+				class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#f0f0f0] dark:border-gray-800"
 			>
 				<div
 					class=" sidebar-bg-gradient-to-t bg-linear-to-t from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"
 				></div>
 				<div class="flex flex-col font-primary">
 					{#if $user !== undefined && $user !== null}
-						<UserMenu
-							role={$user?.role}
-							profile={false}
-							showActiveUsers={false}
-							className="w-[calc(var(--sidebar-width)-1rem)]"
-							on:show={(e) => {
-								if (e.detail === 'archived-chat') {
-									showArchivedChats.set(true);
-								}
-							}}
-						>
+					<UserMenu
+						role={$user?.role}
+						profile={true}
+						showActiveUsers={false}
+						className="w-[calc(var(--sidebar-width)-1rem)]"
+						on:show={(e) => {
+							if (e.detail === 'archived-chat') {
+								showArchivedChats.set(true);
+							}
+						}}
+					>
 							<div
 								class=" flex items-center rounded-xl px-2 py-2 w-full hover:bg-[#f0f0f0] dark:hover:bg-gray-900/50 transition gap-3"
 							>
 								<div class=" self-center relative flex-shrink-0">
-									<div
-										class="flex items-center justify-center size-7 rounded-full bg-[#111] dark:bg-white text-white dark:text-[#111] text-[11px] font-bold shrink-0"
-									>
-										{($user?.name ?? '').charAt(0).toUpperCase()}
-									</div>
+									<UserAvatar name={$user?.name ?? ''} />
 
 									{#if $config?.features?.enable_user_status}
 										<div class="absolute -bottom-0.5 -right-0.5">
