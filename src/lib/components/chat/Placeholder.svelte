@@ -9,7 +9,7 @@
 	import DOMPurify from 'dompurify';
 
 	import { onMount, getContext, tick, createEventDispatcher } from 'svelte';
-	import { blur, fade } from 'svelte/transition';
+	import { blur, fade, fly } from 'svelte/transition';
 
 	const dispatch = createEventDispatcher();
 
@@ -30,6 +30,10 @@
 
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
+	import AdjustmentsHorizontal from '$lib/components/icons/AdjustmentsHorizontal.svelte';
+	import ListBullet from '$lib/components/icons/ListBullet.svelte';
+	import ChartBar from '$lib/components/icons/ChartBar.svelte';
+	import QuestionMarkCircle from '$lib/components/icons/QuestionMarkCircle.svelte';
 	import MessageInput from './MessageInput.svelte';
 	import FolderPlaceholder from './Placeholder/FolderPlaceholder.svelte';
 	import FolderTitle from './Placeholder/FolderTitle.svelte';
@@ -73,34 +77,44 @@
 
 	const SCENARIOS = [
 		{
+			icon: AdjustmentsHorizontal,
 			label: { en: 'Product Recommendation', zh: '产品推荐' },
-			placeholder: {
-				en: 'Recommend me a dock with 4 USB-A ports...',
-				zh: '给我推荐一个有4个USB-A口的扩展坞'
-			}
+			suggestions: [
+				{ en: 'Describe your needs', zh: '告诉我，你的需求' },
+				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
+				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+			]
 		},
 		{
+			icon: ListBullet,
 			label: { en: 'Amazon Listing', zh: '亚马逊模板' },
-			placeholder: {
-				en: 'Generate amazon listing for TBT5 Smart Dock...',
-				zh: '给联想TBT5 Smart Dock生成一个亚马逊上架模板'
-			}
+			suggestions: [
+				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
+				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
+				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+			]
 		},
 		{
+			icon: ChartBar,
 			label: { en: 'Report Generation', zh: '产品报告' },
-			placeholder: {
-				en: 'Give me product report for X9 Earbuds-NA Version...',
-				zh: '针对X9 Earbuds-NA Version生成一个报告'
-			}
+			suggestions: [
+				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
+				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
+				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+			]
 		},
 		{
+			icon: QuestionMarkCircle,
 			label: { en: 'Product Q&A', zh: '产品问答' },
-			placeholder: {
-				en: 'Give me specifications about Headset 6550',
-				zh: '帮我查下6550这款耳机的规格'
-			}
+			suggestions: [
+				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
+				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
+				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+			]
 		}
 	];
+
+	let activeScenario: (typeof SCENARIOS)[0] | null = null;
 
 	const GREETINGS = [
 		{ en: '{name}, what would you like to explore?', zh: '{name}，想了解点什么？' },
@@ -177,6 +191,12 @@
 	});
 </script>
 
+<svelte:window
+	on:click={() => {
+		activeScenario = null;
+	}}
+/>
+
 <div
 	class="m-auto w-full max-w-[768px] px-4 md:px-0 flex flex-col items-center justify-center h-full fade-in-interface"
 	style="margin-top: -7.5vh;"
@@ -250,18 +270,61 @@
 				/>
 			</div>
 
-			<div class="flex flex-wrap gap-2 mt-4 justify-center">
-				{#each SCENARIOS as s}
-					<button
-						class="px-4.5 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-colors font-primary"
-						on:click={() => {
-							const text = isChinese($i18n.language) ? s.placeholder.zh : s.placeholder.en;
-							messageInput.setText(text);
-						}}
+			<!-- Scenario capsules / sub-question list -->
+			<div class="w-full mt-4 min-h-[2.5rem]">
+				{#if activeScenario}
+					<!-- Sub-question list -->
+					<div
+						class="w-full"
+						in:fly={{ y: 8, duration: 180, opacity: 0 }}
+						out:fly={{ y: 4, duration: 120, opacity: 0 }}
+						on:click|stopPropagation
 					>
-						{isChinese($i18n.language) ? s.label.zh : s.label.en}
-					</button>
-				{/each}
+						{#each activeScenario.suggestions as suggestion, i}
+							<button
+								class="w-full flex items-center gap-3 px-1 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors text-left {i <
+								activeScenario.suggestions.length - 1
+									? 'border-b border-gray-100 dark:border-gray-800'
+									: ''}"
+								on:click={() => {
+									const text = isChinese($i18n.language)
+										? suggestion.zh
+										: suggestion.en;
+									messageInput.setText(text);
+									activeScenario = null;
+								}}
+							>
+								<svelte:component
+									this={activeScenario.icon}
+									className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500"
+								/>
+								{isChinese($i18n.language) ? suggestion.zh : suggestion.en}
+							</button>
+						{/each}
+					</div>
+				{:else}
+					<!-- Capsule buttons -->
+					<div
+						class="flex flex-wrap gap-2 justify-center"
+						in:fly={{ y: 4, duration: 150, opacity: 0 }}
+						out:fly={{ y: -4, duration: 100, opacity: 0 }}
+					>
+						{#each SCENARIOS as s}
+							<button
+								class="flex items-center gap-1.5 px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600 transition-colors font-primary"
+								on:click|stopPropagation={() => {
+									activeScenario = s;
+								}}
+							>
+								<svelte:component
+									this={s.icon}
+									className="size-3.5 shrink-0 text-gray-400 dark:text-gray-500"
+								/>
+								{isChinese($i18n.language) ? s.label.zh : s.label.en}
+							</button>
+						{/each}
+					</div>
+				{/if}
 			</div>
 		</div>
 	</div>
