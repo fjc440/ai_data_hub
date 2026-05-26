@@ -149,6 +149,27 @@
 		selectedModelIds = selectedModels;
 	}
 
+	// For non-admin users: when the models store changes, replace any empty/invalid
+	// selected model with the first available model. This handles the case where
+	// models load after initNewChat() already ran with an empty models list.
+	// Mirrors initNewChat()'s fallback chain: default_models config → first available.
+	$: if ($models.length > 0 && $user?.role !== 'admin') {
+		const _available = $models
+			.filter((m) => !(m?.info?.meta?.hidden ?? false))
+			.map((m) => m.id);
+		if (_available.length > 0) {
+			const _defaultModels = $config?.default_models
+				? $config.default_models.split(',').filter((id) => _available.includes(id))
+				: [];
+			// id falsy (empty string) → empty slot; replace with preferred default or first available
+			const _fallback = _defaultModels.length > 0 ? _defaultModels[0] : _available[0];
+			const _fixed = selectedModels.map((id) => (id && _available.includes(id) ? id : _fallback));
+			if (_fixed.some((id, i) => id !== selectedModels[i])) {
+				selectedModels = _fixed;
+			}
+		}
+	}
+
 	let selectedToolIds = [];
 	let selectedFilterIds = [];
 	let pendingOAuthTools = [];
@@ -1371,6 +1392,19 @@
 
 				if (!($user?.role === 'admin' || ($user?.permissions?.chat?.multiple_models ?? true))) {
 					selectedModels = selectedModels.length > 0 ? [selectedModels[0]] : [''];
+				}
+
+				// For non-admin users: ensure no empty/invalid model after loading a chat.
+				// Covers cloned chats where the original model may no longer be available.
+				if ($user?.role !== 'admin') {
+					const _loadAvailable = $models
+						.filter((m) => !(m?.info?.meta?.hidden ?? false))
+						.map((m) => m.id);
+					if (_loadAvailable.length > 0) {
+						selectedModels = selectedModels.map((id) =>
+							id && _loadAvailable.includes(id) ? id : _loadAvailable[0]
+						);
+					}
 				}
 
 				oldSelectedModelIds = structuredClone(selectedModels);
