@@ -52,6 +52,7 @@
 	export let history;
 	export let selectedModels;
 	export let showModelSelector = true;
+	export let title = '';
 
 	export let onSaveTempChat: () => {};
 	export let archiveChatHandler: (id: string) => void;
@@ -109,6 +110,10 @@
 				>
 				{#if showModelSelector && ($user?.role === 'admin' || $models.filter((m) => !(m?.info?.meta?.hidden ?? false)).length > 1)}
 					<ModelSelector bind:selectedModels showSetDefault={false} />
+				{:else if chat?.id && $user?.role !== 'admin'}
+					<span class="text-sm font-medium text-gray-700 dark:text-gray-200 truncate leading-snug">
+						{title || $WEBUI_NAME}
+					</span>
 				{/if}
 				</div>
 
