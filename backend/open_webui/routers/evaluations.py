@@ -16,6 +16,8 @@ from open_webui.models.feedbacks import (
     ModelHistoryEntry,
     ModelHistoryResponse,
     Feedbacks,
+    UserSuggestionForm,
+    UserSuggestionResponse,
 )
 
 from open_webui.constants import ERROR_MESSAGES
@@ -427,3 +429,33 @@ async def delete_feedback_by_id(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ERROR_MESSAGES.NOT_FOUND)
 
     return success
+
+
+############################
+# User Suggestion
+############################
+
+
+@router.post('/suggestion', response_model=UserSuggestionResponse)
+async def submit_user_suggestion(
+    form_data: UserSuggestionForm,
+    user=Depends(get_verified_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    result = await Feedbacks.insert_user_suggestion(
+        user_id=user.id,
+        user_name=user.name,
+        content=form_data.content,
+        db=db,
+    )
+    if not result:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=ERROR_MESSAGES.DEFAULT())
+    return result
+
+
+@router.get('/suggestions', response_model=list[UserSuggestionResponse])
+async def get_my_suggestions(
+    user=Depends(get_verified_user),
+    db: AsyncSession = Depends(get_async_session),
+):
+    return await Feedbacks.get_suggestions_by_user_id(user_id=user.id, db=db)

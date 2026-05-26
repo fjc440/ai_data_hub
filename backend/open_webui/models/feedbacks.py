@@ -465,5 +465,76 @@ class FeedbackTable:
             await db.commit()
             return result.rowcount > 0
 
+    async def insert_user_suggestion(
+        self, user_id: str, user_name: str, content: str, db: Optional[AsyncSession] = None
+    ) -> Optional['UserSuggestionResponse']:
+        async with get_async_db_context(db) as db:
+            id = str(uuid.uuid4())
+            now = int(time.time())
+            record = Feedback(
+                id=id,
+                user_id=user_id,
+                version=0,
+                type='user_suggestion',
+                data={'content': content},
+                meta=None,
+                snapshot=None,
+                created_at=now,
+                updated_at=now,
+            )
+            try:
+                db.add(record)
+                await db.commit()
+                return UserSuggestionResponse(
+                    id=id,
+                    user_id=user_id,
+                    user_name=user_name,
+                    content=content,
+                    created_at=now,
+                )
+            except Exception as e:
+                log.exception(f'Error inserting user suggestion: {e}')
+                return None
+
+    async def get_suggestions_by_user_id(
+        self, user_id: str, db: Optional[AsyncSession] = None
+    ) -> list['UserSuggestionResponse']:
+        async with get_async_db_context(db) as db:
+            from open_webui.models.users import User
+            result = await db.execute(
+                select(Feedback, User.name)
+                .join(User, Feedback.user_id == User.id)
+                .filter(Feedback.user_id == user_id, Feedback.type == 'user_suggestion')
+                .order_by(Feedback.created_at.desc())
+            )
+            rows = result.all()
+            return [
+                UserSuggestionResponse(
+                    id=fb.id,
+                    user_id=fb.user_id,
+                    user_name=name,
+                    content=(fb.data or {}).get('content', ''),
+                    created_at=fb.created_at,
+                )
+                for fb, name in rows
+            ]
+
 
 Feedbacks = FeedbackTable()
+
+
+####################
+# User Suggestion
+####################
+
+
+class UserSuggestionForm(BaseModel):
+    content: str
+
+
+class UserSuggestionResponse(BaseModel):
+    id: str
+    user_id: str
+    user_name: str
+    content: str
+    created_at: int
