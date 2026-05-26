@@ -1,3 +1,8 @@
+<script lang="ts" context="module">
+	// Persists across component mounts within the same SPA session
+	let typewriterPlayed = false;
+</script>
+
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { marked } from 'marked';
@@ -69,10 +74,6 @@
 	const SCENARIOS = [
 		{
 			label: { en: 'Product Recommendation', zh: '产品推荐' },
-			greeting: {
-				en: 'Let me help you with Product Recommendation.',
-				zh: '我可以帮你进行产品推荐'
-			},
 			placeholder: {
 				en: 'Recommend me a dock with 4 USB-A ports...',
 				zh: '给我推荐一个有4个USB-A口的扩展坞'
@@ -80,10 +81,6 @@
 		},
 		{
 			label: { en: 'Amazon Listing', zh: '亚马逊模板' },
-			greeting: {
-				en: 'Let me help you with Amazon Listing Template.',
-				zh: '我可以帮你生成亚马逊模板'
-			},
 			placeholder: {
 				en: 'Generate amazon listing for TBT5 Smart Dock...',
 				zh: '给联想TBT5 Smart Dock生成一个亚马逊上架模板'
@@ -91,7 +88,6 @@
 		},
 		{
 			label: { en: 'Report Generation', zh: '产品报告' },
-			greeting: { en: 'Let me help you with report Generation.', zh: '我可以帮你生成产品报告' },
 			placeholder: {
 				en: 'Give me product report for X9 Earbuds-NA Version...',
 				zh: '针对X9 Earbuds-NA Version生成一个报告'
@@ -99,7 +95,6 @@
 		},
 		{
 			label: { en: 'Product Q&A', zh: '产品问答' },
-			greeting: { en: 'Let me help you with Product Q&A.', zh: '我可以帮你查询产品信息' },
 			placeholder: {
 				en: 'Give me specifications about Headset 6550',
 				zh: '帮我查下6550这款耳机的规格'
@@ -107,20 +102,79 @@
 		}
 	];
 
-	const scenario = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
+	const GREETINGS = [
+		{ en: '{name}, what would you like to explore?', zh: '{name}，想了解点什么？' },
+		{ en: "What's on the agenda today, {name}?", zh: '{name}，今天有什么计划？' },
+		{ en: 'What can I help you with, {name}?', zh: '{name}，需要我帮你做点什么？' },
+		{ en: '{name}, what are you working on?', zh: '{name}，在忙啥呢？' },
+		{ en: 'How can I help you, {name}?', zh: '{name}，有什么可以帮你的？' },
+		{ en: 'How can I assist you today, {name}?', zh: '{name}，今天想让我帮你做点啥？' },
+		{ en: '{name}, where should we begin?', zh: '{name}，咱们从哪儿开始？' },
+		{ en: "What's on your mind today, {name}?", zh: '{name}，今天在想什么呢？' },
+		{ en: 'Ready when you are, {name}.', zh: '{name}，咱随时可以开聊。' }
+	];
+
+	const PLACEHOLDER_TEXT = { en: 'Ask me anything', zh: '有问题，尽管问' };
+
+	const greeting = GREETINGS[Math.floor(Math.random() * GREETINGS.length)];
 
 	const isChinese = (lang) => lang?.startsWith('zh');
 
-	$: scenarioGreeting = isChinese($i18n.language) ? scenario.greeting.zh : scenario.greeting.en;
-	$: scenarioPlaceholder = isChinese($i18n.language)
-		? scenario.placeholder.zh
-		: scenario.placeholder.en;
+	function substituteUsername(template: string, name: string): string {
+		if (!name) {
+			return template
+				.replace(/,\s*\{name\}/g, '')
+				.replace(/\{name\},?\s*/g, '')
+				.trim();
+		}
+		return template.replace(/\{name\}/g, name);
+	}
+
+	$: greetingText = substituteUsername(
+		isChinese($i18n.language) ? greeting.zh : greeting.en,
+		$user?.name ?? ''
+	);
+
+	$: placeholderFull = isChinese($i18n.language) ? PLACEHOLDER_TEXT.zh : PLACEHOLDER_TEXT.en;
+
+	let displayedPlaceholder = '';
+
+	// Keep placeholder in sync with language changes after the typewriter has played
+	$: if (typewriterPlayed) {
+		displayedPlaceholder = placeholderFull;
+	}
 
 	$: if (selectedModels.length > 0) {
 		selectedModelIdx = models.length - 1;
 	}
 
 	$: models = selectedModels.map((id) => $_models.find((m) => m.id === id));
+
+	onMount(() => {
+		if (typewriterPlayed) {
+			displayedPlaceholder = placeholderFull;
+			return;
+		}
+
+		let index = 0;
+		let timer: ReturnType<typeof setInterval>;
+
+		const delay = setTimeout(() => {
+			timer = setInterval(() => {
+				index++;
+				displayedPlaceholder = placeholderFull.slice(0, index);
+				if (index >= placeholderFull.length) {
+					clearInterval(timer);
+					typewriterPlayed = true;
+				}
+			}, 50);
+		}, 300);
+
+		return () => {
+			clearTimeout(delay);
+			clearInterval(timer);
+		};
+	});
 </script>
 
 <div
@@ -161,7 +215,7 @@
 						class="text-[24px] font-normal text-[#111] dark:text-gray-100"
 						in:fade={{ duration: 100 }}
 					>
-						{scenarioGreeting}
+						{greetingText}
 					</div>
 				</div>
 			{/if}
@@ -187,7 +241,7 @@
 					{toolServers}
 					{stopResponse}
 					{createMessagePair}
-					placeholder={scenarioPlaceholder}
+					placeholder={displayedPlaceholder}
 					{onChange}
 					{onUpload}
 					on:submit={(e) => {
