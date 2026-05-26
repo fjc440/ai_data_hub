@@ -81,7 +81,7 @@
 			label: { en: 'Product Recommendation', zh: '产品推荐' },
 			guide: { en: 'Describe your needs', zh: '告诉我，你的需求' },
 			suggestions: [
-				{ en: 'Describe your needs', zh: '告诉我，你的需求' },
+				{ en: 'Suggestion placeholder 1', zh: '备选引导语 1' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]
@@ -91,7 +91,7 @@
 			label: { en: 'Amazon Listing', zh: '亚马逊模板' },
 			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
-				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
+				{ en: 'Suggestion placeholder 1', zh: '备选引导语 1' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]
@@ -101,7 +101,7 @@
 			label: { en: 'Report Generation', zh: '产品报告' },
 			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
-				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
+				{ en: 'Suggestion placeholder 1', zh: '备选引导语 1' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]
@@ -111,7 +111,7 @@
 			label: { en: 'Product Q&A', zh: '产品问答' },
 			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
-				{ en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
+				{ en: 'Suggestion placeholder 1', zh: '备选引导语 1' },
 				{ en: 'Suggestion placeholder 2', zh: '备选引导语 2' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]

@@ -822,9 +822,9 @@
 				</Tooltip>
 			</div>
 
-		<div class="-mt-[0.5px] flex flex-col gap-0">
-			<div>
-				<Tooltip content={$i18n.t('New Chat')} placement="right">
+			<div class="mt-1.5 flex flex-col gap-0">
+				<div>
+					<Tooltip content={$i18n.t('New Chat')} placement="right">
 						<a
 							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 							href="/"
@@ -845,8 +845,8 @@
 					</Tooltip>
 				</div>
 
-			<div>
-				<Tooltip content={$i18n.t('Search')} placement="right">
+				<div>
+					<Tooltip content={$i18n.t('Search')} placement="right">
 						<button
 							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 							on:click={(e) => {
@@ -865,8 +865,8 @@
 					</Tooltip>
 				</div>
 
-			<div>
-				{#each pinnedItems as itemId (itemId)}
+				<div>
+					{#each pinnedItems as itemId (itemId)}
 						{@const meta = getMenuItemMeta(itemId)}
 						{#if meta && isMenuItemVisible(itemId)}
 							<div class="">
@@ -942,11 +942,11 @@
 					{/each}
 				</div>
 
-			<div>
-				<Tooltip content={$i18n.t('Recents')} placement="right">
-					<button
-						bind:this={recentsBtnEl}
-						class="cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {showRecentDropdown
+				<div>
+					<Tooltip content={$i18n.t('Recents')} placement="right">
+						<button
+							bind:this={recentsBtnEl}
+							class="cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {showRecentDropdown
 								? 'bg-[#e5e5e5] dark:bg-gray-850'
 								: ''}"
 							on:click={(e) => {
@@ -1010,8 +1010,12 @@
 <RecentChatsDropdown
 	show={showRecentDropdown && !$mobile && !$showSidebar}
 	buttonEl={recentsBtnEl}
-	on:close={() => { showRecentDropdown = false; }}
-	on:change={() => { initChatList(); }}
+	on:close={() => {
+		showRecentDropdown = false;
+	}}
+	on:change={() => {
+		initChatList();
+	}}
 />
 
 {#if $showSidebar}
@@ -1080,7 +1084,7 @@
 			</div>
 
 			<div class="relative flex flex-col flex-1 min-h-0 overflow-hidden pt-2 pb-3">
-				<div class="pb-0">
+				<div class="pb-0 pt-2">
 					<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
 						<a
 							id="sidebar-new-chat-button"
@@ -1104,7 +1108,6 @@
 						</a>
 					</div>
 
-	
 					<div id="pinned-menu-items-list" class="mt-2">
 						{#each pinnedItems as itemId (itemId)}
 							{@const meta = getMenuItemMeta(itemId)}
@@ -1592,17 +1595,17 @@
 				></div>
 				<div class="flex flex-col font-primary">
 					{#if $user !== undefined && $user !== null}
-					<UserMenu
-						role={$user?.role}
-						profile={true}
-						showActiveUsers={false}
-						className="w-[calc(var(--sidebar-width)-1rem)]"
-						on:show={(e) => {
-							if (e.detail === 'archived-chat') {
-								showArchivedChats.set(true);
-							}
-						}}
-					>
+						<UserMenu
+							role={$user?.role}
+							profile={true}
+							showActiveUsers={false}
+							className="w-[calc(var(--sidebar-width)-1rem)]"
+							on:show={(e) => {
+								if (e.detail === 'archived-chat') {
+									showArchivedChats.set(true);
+								}
+							}}
+						>
 							<div
 								class=" flex items-center rounded-xl px-2 py-2 w-full hover:bg-[#f0f0f0] dark:hover:bg-gray-900/50 transition gap-3"
 							>
