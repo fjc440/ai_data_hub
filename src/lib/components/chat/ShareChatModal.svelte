@@ -85,14 +85,16 @@
 </script>
 
 <Modal bind:show size="sm">
-	<div class="px-[1.75rem] py-5 flex flex-col gap-4">
+	<div class="px-[1.5rem] py-5 flex flex-col gap-4">
 		<!-- Header -->
 		<div class="flex items-center justify-between">
 			<h3 class="text-base font-semibold dark:text-gray-100">{$i18n.t('Share Chat')}</h3>
 			<button
 				class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
 				aria-label={$i18n.t('Close')}
-				on:click={() => { show = false; }}
+				on:click={() => {
+					show = false;
+				}}
 			>
 				<XMark className="size-5" />
 			</button>
@@ -103,8 +105,12 @@
 				<!-- Shared state: URL bar + secondary row -->
 				<div class="flex flex-col gap-2">
 					<!-- URL bar -->
-					<div class="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-850 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5">
-						<span class="flex-1 text-sm text-gray-500 dark:text-gray-400 truncate min-w-0 font-mono">
+					<div
+						class="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-850 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5"
+					>
+						<span
+							class="flex-1 text-sm text-gray-500 dark:text-gray-400 truncate min-w-0 font-mono"
+						>
 							{shareUrl}
 						</span>
 						<button
@@ -115,8 +121,17 @@
 							on:click={() => doCopy(shareUrl)}
 						>
 							{#if copied}
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3">
-									<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									class="size-3"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+										clip-rule="evenodd"
+									/>
 								</svg>
 								{$i18n.t('Copied')}
 							{:else}
@@ -127,10 +142,23 @@
 
 					<!-- Secondary row: success feedback (left) + delete (right) -->
 					<div class="flex items-center justify-between px-0.5">
-						<span class="text-xs {copied ? 'text-green-600 dark:text-green-500 flex items-center gap-1' : 'invisible'}">
+						<span
+							class="text-xs {copied
+								? 'text-green-600 dark:text-green-500 flex items-center gap-1'
+								: 'invisible'}"
+						>
 							{#if copied}
-								<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3 shrink-0">
-									<path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									class="size-3 shrink-0"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+										clip-rule="evenodd"
+									/>
 								</svg>
 								{$i18n.t('Share link copied to clipboard.')}
 							{:else}

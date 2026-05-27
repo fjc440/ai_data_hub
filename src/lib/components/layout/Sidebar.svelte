@@ -796,29 +796,20 @@
 		id="sidebar"
 	>
 		<button
-			class="flex flex-col flex-1 {isWindows ? 'cursor-pointer' : 'cursor-[e-resize]'}"
+			class="flex flex-col flex-1 cursor-e-resize"
 			on:click={async () => {
 				showSidebar.set(!$showSidebar);
 			}}
 		>
 			<div class="h-[52px] flex items-center">
 				<Tooltip content={$i18n.t('Open Sidebar')} placement="right">
-					<div
-						class="group relative flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition"
-					>
-						<div class="relative flex items-center justify-center size-9">
-							<img
-								src="/static/favicon.png"
-								class="size-6 object-contain transition-opacity duration-150 group-hover:opacity-0"
-								alt="AI Data Hub"
-							/>
-							<div
-								class="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-							>
-								<Sidebar className="size-5" />
-							</div>
-						</div>
+				<div
+					class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition"
+				>
+					<div class="flex items-center justify-center size-9">
+						<Sidebar className="size-5" />
 					</div>
+				</div>
 				</Tooltip>
 			</div>
 
@@ -1061,9 +1052,7 @@
 						placement="bottom"
 					>
 						<button
-							class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition text-gray-500 dark:text-gray-400 {isWindows
-								? 'cursor-pointer'
-								: 'cursor-[w-resize]'}"
+						class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition text-gray-500 dark:text-gray-400 cursor-w-resize"
 							on:click={() => {
 								showSidebar.set(!$showSidebar);
 							}}
