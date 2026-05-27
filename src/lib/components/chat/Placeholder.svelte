@@ -83,7 +83,10 @@
 			suggestions: [
 				{ en: 'Recommend me a dock with 4 USB-A ports', zh: '给我推荐一个有4个USB-A口的扩展坞' },
 				{ en: 'Recommend Lenovo keyboards under $30', zh: '给我推荐 $30 以下的联想键盘' },
-				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+				{
+					en: 'Please recommend a mouse with a warranty period of more than one year',
+					zh: '给我推荐一款保修期1年以上的鼠标'
+				}
 			]
 		},
 		{
@@ -96,7 +99,10 @@
 					zh: '给联想TBT5 Smart Dock生成一个亚马逊上架模板'
 				},
 				{ en: 'Generate amazon listing for 4XD1S19778', zh: '给4XD1S19778生成一个亚马逊上架模板' },
-				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+				{
+					en: 'Amazon listing template for the Lenovo Essential Wired Combo Keyboard and Mouse.',
+					zh: 'Lenovo Essential Wired Combo Keyboard and Mouse的亚马逊模板'
+				}
 			]
 		},
 		{
@@ -109,7 +115,10 @@
 					zh: '针对X9 Earbuds-NA Version生成一个报告'
 				},
 				{ en: 'Give me product report for 4XD1S19778', zh: '给4XD1S19778生成一给报告' },
-				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
+				{
+					en: 'Report on the Lenovo Integrated Phone Stand for Keyboard 6000.',
+					zh: 'Lenovo Integrated Phone Stand for Keyboard 6000的报告'
+				}
 			]
 		},
 		{
