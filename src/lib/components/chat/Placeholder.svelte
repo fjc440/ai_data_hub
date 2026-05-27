@@ -81,8 +81,8 @@
 			label: { en: 'Product Recommendation', zh: '产品推荐' },
 			guide: { en: 'Describe your needs', zh: '告诉我，你的需求' },
 			suggestions: [
-				{ en: '给我推荐一个有4个USB-A口的扩展坞', zh: 'Recommend me a dock with 4 USB-A ports' },
-				{ en: '给我推荐 $30 以下的联想键盘', zh: 'Please recommend Lenovo keyboards under $30' },
+				{ en: 'Recommend me a dock with 4 USB-A ports', zh: '给我推荐一个有4个USB-A口的扩展坞' },
+				{ en: 'Recommend Lenovo keyboards under $30', zh: '给我推荐 $30 以下的联想键盘' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]
 		},
@@ -92,10 +92,10 @@
 			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
 				{
-					en: '给联想TBT5 Smart Dock生成一个亚马逊上架模板',
-					zh: 'Generate amazon listing for 4XD1S19778'
+					en: 'Generate amazon listing for TBT5 Smart Dock',
+					zh: '给联想TBT5 Smart Dock生成一个亚马逊上架模板'
 				},
-				{ en: '给4XD1S19778生成一个亚马逊上架模板', zh: 'Generate amazon listing for 4XD1S19778' },
+				{ en: 'Generate amazon listing for 4XD1S19778', zh: '给4XD1S19778生成一个亚马逊上架模板' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]
 		},
@@ -105,10 +105,10 @@
 			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
 				{
-					en: '针对X9 Earbuds-NA Version生成一个报告',
-					zh: 'Give me product report for X9 Earbuds-NA Version'
+					en: 'Give me product report for X9 Earbuds-NA Version',
+					zh: '针对X9 Earbuds-NA Version生成一个报告'
 				},
-				{ en: '给4XD1S19778生成一给报告', zh: 'Give me product report for 4XD1S19778' },
+				{ en: 'Give me product report for 4XD1S19778', zh: '给4XD1S19778生成一给报告' },
 				{ en: 'Suggestion placeholder 3', zh: '备选引导语 3' }
 			]
 		},
@@ -117,14 +117,14 @@
 			label: { en: 'Product Q&A', zh: '产品问答' },
 			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
 			suggestions: [
-				{ en: '帮我查下6550这款耳机的规格', zh: 'Give me specifications about Headset 6550' },
+				{ en: 'Give me specifications about Headset 6550', zh: '帮我查下6550这款耳机的规格' },
 				{
-					en: '我想知道 4XD1S19778 的兼容性',
-					zh: 'I want to know the compatibility of 4XD1S19778'
+					en: 'I want to know the compatibility of 4XD1S19778',
+					zh: '我想知道 4XD1S19778 的兼容性'
 				},
 				{
-					en: 'Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams) 下线时间',
-					zh: 'EOL of Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams)'
+					en: 'EOL of Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams)',
+					zh: 'Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams) 下线时间'
 				}
 			]
 		}
