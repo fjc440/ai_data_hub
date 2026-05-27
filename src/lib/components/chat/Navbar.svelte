@@ -17,7 +17,7 @@
 		user
 	} from '$lib/stores';
 
-	import { slide } from 'svelte/transition';
+	import { fade, slide } from 'svelte/transition';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 
@@ -131,7 +131,7 @@
 					</span>
 				{:else}
 				{#if showBrand}
-					<div class="flex items-center gap-2">
+					<div class="flex items-center gap-2" transition:fade={{ duration: 150 }}>
 						<img src="/static/favicon.png" alt={$WEBUI_NAME} class="size-6 rounded" />
 						<span class="text-sm font-semibold text-gray-800 dark:text-gray-100">{$WEBUI_NAME}</span>
 					</div>
