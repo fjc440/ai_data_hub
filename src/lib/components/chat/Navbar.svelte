@@ -63,6 +63,20 @@
 
 	let showShareChatModal = false;
 	let showDownloadChatModal = false;
+
+	// Welcome-page brand: hide immediately when sidebar opens, show after slide-out animation (250ms)
+	let showBrand = !$showSidebar;
+	let brandTimer: ReturnType<typeof setTimeout> | null = null;
+	$: {
+		if ($showSidebar) {
+			if (brandTimer) clearTimeout(brandTimer);
+			showBrand = false;
+		} else {
+			brandTimer = setTimeout(() => {
+				showBrand = true;
+			}, 250);
+		}
+	}
 </script>
 
 <ShareChatModal bind:show={showShareChatModal} chatId={$chatId} />
@@ -116,10 +130,12 @@
 						{title || $WEBUI_NAME}
 					</span>
 				{:else}
+				{#if showBrand}
 					<div class="flex items-center gap-2">
 						<img src="/static/favicon.png" alt={$WEBUI_NAME} class="size-6 rounded" />
 						<span class="text-sm font-semibold text-gray-800 dark:text-gray-100">{$WEBUI_NAME}</span>
 					</div>
+				{/if}
 				{/if}
 			{/if}
 				</div>
