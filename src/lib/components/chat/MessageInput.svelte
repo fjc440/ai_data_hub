@@ -465,7 +465,7 @@
 	let shiftKey = false;
 
 	let user = null;
-	export let placeholder = '';
+	export let placeholder: string | null = null;
 
 	let visionCapableModels = [];
 	$: visionCapableModels = (atSelectedModel?.id ? [atSelectedModel.id] : selectedModels).filter(
@@ -1414,18 +1414,20 @@
 							{/if}
 
 							<div class="flex items-end gap-1 px-1.5 py-1">
-								<div class="flex-shrink-0 self-end mb-1.5">
+							<div class="flex-shrink-0 self-end mb-1.5">
+								<Tooltip content={$i18n.t('Upload Files')}>
 									<button
 										type="button"
 										class="bg-transparent hover:bg-gray-100 text-[#676767] hover:text-[#111] dark:text-white dark:hover:bg-gray-800 rounded-full size-8 flex justify-center items-center outline-hidden focus:outline-hidden"
 										on:click={() => {
 											filesInputElement.click();
 										}}
-										aria-label="Attach file"
+										aria-label={$i18n.t('Upload Files')}
 									>
 										<Clip className="size-5" strokeWidth="1.5" />
 									</button>
-								</div>
+								</Tooltip>
+							</div>
 								<div
 									class="flex-1 scrollbar-hidden rtl:text-right ltr:text-left bg-transparent dark:text-gray-100 outline-hidden w-full pb-1 px-1 resize-none h-fit max-h-96 overflow-auto {files.length ===
 									0
@@ -1479,7 +1481,7 @@
 															navigator.maxTouchPoints > 0 ||
 															navigator.msMaxTouchPoints > 0
 														)}
-													placeholder={placeholder ? placeholder : $i18n.t('Send a Message')}
+													placeholder={placeholder ?? $i18n.t('Send a Message')}
 													largeTextAsFile={($settings?.largeTextAsFile ?? false) && !shiftKey}
 													autocomplete={$config?.features?.enable_autocomplete_generation &&
 														($settings?.promptAutocomplete ?? false)}

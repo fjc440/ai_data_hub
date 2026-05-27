@@ -55,6 +55,7 @@
 
 	import ArchivedChatsModal from './ArchivedChatsModal.svelte';
 	import UserMenu from './Sidebar/UserMenu.svelte';
+	import UserAvatar from '$lib/components/common/UserAvatar.svelte';
 	import ChatItem from './Sidebar/ChatItem.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import Loader from '../common/Loader.svelte';
@@ -75,6 +76,8 @@
 	import Code from '../icons/Code.svelte';
 	import { slide } from 'svelte/transition';
 	import HotkeyHint from '../common/HotkeyHint.svelte';
+	import ChatBubble from '../icons/ChatBubble.svelte';
+	import RecentChatsDropdown from './Sidebar/RecentChatsDropdown.svelte';
 
 	const BREAKPOINT = 768;
 	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace'];
@@ -99,6 +102,8 @@
 	let showPinnedNotes = false;
 	let showChannels = false;
 	let showFolders = false;
+	let showRecentDropdown = false;
+	let recentsBtnEl: HTMLElement | null = null;
 
 	let folders = {};
 	let folderRegistry = {};
@@ -519,6 +524,12 @@
 
 		showSidebar.set(!$mobile ? localStorage.sidebar === 'true' : false);
 
+		// Always load the chat list on mount so the collapsed recent-chats dropdown
+		// has data regardless of whether the sidebar starts expanded or collapsed.
+		if (!$showSidebar) {
+			await initChatList();
+		}
+
 		const unsubscribers = [
 			mobile.subscribe((value) => {
 				if ($showSidebar && value) {
@@ -781,27 +792,29 @@
 
 {#if !$mobile && !$showSidebar}
 	<div
-		class=" pt-[7px] pb-2 px-2 flex flex-col justify-between text-black dark:text-white bg-[#f9f9f9] dark:bg-gray-950/70 hover:bg-[#f0f0f0]/30 dark:hover:bg-gray-950/30 h-full z-10 transition-all border-e-[0.5px] border-[#e5e5e5] dark:border-gray-850/30"
+		class=" pb-0 px-2 flex flex-col justify-between text-black dark:text-white bg-[#f9f9f9] dark:bg-gray-950/70 hover:bg-[#f0f0f0]/30 dark:hover:bg-gray-950/30 h-full z-10 border-e border-[#f0f0f0] dark:border-gray-800"
 		id="sidebar"
 	>
 		<button
-			class="flex flex-col flex-1 {isWindows ? 'cursor-pointer' : 'cursor-[e-resize]'}"
+			class="flex flex-col flex-1 cursor-e-resize"
 			on:click={async () => {
 				showSidebar.set(!$showSidebar);
 			}}
 		>
-			<div class="pb-1.5">
+			<div class="h-[52px] flex items-center">
 				<Tooltip content={$i18n.t('Open Sidebar')} placement="right">
-					<div class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition">
-						<div class="self-center flex items-center justify-center size-9">
-							<Sidebar className="size-5" />
-						</div>
+				<div
+					class="flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition"
+				>
+					<div class="flex items-center justify-center size-9">
+						<Sidebar className="size-5" />
 					</div>
+				</div>
 				</Tooltip>
 			</div>
 
-			<div class="-mt-[0.5px]">
-				<div class="">
+			<div class="mt-1.5 flex flex-col gap-0">
+				<div>
 					<Tooltip content={$i18n.t('New Chat')} placement="right">
 						<a
 							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
@@ -843,124 +856,140 @@
 					</Tooltip>
 				</div>
 
-				{#each pinnedItems as itemId (itemId)}
-					{@const meta = getMenuItemMeta(itemId)}
-					{#if meta && isMenuItemVisible(itemId)}
-						<div class="">
-							<Tooltip content={$i18n.t(meta.label)} placement="right">
-								<a
-									class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
-									href={meta.href}
-									on:click={async (e) => {
-										e.stopImmediatePropagation();
-										e.preventDefault();
-										goto(meta.href);
-										itemClickHandler();
-									}}
-									draggable="false"
-									aria-label={$i18n.t(meta.label)}
-								>
-									<div class=" self-center flex items-center justify-center size-9">
-										{#if itemId === 'notes'}
-											<Note className="size-4.5" />
-										{:else if itemId === 'workspace'}
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												fill="none"
-												viewBox="0 0 24 24"
-												stroke-width="1.5"
-												stroke="currentColor"
-												class="size-4.5"
-											>
-												<path
-													stroke-linecap="round"
-													stroke-linejoin="round"
-													d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 0 0 2.25-2.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v2.25A2.25 2.25 0 0 0 6 10.5Zm0 9.75h2.25A2.25 2.25 0 0 0 10.5 18v-2.25a2.25 2.25 0 0 0-2.25-2.25H6a2.25 2.25 0 0 0-2.25 2.25V18A2.25 2.25 0 0 0 6 20.25Zm9.75-9.75H18a2.25 2.25 0 0 0 2.25-2.25V6A2.25 2.25 0 0 0 18 3.75h-2.25A2.25 2.25 0 0 0 13.5 6v2.25a2.25 2.25 0 0 0 2.25 2.25Z"
-												/>
-											</svg>
-										{:else if itemId === 'automations'}
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												fill="none"
-												viewBox="0 0 24 24"
-												stroke-width="1.5"
-												stroke="currentColor"
-												class="size-4.5"
-											>
-												<path
-													stroke-linecap="round"
-													stroke-linejoin="round"
-													d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-												/>
-											</svg>
-										{:else if itemId === 'calendar'}
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												fill="none"
-												viewBox="0 0 24 24"
-												stroke-width="1.5"
-												stroke="currentColor"
-												class="size-4.5"
-											>
-												<path
-													stroke-linecap="round"
-													stroke-linejoin="round"
-													d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
-												/>
-											</svg>
-										{:else if itemId === 'playground'}
-											<Code className="size-4.5" />
-										{/if}
-									</div>
-								</a>
-							</Tooltip>
-						</div>
-					{/if}
-				{/each}
+				<div>
+					{#each pinnedItems as itemId (itemId)}
+						{@const meta = getMenuItemMeta(itemId)}
+						{#if meta && isMenuItemVisible(itemId)}
+							<div class="">
+								<Tooltip content={$i18n.t(meta.label)} placement="right">
+									<a
+										class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
+										href={meta.href}
+										on:click={async (e) => {
+											e.stopImmediatePropagation();
+											e.preventDefault();
+											goto(meta.href);
+											itemClickHandler();
+										}}
+										draggable="false"
+										aria-label={$i18n.t(meta.label)}
+									>
+										<div class=" self-center flex items-center justify-center size-9">
+											{#if itemId === 'notes'}
+												<Note className="size-4.5" />
+											{:else if itemId === 'workspace'}
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke-width="1.5"
+													stroke="currentColor"
+													class="size-4.5"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														d="M13.5 16.875h3.375m0 0h3.375m-3.375 0V13.5m0 3.375v3.375M6 10.5h2.25a2.25 2.25 0 0 0 2.25-2.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v2.25A2.25 2.25 0 0 0 6 10.5Zm0 9.75h2.25A2.25 2.25 0 0 0 10.5 18v-2.25a2.25 2.25 0 0 0-2.25-2.25H6a2.25 2.25 0 0 0-2.25 2.25V18A2.25 2.25 0 0 0 6 20.25Zm9.75-9.75H18a2.25 2.25 0 0 0 2.25-2.25V6A2.25 2.25 0 0 0 18 3.75h-2.25A2.25 2.25 0 0 0 13.5 6v2.25a2.25 2.25 0 0 0 2.25 2.25Z"
+													/>
+												</svg>
+											{:else if itemId === 'automations'}
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke-width="1.5"
+													stroke="currentColor"
+													class="size-4.5"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+													/>
+												</svg>
+											{:else if itemId === 'calendar'}
+												<svg
+													xmlns="http://www.w3.org/2000/svg"
+													fill="none"
+													viewBox="0 0 24 24"
+													stroke-width="1.5"
+													stroke="currentColor"
+													class="size-4.5"
+												>
+													<path
+														stroke-linecap="round"
+														stroke-linejoin="round"
+														d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+													/>
+												</svg>
+											{:else if itemId === 'playground'}
+												<Code className="size-4.5" />
+											{/if}
+										</div>
+									</a>
+								</Tooltip>
+							</div>
+						{/if}
+					{/each}
+				</div>
+
+				<div>
+					<Tooltip content={$i18n.t('Recents')} placement="right">
+						<button
+							bind:this={recentsBtnEl}
+							class="cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group {showRecentDropdown
+								? 'bg-[#e5e5e5] dark:bg-gray-850'
+								: ''}"
+							on:click={(e) => {
+								e.stopImmediatePropagation();
+								e.preventDefault();
+								showRecentDropdown = !showRecentDropdown;
+							}}
+							aria-label={$i18n.t('Recents')}
+						>
+							<div class="self-center flex items-center justify-center size-9">
+								<ChatBubble className="size-4.5" strokeWidth="1.5" />
+							</div>
+						</button>
+					</Tooltip>
+				</div>
 			</div>
 		</button>
 
 		<div>
-			<div>
-				<div class=" py-2 flex justify-center items-center">
-					{#if $user !== undefined && $user !== null}
-						<UserMenu
-							role={$user?.role}
-							profile={false}
-							showActiveUsers={false}
-							on:show={(e) => {
-								if (e.detail === 'archived-chat') {
-									showArchivedChats.set(true);
-								}
-							}}
+			<div class="py-3 flex justify-center border-t border-[#f0f0f0] dark:border-gray-800">
+				{#if $user !== undefined && $user !== null}
+					<UserMenu
+						role={$user?.role}
+						profile={true}
+						showActiveUsers={false}
+						on:show={(e) => {
+							if (e.detail === 'archived-chat') {
+								showArchivedChats.set(true);
+							}
+						}}
+					>
+						<div
+							class=" cursor-pointer flex rounded-xl hover:bg-[#e5e5e5] dark:hover:bg-gray-850 transition group"
 						>
-							<div
-								class=" cursor-pointer flex rounded-xl hover:bg-gray-100 dark:hover:bg-gray-850 transition group"
-							>
-								<div class="self-center relative">
-									<img
-										src={`${WEBUI_API_BASE_URL}/users/${$user?.id}/profile/image`}
-										class=" size-7 object-cover rounded-full"
-										alt={$i18n.t('Open User Profile Menu')}
-										aria-label={$i18n.t('Open User Profile Menu')}
-									/>
+							<div class="self-center relative flex items-center justify-center size-9">
+								<UserAvatar name={$user?.name ?? ''} />
 
-									{#if $config?.features?.enable_user_status}
-										<div class="absolute -bottom-0.5 -right-0.5">
-											<span class="relative flex size-2.5">
-												<span
-													class="relative inline-flex size-2.5 rounded-full {true
-														? 'bg-green-500'
-														: 'bg-gray-300 dark:bg-gray-700'} border-2 border-white dark:border-gray-900"
-												></span>
-											</span>
-										</div>
-									{/if}
-								</div>
+								{#if $config?.features?.enable_user_status}
+									<div class="absolute bottom-0.5 right-0.5">
+										<span class="relative flex size-2.5">
+											<span
+												class="relative inline-flex size-2.5 rounded-full {true
+													? 'bg-green-500'
+													: 'bg-gray-300 dark:bg-gray-700'} border-2 border-[#f9f9f9] dark:border-gray-950"
+											></span>
+										</span>
+									</div>
+								{/if}
 							</div>
-						</UserMenu>
-					{/if}
-				</div>
+						</div>
+					</UserMenu>
+				{/if}
 			</div>
 		</div>
 	</div>
@@ -968,6 +997,17 @@
 
 <!-- {$i18n.t('New Folder')} -->
 <!-- {$i18n.t('Pinned')} -->
+
+<RecentChatsDropdown
+	show={showRecentDropdown && !$mobile && !$showSidebar}
+	buttonEl={recentsBtnEl}
+	on:close={() => {
+		showRecentDropdown = false;
+	}}
+	on:change={() => {
+		initChatList();
+	}}
+/>
 
 {#if $showSidebar}
 	<div
@@ -977,7 +1017,7 @@
 			? `${$mobile ? 'bg-[#f9f9f9] dark:bg-gray-950' : 'bg-[#f9f9f9] dark:bg-gray-950/70'} z-50`
 			: ' bg-transparent z-0 '} {$isApp
 			? `ml-[4.5rem] md:ml-0 `
-			: ' transition-all duration-300 '} shrink-0 text-gray-900 dark:text-gray-200 text-sm fixed top-0 left-0 overflow-x-hidden
+			: ' transition-colors duration-300 '} shrink-0 text-gray-900 dark:text-gray-200 text-sm fixed top-0 left-0 overflow-x-hidden border-e border-[#f0f0f0] dark:border-gray-800
         "
 		transition:slide={{ duration: 250, axis: 'x' }}
 		data-state={$showSidebar}
@@ -1012,9 +1052,7 @@
 						placement="bottom"
 					>
 						<button
-							class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition text-gray-500 dark:text-gray-400 {isWindows
-								? 'cursor-pointer'
-								: 'cursor-[w-resize]'}"
+						class="flex rounded-xl size-8.5 justify-center items-center hover:bg-[#e5e5e5] dark:hover:bg-gray-850/50 transition text-gray-500 dark:text-gray-400 cursor-w-resize"
 							on:click={() => {
 								showSidebar.set(!$showSidebar);
 							}}
@@ -1035,11 +1073,11 @@
 			</div>
 
 			<div class="relative flex flex-col flex-1 min-h-0 overflow-hidden pt-2 pb-3">
-				<div class="pb-0">
+				<div class="pb-0 pt-2">
 					<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
 						<a
 							id="sidebar-new-chat-button"
-							class="group grow flex h-10 items-center gap-3 rounded-xl px-3 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
+							class="group grow flex h-9 items-center gap-3 rounded-xl px-3 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
 							href="/"
 							draggable="false"
 							on:click={newChatHandler}
@@ -1057,27 +1095,6 @@
 
 							<HotkeyHint name="newChat" className=" group-hover:visible invisible" />
 						</a>
-					</div>
-
-					<div class="px-2 mt-3 flex justify-center text-gray-800 dark:text-gray-200">
-						<button
-							id="sidebar-search-button"
-							class="group grow flex h-9 items-center gap-3 rounded-xl px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
-							on:click={() => {
-								showSearch.set(true);
-							}}
-							draggable="false"
-							aria-label={$i18n.t('Search')}
-						>
-							<div class="self-center">
-								<Search strokeWidth="2" className="size-4.5" />
-							</div>
-
-							<div class="flex flex-1 self-center translate-y-[0.5px]">
-								<div class=" self-center text-[13px] font-primary">{$i18n.t('Search')}</div>
-							</div>
-							<HotkeyHint name="search" className=" group-hover:visible invisible" />
-						</button>
 					</div>
 
 					<div id="pinned-menu-items-list" class="mt-2">
@@ -1395,6 +1412,16 @@
 						}
 					}}
 				>
+					<svelte:fragment slot="actions">
+						<button
+							class="p-1 rounded-lg text-[#999] hover:text-[#333] dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-900 transition"
+							on:click|stopPropagation={() => showSearch.set(true)}
+							aria-label={$i18n.t('Search')}
+						>
+							<Search strokeWidth="2" className="size-3.5" />
+						</button>
+					</svelte:fragment>
+
 					{#if $pinnedChats.length > 0}
 						<div class="mb-1">
 							<div class="flex flex-col space-y-1 rounded-xl">
@@ -1550,7 +1577,7 @@
 			</div>
 
 			<div
-				class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#e5e5e5] dark:border-gray-800"
+				class="px-3 py-3 sticky bottom-0 z-10 -mt-3 sidebar border-t border-[#f0f0f0] dark:border-gray-800"
 			>
 				<div
 					class=" sidebar-bg-gradient-to-t bg-linear-to-t from-[#f9f9f9] dark:from-gray-950 to-transparent from-50% pointer-events-none absolute inset-0 -z-10 -mt-6"
@@ -1559,7 +1586,7 @@
 					{#if $user !== undefined && $user !== null}
 						<UserMenu
 							role={$user?.role}
-							profile={false}
+							profile={true}
 							showActiveUsers={false}
 							className="w-[calc(var(--sidebar-width)-1rem)]"
 							on:show={(e) => {
@@ -1572,11 +1599,7 @@
 								class=" flex items-center rounded-xl px-2 py-2 w-full hover:bg-[#f0f0f0] dark:hover:bg-gray-900/50 transition gap-3"
 							>
 								<div class=" self-center relative flex-shrink-0">
-									<div
-										class="flex items-center justify-center size-7 rounded-full bg-[#111] dark:bg-white text-white dark:text-[#111] text-[11px] font-bold shrink-0"
-									>
-										{($user?.name ?? '').charAt(0).toUpperCase()}
-									</div>
+									<UserAvatar name={$user?.name ?? ''} />
 
 									{#if $config?.features?.enable_user_status}
 										<div class="absolute -bottom-0.5 -right-0.5">
@@ -1610,7 +1633,7 @@
 
 	{#if !$mobile}
 		<div
-			class="relative flex items-center justify-center group border-l border-[#e5e5e5] dark:border-gray-850/30 hover:border-gray-200 dark:hover:border-gray-800 transition z-20"
+			class="relative flex items-center justify-center group hover:border-gray-200 dark:hover:border-gray-800 transition z-20"
 			id="sidebar-resizer"
 			on:mousedown={resizeStartHandler}
 			role="separator"

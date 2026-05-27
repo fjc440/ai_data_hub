@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { getContext, onMount } from 'svelte';
-	import { models, config, user } from '$lib/stores';
+	import { getContext } from 'svelte';
 
-	import { toast } from 'svelte-sonner';
 	import {
 		deleteSharedChatById,
 		getChatById,
 		shareChatById,
-		getChatAccessGrants,
 		updateChatAccessGrants
 	} from '$lib/apis/chats';
 	import { copyToClipboard } from '$lib/utils';
@@ -15,214 +12,187 @@
 	import Modal from '../common/Modal.svelte';
 	import Link from '../icons/Link.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
-	import AccessControl from '$lib/components/workspace/common/AccessControl.svelte';
 
 	export let chatId;
-
-	let chat = null;
-	let shareUrl = null;
-	let accessGrants: any[] = [];
-	const i18n = getContext('i18n');
-
-	const shareLocalChat = async () => {
-		const _chat = chat;
-
-		const sharedChat = await shareChatById(localStorage.token, chatId);
-		shareUrl = `${window.location.origin}/s/${sharedChat.share_id}`;
-		console.log(shareUrl);
-		chat = await getChatById(localStorage.token, chatId);
-
-		return shareUrl;
-	};
-
-	const shareChat = async () => {
-		const _chat = chat.chat;
-		console.log('share', _chat);
-
-		toast.success($i18n.t('Redirecting you to Open WebUI Community'));
-		const url = 'https://openwebui.com';
-		// const url = 'http://localhost:5173';
-
-		const tab = await window.open(`${url}/chats/upload`, '_blank');
-		window.addEventListener(
-			'message',
-			(event) => {
-				if (event.origin !== url) return;
-				if (event.data === 'loaded') {
-					tab.postMessage(
-						JSON.stringify({
-							chat: _chat,
-							models: $models.filter((m) => _chat.models.includes(m.id))
-						}),
-						'*'
-					);
-				}
-			},
-			false
-		);
-	};
-
-	const loadAccessGrants = async () => {
-		if (!chatId) return;
-		try {
-			accessGrants = (await getChatAccessGrants(localStorage.token, chatId)) ?? [];
-		} catch (e) {
-			console.error('Failed to load access grants', e);
-			accessGrants = [];
-		}
-	};
-
-	const saveAccessGrants = async () => {
-		try {
-			await updateChatAccessGrants(localStorage.token, chatId, accessGrants);
-			toast.success($i18n.t('Access updated'));
-		} catch (e) {
-			toast.error(`${e}`);
-		}
-	};
-
 	export let show = false;
 
+	let chat = null;
+	let shareUrl: string | null = null;
+	let copied = false;
+
+	const i18n = getContext('i18n');
+
 	const isDifferentChat = (_chat) => {
-		if (!chat) {
-			return true;
-		}
-		if (!_chat) {
-			return false;
-		}
+		if (!chat) return true;
+		if (!_chat) return false;
 		return chat.id !== _chat.id || chat.share_id !== _chat.share_id;
+	};
+
+	const doCopy = async (url: string) => {
+		const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+		if (isSafari) {
+			await navigator.clipboard
+				.write([new ClipboardItem({ 'text/plain': new Blob([url], { type: 'text/plain' }) })])
+				.catch(() => {});
+		} else {
+			copyToClipboard(url);
+		}
+		copied = true;
+	};
+
+	// State 1 → shared: create share link, set public, then auto-copy
+	const handleCopyLink = async () => {
+		const sharedChat = await shareChatById(localStorage.token, chatId);
+		const url = `${window.location.origin}/s/${sharedChat.share_id}`;
+
+		// Set access to public immediately after sharing
+		await updateChatAccessGrants(localStorage.token, chatId, [
+			{ principal_type: 'user', principal_id: '*', permission: 'read' }
+		]).catch((e) => console.warn('Failed to set public access:', e));
+
+		chat = await getChatById(localStorage.token, chatId);
+		shareUrl = url;
+		await doCopy(url);
+	};
+
+	const handleDelete = async () => {
+		const res = await deleteSharedChatById(localStorage.token, chatId);
+		if (res) {
+			chat = await getChatById(localStorage.token, chatId);
+			shareUrl = null;
+			copied = false;
+		}
 	};
 
 	$: if (show) {
 		(async () => {
+			shareUrl = null;
+			copied = false;
 			if (chatId) {
 				const _chat = await getChatById(localStorage.token, chatId);
 				if (isDifferentChat(_chat)) {
 					chat = _chat;
 				}
-				await loadAccessGrants();
+				// Existing share: show URL bar, no auto-copy
+				if (_chat?.share_id) {
+					shareUrl = `${window.location.origin}/s/${_chat.share_id}`;
+				}
 			} else {
 				chat = null;
-				accessGrants = [];
-				console.log(chat);
 			}
 		})();
 	}
 </script>
 
-<Modal bind:show size="md">
-	<div>
-		<div class=" flex justify-between dark:text-gray-300 px-5 pt-4 pb-0.5">
-			<div class=" text-lg font-medium self-center">{$i18n.t('Share Chat')}</div>
+<Modal bind:show size="sm">
+	<div class="px-[1.5rem] py-5 flex flex-col gap-4">
+		<!-- Header -->
+		<div class="flex items-center justify-between">
+			<h3 class="text-base font-semibold dark:text-gray-100">{$i18n.t('Share Chat')}</h3>
 			<button
-				class="self-center"
+				class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
 				aria-label={$i18n.t('Close')}
 				on:click={() => {
 					show = false;
 				}}
 			>
-				<XMark className={'size-5'} />
+				<XMark className="size-5" />
 			</button>
 		</div>
 
 		{#if chat}
-			<div class="px-5 pt-4 pb-5 w-full flex flex-col">
-				<div class="text-sm dark:text-gray-300">
-					{#if chat.share_id}
-						<a href="/s/{chat.share_id}" target="_blank"
-							>{$i18n.t('You have shared this chat')}
-							<span class=" underline">{$i18n.t('before')}</span>.</a
+			{#if shareUrl}
+				<!-- Shared state: URL bar + secondary row -->
+				<div class="flex flex-col gap-2">
+					<!-- URL bar -->
+					<div
+						class="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-850 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5"
+					>
+						<span
+							class="flex-1 text-sm text-gray-500 dark:text-gray-400 truncate min-w-0 font-mono"
 						>
-						{$i18n.t('Click here to')}
+							{shareUrl}
+						</span>
 						<button
-							class="underline"
-							on:click={async () => {
-								const res = await deleteSharedChatById(localStorage.token, chatId);
-
-								if (res) {
-									chat = await getChatById(localStorage.token, chatId);
-								}
-							}}
-							>{$i18n.t('delete this link')}
+							class="shrink-0 flex items-center gap-1 text-sm font-medium px-2.5 py-1 rounded-md transition
+								{copied
+								? 'border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
+								: 'bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-white text-white dark:text-gray-900'}"
+							on:click={() => doCopy(shareUrl)}
+						>
+							{#if copied}
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									class="size-3"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+										clip-rule="evenodd"
+									/>
+								</svg>
+								{$i18n.t('Copied')}
+							{:else}
+								{$i18n.t('Copy Link')}
+							{/if}
 						</button>
-						{$i18n.t('and create a new shared link.')}
-					{:else}
+					</div>
+
+					<!-- Secondary row: success feedback (left) + delete (right) -->
+					<div class="flex items-center justify-between px-0.5">
+						<span
+							class="text-xs {copied
+								? 'text-green-600 dark:text-green-500 flex items-center gap-1'
+								: 'invisible'}"
+						>
+							{#if copied}
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									class="size-3 shrink-0"
+								>
+									<path
+										fill-rule="evenodd"
+										d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+										clip-rule="evenodd"
+									/>
+								</svg>
+								{$i18n.t('Share link copied to clipboard.')}
+							{:else}
+								&nbsp;
+							{/if}
+						</span>
+						<button
+							class="text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 underline underline-offset-2 transition"
+							on:click={handleDelete}
+						>
+							{$i18n.t('delete this link')}
+						</button>
+					</div>
+				</div>
+			{:else}
+				<!-- State 1: no share link yet -->
+				<div class="flex flex-col gap-4">
+					<p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
 						{$i18n.t(
 							"Messages you send after creating your link won't be shared. Users with the URL will be able to view the shared chat."
 						)}
-					{/if}
-				</div>
-
-				{#if chat.share_id}
-					<div class="mt-3">
-						<AccessControl
-							bind:accessGrants
-							accessRoles={['read']}
-							sharePublic={$user?.permissions?.sharing?.public_chats || $user?.role === 'admin'}
-							onChange={saveAccessGrants}
-						/>
-					</div>
-				{/if}
-
-				<div class="flex justify-end gap-1 mt-3">
-					{#if $config?.features.enable_community_sharing}
+					</p>
+					<div class="flex justify-end">
 						<button
-							class="flex items-center gap-1 px-3.5 py-2 text-sm font-medium bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-850 dark:text-white dark:hover:bg-gray-800 transition rounded-full"
+							class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-3xl bg-gray-900 hover:bg-gray-800 text-white dark:bg-gray-100 dark:hover:bg-white dark:text-gray-900 transition"
 							type="button"
-							on:click={() => {
-								shareChat();
-							}}
+							on:click={handleCopyLink}
 						>
-							{$i18n.t('Share to Open WebUI Community')}
-						</button>
-					{/if}
-
-					<button
-						class="flex items-center gap-1 px-3.5 py-2 text-sm font-medium bg-black hover:bg-gray-900 text-white dark:bg-white dark:text-black dark:hover:bg-gray-100 transition rounded-full"
-						type="button"
-						id="copy-and-share-chat-button"
-						on:click={async () => {
-							const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-
-							if (isSafari) {
-								console.log('isSafari');
-
-								const getUrlPromise = async () => {
-									const url = await shareLocalChat();
-									return new Blob([url], { type: 'text/plain' });
-								};
-
-								navigator.clipboard
-									.write([
-										new ClipboardItem({
-											'text/plain': getUrlPromise()
-										})
-									])
-									.then(() => {
-										console.log('Async: Copying to clipboard was successful!');
-										return true;
-									})
-									.catch((error) => {
-										console.error('Async: Could not copy text: ', error);
-										return false;
-									});
-							} else {
-								copyToClipboard(await shareLocalChat());
-							}
-
-							toast.success($i18n.t('Copied shared chat URL to clipboard!'));
-						}}
-					>
-						<Link />
-
-						{#if chat.share_id}
-							{$i18n.t('Update and Copy Link')}
-						{:else}
+							<Link />
 							{$i18n.t('Copy Link')}
-						{/if}
-					</button>
+						</button>
+					</div>
 				</div>
-			</div>
+			{/if}
 		{/if}
 	</div>
 </Modal>

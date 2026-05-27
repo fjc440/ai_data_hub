@@ -197,15 +197,16 @@
 					<slot></slot>
 				</div>
 			</Collapsible>
-		{:else if nonInteractive}
-			{#if name}
-				<div class="w-full py-1.5 pl-2 flex items-center text-xs font-medium {labelClassName}">
-					<div class="translate-y-[0.5px] {chevron ? '' : 'pl-0.5'}">
-						{name}
-					</div>
+	{:else if nonInteractive}
+		{#if name}
+			<div class="w-full py-1.5 pl-2 pr-2 flex items-center justify-between text-xs font-medium {labelClassName}">
+				<div class="translate-y-[0.5px] {chevron ? '' : 'pl-0.5'}">
+					{name}
 				</div>
-			{/if}
-			<slot></slot>
+				<slot name="actions" />
+			</div>
+		{/if}
+		<slot></slot>
 		{:else}
 			<slot></slot>
 		{/if}
