@@ -108,13 +108,20 @@
 			<div
 					class="flex-1 overflow-hidden max-w-full {$showSidebar ? 'ml-1' : ''}"
 				>
-				{#if showModelSelector && ($user?.role === 'admin' || $models.filter((m) => !(m?.info?.meta?.hidden ?? false)).length > 1)}
-					<ModelSelector bind:selectedModels showSetDefault={false} />
-				{:else if chat?.id && $user?.role !== 'admin'}
+			{#if showModelSelector && ($user?.role === 'admin' || $models.filter((m) => !(m?.info?.meta?.hidden ?? false)).length > 1)}
+				<ModelSelector bind:selectedModels showSetDefault={false} />
+			{:else if $user?.role !== 'admin'}
+				{#if chat?.id}
 					<span class="text-sm font-medium text-gray-700 dark:text-gray-200 truncate leading-snug">
 						{title || $WEBUI_NAME}
 					</span>
+				{:else}
+					<div class="flex items-center gap-2">
+						<img src="/static/favicon.png" alt={$WEBUI_NAME} class="size-6 rounded" />
+						<span class="text-sm font-semibold text-gray-800 dark:text-gray-100">{$WEBUI_NAME}</span>
+					</div>
 				{/if}
+			{/if}
 				</div>
 
 			<div class="flex flex-none items-center text-gray-600 dark:text-gray-400">
