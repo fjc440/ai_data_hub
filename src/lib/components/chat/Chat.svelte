@@ -196,6 +196,10 @@
 
 	let taskIds = null;
 
+	// Holds a truncated-query title for a brand-new chat until the backend
+	// has confirmed the chat_id so we can persist it to the DB.
+	let _pendingNewChatTitle = '';
+
 	// Chat Input
 	let prompt = '';
 	let chatFiles = [];
@@ -2003,6 +2007,18 @@
 
 		history.currentId = userMessageId;
 
+		// If this is the first message in a new chat, compute a preview title
+		// from the query text. The Navbar gets it immediately; the DB is updated
+		// once the backend confirms the new chat_id (see sendMessage).
+		if (!$chatId) {
+			const rawContent = typeof inputContent === 'string' ? inputContent.trim() : '';
+			if (rawContent) {
+				const previewTitle = rawContent.length > 30 ? rawContent.slice(0, 30) + '...' : rawContent;
+				_pendingNewChatTitle = previewTitle;
+				chatTitle.set(previewTitle);
+			}
+		}
+
 		// focus on chat input (skip during voice call to avoid triggering mobile keyboard)
 		if (!$showCallOverlay) {
 			const chatInput = document.getElementById('chat-input');
@@ -2585,6 +2601,19 @@
 							await updateChatById(localStorage.token, res.chat_id, {
 								params: params
 							});
+						}
+
+						// Persist the preview title (first-message text) so the
+						// sidebar shows it immediately while the backend generates
+						// the real auto-title via the chat:title socket event.
+						if (_pendingNewChatTitle) {
+							await updateChatById(localStorage.token, res.chat_id, {
+								title: _pendingNewChatTitle
+							});
+							chatTitle.set(_pendingNewChatTitle);
+							currentChatPage.set(1);
+							await chats.set(await getChatList(localStorage.token, $currentChatPage));
+							_pendingNewChatTitle = '';
 						}
 					}
 				}

@@ -1025,12 +1025,12 @@
 												viewBox="0 0 24 24"
 												stroke-width="2.3"
 												stroke="currentColor"
-												class="w-4 h-4 text-green-500"
-											>
-												<path
-													stroke-linecap="round"
-													stroke-linejoin="round"
-													d="M4.5 12.75l6 6 9-13.5"
+									class="w-4 h-4"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										d="M4.5 12.75l6 6 9-13.5"
 												/>
 											</svg>
 										{:else}
