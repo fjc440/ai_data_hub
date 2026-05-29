@@ -62,7 +62,7 @@
 			// lands once the component is fully mounted and ready.
 			setTimeout(() => {
 				showFileNavPath.set(path);
-			}, 200);
+			}, 300);
 			return;
 		}
 		try {
@@ -98,6 +98,7 @@
 				target="_blank"
 				rel="nofollow"
 				title={token.title}
+				class={token.href.startsWith('terminal-preview://') ? 'italic !text-blue-900 dark:!text-blue-300' : ''}
 				on:click={(e) => handleLinkClick(e, token.href)}
 			>
 				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} {done} />
@@ -108,6 +109,7 @@
 				target="_blank"
 				rel="nofollow"
 				title={token.title}
+				class={token.href.startsWith('terminal-preview://') ? 'italic !text-blue-900 dark:!text-blue-300' : ''}
 				on:click={(e) => handleLinkClick(e, token.href)}>{token.text}</a
 			>
 		{/if}

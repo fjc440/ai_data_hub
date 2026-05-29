@@ -408,7 +408,11 @@
 
 			if (data?.name === 'display_file' && data?.params?.path) {
 				if (res?.exists !== false) {
-					displayFileHandler(data.params.path, { showControls, showFileNavPath });
+					// Use the resolved absolute path from the server response (same pattern
+					// as write_file below). data.params.path is the raw LLM parameter which
+					// may be a bare filename; res.path is the server-resolved absolute path.
+				const resolvedPath = res?.path ?? data.params.path;
+				displayFileHandler(resolvedPath, { showControls, showFileNavPath });
 				}
 			}
 

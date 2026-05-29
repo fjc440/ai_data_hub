@@ -251,6 +251,9 @@
 	let prevTerminalUrl = '';
 	let prevChatId = chatId;
 	let mounted = false;
+	// Set to true while showFileNavPath navigation is in progress to prevent
+	// the reactive block from overriding it with a stale getCwd result.
+	let handlingDisplayFile = false;
 	$: {
 		($selectedTerminalId, $terminalServers, $settings);
 		const terminal = getTerminal();
@@ -271,21 +274,26 @@
 			} else if (terminalChanged || chatChanged) {
 				// Terminal switched, new chat started, or switched between
 				// existing chats — re-fetch the session cwd.
-				loading = true;
-				error = null;
-				entries = [];
-				(async () => {
-					if (terminalChanged) {
-						const config = await getTerminalConfig(terminal.url, terminal.key);
-						terminalEnabled = config?.features?.terminal !== false;
-					}
+				// Skip if a showFileNavPath navigation is currently in progress
+				// (that navigation already sets the correct directory and will
+				// call setCwd; this branch would race it with a stale getCwd).
+				if (!handlingDisplayFile) {
+					loading = true;
+					error = null;
+					entries = [];
+					(async () => {
+						if (terminalChanged) {
+							const config = await getTerminalConfig(terminal.url, terminal.key);
+							terminalEnabled = config?.features?.terminal !== false;
+						}
 
-					const rawCwd = await getCwd(terminal.url, terminal.key, chatId ?? undefined);
-					const cwd = rawCwd ? normalizePath(rawCwd) : null;
-					const dir = cwd ? (cwd.endsWith('/') ? cwd : cwd + '/') : '/';
-					savedPath = dir;
-					loadDir(dir);
-				})();
+						const rawCwd = await getCwd(terminal.url, terminal.key, chatId ?? undefined);
+						const cwd = rawCwd ? normalizePath(rawCwd) : null;
+						const dir = cwd ? (cwd.endsWith('/') ? cwd : cwd + '/') : '/';
+						savedPath = dir;
+						loadDir(dir);
+					})();
+				}
 			}
 		}
 	}
@@ -779,37 +787,36 @@
 	// ── Lifecycle ────────────────────────────────────────────────────────
 	onMount(async () => {
 		const terminal = getTerminal();
-		console.warn('[FileNav] onMount, terminal=', terminal, 'selectedTerminal=', selectedTerminal);
 		if (!terminal) return;
 
 		let handledDisplayFile = false;
 
 		const unsubFileNav = showFileNavPath.subscribe(async (filePath) => {
-			console.warn('[FileNav] showFileNavPath fired, filePath=', filePath, 'selectedTerminal=', selectedTerminal);
 			if (!filePath || !selectedTerminal) return;
 			handledDisplayFile = true;
-			showFileNavPath.set(null);
-			filePath = normalizePath(filePath);
+			handlingDisplayFile = true;
+			try {
+				showFileNavPath.set(null);
+				filePath = normalizePath(filePath);
 
-			const lastSlash = filePath.lastIndexOf('/');
-			const dir = lastSlash > 0 ? filePath.substring(0, lastSlash + 1) : '/';
-			const fileName = filePath.substring(lastSlash + 1);
-			console.warn('[FileNav] loading dir=', dir, 'fileName=', fileName);
+				const lastSlash = filePath.lastIndexOf('/');
+				const dir = lastSlash > 0 ? filePath.substring(0, lastSlash + 1) : '/';
+				const fileName = filePath.substring(lastSlash + 1);
 
-			// Always reload directory to ensure entries are fresh
-			await loadDir(dir);
-			console.warn('[FileNav] loadDir done, entries.length=', entries.length, 'selectedTerminal=', selectedTerminal);
-			await tick();
+				// Always reload directory to ensure entries are fresh
+				await loadDir(dir);
+				await tick();
 
-			const entry = entries.find((e) => e.name === fileName);
-			console.warn('[FileNav] entry found=', entry, 'calling openEntry');
-			if (entry) {
-				await openEntry(entry);
-			} else {
-				// File may not be in listing; open it directly
-				await openEntry({ name: fileName, type: 'file', size: 0 });
+				const entry = entries.find((e) => e.name === fileName);
+				if (entry) {
+					await openEntry(entry);
+				} else {
+					// File may not be in listing; open it directly
+					await openEntry({ name: fileName, type: 'file', size: 0 });
+				}
+			} finally {
+				handlingDisplayFile = false;
 			}
-			console.warn('[FileNav] openEntry done');
 		});
 
 		const unsubFileNavDir = showFileNavDir.subscribe(async (filePath) => {
