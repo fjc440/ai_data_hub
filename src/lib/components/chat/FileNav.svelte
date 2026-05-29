@@ -6,14 +6,12 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount, onDestroy, tick } from 'svelte';
-	import { get } from 'svelte/store';
 	import {
 		terminalServers,
 		settings,
 		showFileNavPath,
 		showFileNavDir,
-		selectedTerminalId,
-		pendingTerminalPreviewPath
+		selectedTerminalId
 	} from '$lib/stores';
 	import {
 		getCwd,
@@ -287,7 +285,6 @@
 					const dir = cwd ? (cwd.endsWith('/') ? cwd : cwd + '/') : '/';
 					savedPath = dir;
 					loadDir(dir);
-					await consumePendingPreview();
 				})();
 			}
 		}
@@ -374,17 +371,6 @@
 			entries = [];
 		} else {
 			entries = sortEntries(result);
-		}
-	};
-
-	// Consume any pending auto-preview path set before FileNav was ready.
-	// Call at the end of each init flow (onMount and chatChanged) after loadDir().
-	const consumePendingPreview = async () => {
-		await tick();
-		const path = get(pendingTerminalPreviewPath);
-		if (path) {
-			pendingTerminalPreviewPath.set(null);
-			showFileNavPath.set(path);
 		}
 	};
 
@@ -793,11 +779,13 @@
 	// ── Lifecycle ────────────────────────────────────────────────────────
 	onMount(async () => {
 		const terminal = getTerminal();
+		console.warn('[FileNav] onMount, terminal=', terminal, 'selectedTerminal=', selectedTerminal);
 		if (!terminal) return;
 
 		let handledDisplayFile = false;
 
 		const unsubFileNav = showFileNavPath.subscribe(async (filePath) => {
+			console.warn('[FileNav] showFileNavPath fired, filePath=', filePath, 'selectedTerminal=', selectedTerminal);
 			if (!filePath || !selectedTerminal) return;
 			handledDisplayFile = true;
 			showFileNavPath.set(null);
@@ -806,18 +794,22 @@
 			const lastSlash = filePath.lastIndexOf('/');
 			const dir = lastSlash > 0 ? filePath.substring(0, lastSlash + 1) : '/';
 			const fileName = filePath.substring(lastSlash + 1);
+			console.warn('[FileNav] loading dir=', dir, 'fileName=', fileName);
 
 			// Always reload directory to ensure entries are fresh
 			await loadDir(dir);
+			console.warn('[FileNav] loadDir done, entries.length=', entries.length, 'selectedTerminal=', selectedTerminal);
 			await tick();
 
 			const entry = entries.find((e) => e.name === fileName);
+			console.warn('[FileNav] entry found=', entry, 'calling openEntry');
 			if (entry) {
 				await openEntry(entry);
 			} else {
 				// File may not be in listing; open it directly
 				await openEntry({ name: fileName, type: 'file', size: 0 });
 			}
+			console.warn('[FileNav] openEntry done');
 		});
 
 		const unsubFileNavDir = showFileNavDir.subscribe(async (filePath) => {
@@ -854,7 +846,6 @@
 				if (cwd) savedPath = cwd.endsWith('/') ? cwd : cwd + '/';
 			}
 			loadDir(savedPath);
-			await consumePendingPreview();
 		}
 
 		mounted = true;
