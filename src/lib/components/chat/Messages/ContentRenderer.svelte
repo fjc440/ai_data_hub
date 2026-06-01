@@ -230,15 +230,16 @@
 		<Markdown
 			{id}
 			content={(() => {
-				// During streaming, strip incomplete or complete intent_menu blocks so raw HTML never flashes.
-				// Once done=true the full block is present and marked tokenises it correctly.
+				// During streaming, only strip an incomplete trailing intent_menu block
+				// so raw HTML never flashes while complete blocks remain renderable.
 				let c = model?.info?.meta?.capabilities?.citations == false
 					? content.replace(/\s*(\[(?:\d+(?:#[^,\]\s]+)?(?:,\s*\d+(?:#[^,\]\s]+)?)*)\])+/g, '')
 					: content;
+
 				if (!done) {
-					// Remove any complete intent_menu block first, then any trailing incomplete opener
-					c = c.replace(/<details type="intent_menu"[\s\S]*?<\/details>/g, '');
-					c = c.replace(/<details type="intent_menu"[\s\S]*/g, '');
+					// Keep complete intent_menu blocks renderable during streaming.
+					// Only strip a trailing incomplete opener so raw HTML never flashes.
+					c = c.replace(/<details type="intent_menu"(?:(?!<\/details>)[\s\S])*$/g, '');
 				}
 				return c;
 			})()}

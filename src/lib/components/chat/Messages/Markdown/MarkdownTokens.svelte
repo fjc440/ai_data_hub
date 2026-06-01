@@ -99,6 +99,20 @@
 			.trim();
 	};
 
+	const parseIntentMenuSchema = (rawArguments?: string) => {
+		if (!rawArguments) return null;
+
+		try {
+			return JSON.parse(rawArguments);
+		} catch {
+			try {
+				return JSON.parse(decode(rawArguments));
+			} catch {
+				return null;
+			}
+		}
+	};
+
 	$: displayTokens = getDisplayTokens(tokens);
 
 	const exportTableToCSVHandler = (token, tokenIdx = 0) => {
@@ -434,8 +448,8 @@
 		{@const textContent = getDetailTextContent(token)}
 
 		{#if token?.attributes?.type === 'intent_menu'}
-			{#if done}
-				{@const schema = (() => { try { return JSON.parse(token.attributes.arguments ?? '{}'); } catch { return null; } })()}
+			{#if token?.attributes?.done === 'true' || done}
+				{@const schema = parseIntentMenuSchema(token.attributes.arguments)}
 				{#if schema}
 					<IntentMenuPanel
 						{schema}

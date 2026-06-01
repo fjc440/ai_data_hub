@@ -56,6 +56,8 @@
 
 	export let pane: Pane | null = null;
 
+	const DEFAULT_CHAT_CONTROLS_WIDTH = 650;
+
 	let largeScreen = false;
 	let dragged = false;
 	let minSize = 0;
@@ -213,23 +215,23 @@
 			const container = document.getElementById('chat-container') as HTMLElement;
 			if (!container) return;
 
-			minSize = Math.floor((350 / container.clientWidth) * 100);
-			resizeObserver = new ResizeObserver((entries) => {
-				for (let entry of entries) {
-					const width = entry.contentRect.width;
-					minSize = Math.floor((350 / width) * 100);
-					if ($showControls) {
-						if (pane && pane.isExpanded() && pane.getSize() < minSize) {
-							pane.resize(minSize);
-						} else {
-							let size = Math.floor(
-								(parseInt(localStorage?.chatControlsSize) / container.clientWidth) * 100
-							);
-							if (size < minSize && pane) pane.resize(minSize);
+				minSize = Math.floor((DEFAULT_CHAT_CONTROLS_WIDTH / container.clientWidth) * 100);
+				resizeObserver = new ResizeObserver((entries) => {
+					for (let entry of entries) {
+						const width = entry.contentRect.width;
+						minSize = Math.floor((DEFAULT_CHAT_CONTROLS_WIDTH / width) * 100);
+						if ($showControls) {
+							if (pane && pane.isExpanded() && pane.getSize() < minSize) {
+								pane.resize(minSize);
+							} else {
+								let size = Math.floor(
+									(parseInt(localStorage?.chatControlsSize) / container.clientWidth) * 100
+								);
+								if (size < minSize && pane) pane.resize(minSize);
+							}
 						}
 					}
-				}
-			});
+				});
 			resizeObserver.observe(container);
 		};
 		init();
