@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { decode } from 'html-entities';
-	import { marked, type Token } from 'marked';
 	import { v4 as uuidv4 } from 'uuid';
 
 	import { getContext } from 'svelte';
@@ -17,7 +16,6 @@
 	import Image from './Image.svelte';
 	import FullHeightIframe from './FullHeightIframe.svelte';
 	import IntentMenuPanel from '../chat/Messages/IntentMenuPanel.svelte';
-	import MarkdownInlineTokens from '../chat/Messages/Markdown/MarkdownInlineTokens.svelte';
 	import { settings } from '$lib/stores';
 
 	export let id: string = '';
@@ -35,6 +33,8 @@
 	export let open = false;
 	export let grouped = false;
 	export let className = '';
+	export let messageDone = true;
+	export let showProtocolPanel = true;
 
 	const RESULT_PREVIEW_LIMIT = 10000;
 	let expandedResult = false;
@@ -55,8 +55,6 @@
 	};
 
 	type ToolCardProtocolResult = {
-		type?: string;
-		message?: string;
 		panel?: string;
 		[key: string]: unknown;
 	};
@@ -119,38 +117,15 @@
 		return parseIntentMenuSchema(rawArguments);
 	}
 
-	function tokenizeToolCardMessage(message: string): Token[][][] {
-		if (!message) return [];
-
-		return message
-			.split(/\n{2,}/)
-			.map((block) =>
-				block
-					.split('\n')
-					.map((line) => marked.Lexer.lexInline(line, { breaks: true }))
-					.filter((lineTokens) => lineTokens.length > 0)
-			)
-			.filter((blockLines) => blockLines.length > 0);
-	}
-
-	function hasToolCardState(payload: Record<string, unknown>): boolean {
-		return Object.entries(payload).some(
-			([key, value]) =>
-				(key === 'state' || key.endsWith('_state')) &&
-				(typeof value === 'string' || (typeof value === 'object' && value !== null))
-		);
-	}
-
 	function extractToolCardProtocolResult(value: unknown): ToolCardProtocolResult | null {
 		if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
 
 		const payload = value as Record<string, unknown>;
 		const panel = typeof payload.panel === 'string' ? payload.panel : '';
-		const message = typeof payload.message === 'string' ? payload.message.trim() : '';
 		const hasIntentMenuPanel =
 			panel.includes('type="intent_menu"') || panel.includes("type='intent_menu'");
 
-		if (!hasIntentMenuPanel && !(message && hasToolCardState(payload))) {
+		if (!hasIntentMenuPanel) {
 			return null;
 		}
 
@@ -169,18 +144,10 @@
 	$: parsedArgs = parseArguments(args);
 	$: parsedResult = parseJSONString(result);
 	$: toolCardResult = extractToolCardProtocolResult(parsedResult);
-	$: toolCardMessage =
-		typeof toolCardResult?.message === 'string' ? toolCardResult.message.trim() : '';
 	$: toolCardPanelSchema =
 		typeof toolCardResult?.panel === 'string'
 			? extractIntentMenuSchema(toolCardResult.panel)
 			: null;
-	$: toolCardMessageBlocks = tokenizeToolCardMessage(toolCardMessage);
-	$: showToolCardMessage = Boolean(
-		toolCardResult &&
-			toolCardMessageBlocks.length > 0 &&
-			!toolCardPanelSchema
-	);
 	$: executingLabel = $i18n
 		.t('Executing **{{NAME}}**...', {
 			NAME: attributes.name
@@ -346,29 +313,9 @@
 			</div>
 		{/if}
 
-		{#if isDone && toolCardResult && (showToolCardMessage || toolCardPanelSchema)}
+		{#if isDone && messageDone && showProtocolPanel && toolCardResult && toolCardPanelSchema}
 			<div class="mt-3 space-y-3">
-				{#if showToolCardMessage}
-					{#each toolCardMessageBlocks as blockLines, blockIdx}
-						<div class="text-[15px] leading-8 text-gray-800 dark:text-gray-100" dir="auto">
-							{#each blockLines as lineTokens, lineIdx}
-								<MarkdownInlineTokens
-									id={`${componentId}-tool-card-${blockIdx}-${lineIdx}`}
-									tokens={lineTokens}
-									done={true}
-									sourceIds={[]}
-								/>
-								{#if lineIdx < blockLines.length - 1}
-									<br />
-								{/if}
-							{/each}
-						</div>
-					{/each}
-				{/if}
-
-				{#if toolCardPanelSchema}
-					<IntentMenuPanel schema={toolCardPanelSchema} />
-				{/if}
+				<IntentMenuPanel schema={toolCardPanelSchema} />
 			</div>
 		{/if}
 	{/if}
