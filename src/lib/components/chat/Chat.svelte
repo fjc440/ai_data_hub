@@ -182,6 +182,7 @@
 	let generating = false;
 	let dragged = false;
 	let generationController = null;
+	let pendingTerminalDisplayFiles = new Map<string, string>();
 
 	let chat = null;
 	let tags = [];
@@ -226,6 +227,7 @@
 		await saveControls();
 		showControls.set(false);
 		showFileNavPath.set(null);
+		pendingTerminalDisplayFiles.clear();
 		loading = true;
 
 		prompt = '';
@@ -478,10 +480,30 @@
 		});
 	};
 
-	const terminalEventHandler = (type: string, data: any) => {
+	const openTerminalPreview = (path: string) => {
+		displayFileHandler(path, { showControls, showFileNavPath });
+	};
+
+	const flushPendingTerminalDisplayFile = (messageId?: string | null) => {
+		if (!messageId) return;
+
+		const path = pendingTerminalDisplayFiles.get(messageId);
+		if (!path) return;
+
+		pendingTerminalDisplayFiles.delete(messageId);
+		openTerminalPreview(path);
+	};
+
+	const terminalEventHandler = (type: string, data: any, message?: any) => {
 		if (type === 'terminal:display_file') {
 			if (!data?.path) return;
-			displayFileHandler(data.path, { showControls, showFileNavPath });
+
+			if (message?.role === 'assistant' && !message.done && message?.id) {
+				pendingTerminalDisplayFiles.set(message.id, data.path);
+				return;
+			}
+
+			openTerminalPreview(data.path);
 		} else if (type === 'terminal:write_file' || type === 'terminal:replace_file_content') {
 			if (!data?.path) return;
 			showFileNavDir.set(data.path);
@@ -515,10 +537,12 @@
 						// Set all response messages to done
 						for (const messageId of history.messages[message.parentId].childrenIds) {
 							history.messages[messageId].done = true;
+							flushPendingTerminalDisplayFile(messageId);
 						}
 						await processNextInQueue($chatId);
 					} else {
 						message.done = true;
+						flushPendingTerminalDisplayFile(message.id);
 					}
 				} else if (type === 'chat:message:delta' || type === 'message') {
 					message.content += data.content;
@@ -647,7 +671,7 @@
 					eventConfirmationInputValue = data?.value ?? '';
 					eventConfirmationInputType = data?.type ?? '';
 				} else if (type.startsWith('terminal:')) {
-					terminalEventHandler(type, data);
+					terminalEventHandler(type, data, message);
 				} else {
 					console.log('Unknown message type', data);
 				}
@@ -1875,6 +1899,7 @@
 
 		if (done) {
 			message.done = true;
+			flushPendingTerminalDisplayFile(message.id);
 
 			if ($settings.responseAutoCopy) {
 				copyToClipboard(message.content);
