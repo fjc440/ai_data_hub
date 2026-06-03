@@ -3998,6 +3998,8 @@ async def streaming_chat_response_handler(response, ctx):
                     nonlocal last_response_id
 
                     response_tool_calls = []
+                    native_tool_call_buffer = ''
+                    native_tool_call_open = False
 
                     delta_count = 0
                     delta_chunk_size = max(
@@ -4333,6 +4335,22 @@ async def streaming_chat_response_handler(response, ctx):
                                         data = {'content': serialize_output(full_output())}
 
                                     if value:
+                                        # Buffer native tool-call text that may be split across chunks.
+                                        # This prevents raw <|tool_call>... tokens from being emitted as final text.
+                                        combined_value = f'{native_tool_call_buffer}{value}'
+                                        has_open = '<|tool_call>' in combined_value
+                                        has_close = '<tool_call|>' in combined_value
+
+                                        if native_tool_call_open or has_open:
+                                            if has_close:
+                                                native_tool_call_buffer = ''
+                                                native_tool_call_open = False
+                                                value = combined_value
+                                            else:
+                                                native_tool_call_buffer = combined_value
+                                                native_tool_call_open = True
+                                                continue
+
                                         if (
                                             output
                                             and output[-1].get('type') == 'reasoning'
@@ -4451,6 +4469,34 @@ async def streaming_chat_response_handler(response, ctx):
                                                         'text': value,
                                                     }
                                                 ]
+
+                                        # Extract native tool call tokens during streaming so the
+                                        # current turn immediately enters tool execution instead of
+                                        # exposing raw model tokens as assistant text.
+                                        if output and output[-1].get('type') == 'message':
+                                            msg_parts = output[-1].get('content', [])
+                                            if msg_parts and msg_parts[-1].get('type') == 'output_text':
+                                                current_text = msg_parts[-1].get('text', '')
+                                                native_calls, cleaned_text = _extract_native_tool_calls(current_text)
+                                                if native_calls:
+                                                    msg_parts[-1]['text'] = cleaned_text
+
+                                                    existing_tc_indices = {
+                                                        tc.get('index')
+                                                        for tc in response_tool_calls
+                                                        if tc.get('index') is not None
+                                                    }
+                                                    next_index = (
+                                                        max(existing_tc_indices) + 1
+                                                        if existing_tc_indices
+                                                        else len(response_tool_calls)
+                                                    )
+
+                                                    for native_call in _split_tool_calls(native_calls):
+                                                        if native_call.get('index') is None:
+                                                            native_call['index'] = next_index
+                                                            next_index += 1
+                                                        response_tool_calls.append(native_call)
 
                                         if DETECT_REASONING_TAGS:
                                             output, _ = tag_output_handler(
