@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { decode } from 'html-entities';
 	import { onMount, getContext } from 'svelte';
+	import { fly } from 'svelte/transition';
 	const i18n = getContext('i18n');
 
 	import fileSaver from 'file-saver';
@@ -99,7 +100,131 @@
 			.trim();
 	};
 
+	const parseIntentMenuSchema = (rawArguments?: string) => {
+		if (!rawArguments) return null;
+
+		try {
+			return JSON.parse(rawArguments);
+		} catch {
+			try {
+				return JSON.parse(decode(rawArguments));
+			} catch {
+				return null;
+			}
+		}
+	};
+
+	const parseJSONRecursively = (value) => {
+		try {
+			return parseJSONRecursively(JSON.parse(value));
+		} catch {
+			return value;
+		}
+	};
+
+	const extractToolCallPanelSchema = (detailToken) => {
+		if (detailToken?.attributes?.type !== 'tool_calls') return null;
+
+		const parsedResult = parseJSONRecursively(getDetailTextContent(detailToken));
+		if (!parsedResult || typeof parsedResult !== 'object' || Array.isArray(parsedResult)) return null;
+
+		const panelHtml = typeof parsedResult.panel === 'string' ? parsedResult.panel : '';
+		const detailsTagMatch = panelHtml.match(/<details\b([^>]*)>/i);
+		if (!detailsTagMatch) return null;
+
+		const attrMatch = detailsTagMatch[1]?.match(/arguments=(?:"([^"]*)"|'([^']*)')/i);
+		const rawArguments = attrMatch?.[1] ?? attrMatch?.[2] ?? '';
+		return parseIntentMenuSchema(rawArguments);
+	};
+
+	const collectDeferredToolPanels = (tokenList = []) => {
+		const panels = [];
+
+		tokenList.forEach((token, tokenIdx) => {
+			if (token?.type === 'detail_group') {
+				token.items?.forEach((detailToken, detailIdx) => {
+					const schema = extractToolCallPanelSchema(detailToken);
+					if (schema) {
+						panels.push({ key: `${tokenIdx}-${detailIdx}`, schema });
+					}
+				});
+				return;
+			}
+
+			const schema = extractToolCallPanelSchema(token);
+			if (schema) {
+				panels.push({ key: `${tokenIdx}`, schema });
+			}
+		});
+
+		return panels;
+	};
+
+	const normalizeComparableText = (value = '') =>
+		decode(String(value))
+			.replace(/\s+/g, ' ')
+			.replace(/[：:]+$/g, '')
+			.trim()
+			.toLowerCase();
+
+	const getSchemaOptionLabels = (schema) => {
+		if (Array.isArray(schema?.options)) {
+			return schema.options.map((option) => option?.label ?? option?.value ?? '').filter(Boolean);
+		}
+
+		if (Array.isArray(schema?.groups)) {
+			return schema.groups.flatMap((group) => group?.options ?? []).filter(Boolean);
+		}
+
+		return [];
+	};
+
+	const getTokenPlainText = (node) => {
+		if (!node) return '';
+		if (Array.isArray(node)) {
+			return node.map((item) => getTokenPlainText(item)).join(' ').trim();
+		}
+		if (typeof node === 'string') return node;
+		if (typeof node.text === 'string' && node.text.trim()) return node.text;
+		if (Array.isArray(node.tokens)) return getTokenPlainText(node.tokens);
+		if (Array.isArray(node.items)) return getTokenPlainText(node.items);
+		return '';
+	};
+
+	const isDuplicateDeferredPanelParagraph = (token, panelSchemas = []) => {
+		if (token?.type !== 'paragraph' && token?.type !== 'text') return false;
+
+		const tokenText = normalizeComparableText(getTokenPlainText(token));
+		if (!tokenText) return false;
+
+		return panelSchemas.some((schema) => {
+			const title = normalizeComparableText(schema?.title ?? '');
+			const description = normalizeComparableText(schema?.description ?? '');
+			return tokenText === title || tokenText === description;
+		});
+	};
+
+	const isDuplicateDeferredPanelList = (token, panelSchemas = []) => {
+		if (token?.type !== 'list') return false;
+
+		const itemTexts = (token.items ?? [])
+			.map((item) => normalizeComparableText(getTokenPlainText(item)))
+			.filter(Boolean);
+
+		if (itemTexts.length === 0) return false;
+
+		return panelSchemas.some((schema) => {
+			const optionTexts = getSchemaOptionLabels(schema).map((label) => normalizeComparableText(label));
+			return (
+				optionTexts.length === itemTexts.length &&
+				optionTexts.every((label, idx) => label === itemTexts[idx])
+			);
+		});
+	};
+
 	$: displayTokens = getDisplayTokens(tokens);
+	$: deferredToolPanels = collectDeferredToolPanels(displayTokens);
+	$: deferredPanelSchemas = deferredToolPanels.map((panel) => panel.schema);
 
 	const exportTableToCSVHandler = (token, tokenIdx = 0) => {
 		console.log('Exporting table to CSV');
@@ -142,7 +267,16 @@
 
 <!-- {JSON.stringify(tokens)} -->
 {#each displayTokens as token, tokenIdx (tokenIdx)}
-	{#if token.type === 'hr'}
+	{@const suppressDuplicatePanelCopy =
+		done &&
+		deferredPanelSchemas.length > 0 &&
+		(
+			isDuplicateDeferredPanelParagraph(token, deferredPanelSchemas) ||
+			isDuplicateDeferredPanelList(token, deferredPanelSchemas)
+		)}
+	{#if suppressDuplicatePanelCopy}
+		<span hidden aria-hidden="true"></span>
+	{:else if token.type === 'hr'}
 		<hr class=" border-gray-100/30 dark:border-gray-850/30" />
 	{:else if token.type === 'heading'}
 		<svelte:element this={headerComponent(token.depth)} dir="auto">
@@ -389,6 +523,8 @@
 							id={`${id}-${tokenIdx}-${detailIdx}-tc`}
 							attributes={detailToken.attributes}
 							resultContent={getDetailTextContent(detailToken)}
+							messageDone={done}
+							showProtocolPanel={false}
 							grouped={true}
 							open={$settings?.expandDetails ?? false}
 							className="w-full space-y-1"
@@ -435,7 +571,7 @@
 
 		{#if token?.attributes?.type === 'intent_menu'}
 			{#if done}
-				{@const schema = (() => { try { return JSON.parse(token.attributes.arguments ?? '{}'); } catch { return null; } })()}
+				{@const schema = parseIntentMenuSchema(token.attributes.arguments)}
 				{#if schema}
 					<IntentMenuPanel
 						{schema}
@@ -449,6 +585,8 @@
 				id={`${id}-${tokenIdx}-tc`}
 				attributes={token.attributes}
 				resultContent={getDetailTextContent(token)}
+				messageDone={done}
+				showProtocolPanel={false}
 				open={$settings?.expandDetails ?? false}
 				className="w-full space-y-1"
 			/>
@@ -580,3 +718,16 @@
 		{console.log('Unknown token', token)}
 	{/if}
 {/each}
+
+{#if done && deferredToolPanels.length > 0}
+	<div class="mt-4 space-y-3">
+		{#each deferredToolPanels as panel (panel.key)}
+			<div transition:fly={{ y: 18, duration: 240, opacity: 0.18 }}>
+				<IntentMenuPanel
+					schema={panel.schema}
+					onSelect={(text) => onMenuSelect(text)}
+				/>
+			</div>
+		{/each}
+	</div>
+{/if}

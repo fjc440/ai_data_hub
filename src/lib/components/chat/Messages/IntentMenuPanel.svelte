@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
 
+	type MenuOption = ListOption | string;
+
 	interface GroupOption {
 		label: string;
 		options: string[];
@@ -17,7 +19,7 @@
 		select_type: 'single' | 'multi';
 		layout: 'groups' | 'list';
 		groups?: GroupOption[];
-		options?: ListOption[];
+		options?: MenuOption[];
 	}
 
 	export let schema: IntentMenuSchema;
@@ -31,22 +33,34 @@
 
 	let selectedOptions: Set<string> = new Set();
 	let submittedText: string | null = _restoredText;
+	let panelWidth = 0;
 
 	// For multi-select: re-populate individual selections from the joined string.
 	if (_restoredText && schema.select_type === 'multi') {
 		_restoredText.split(', ').forEach((t) => selectedOptions.add(t));
 	}
 
-	function getSubmitText(option: ListOption | string): string {
+	function getSubmitText(option: MenuOption): string {
 		if (typeof option === 'string') return option;
 		return option.value ? `${option.label} (PN: ${option.value})` : option.label;
+	}
+
+	function getOptionLabel(option: MenuOption): string {
+		return typeof option === 'string' ? option : option.label;
+	}
+
+	function measureTextUnits(text: string): number {
+		return [...text].reduce(
+			(total, char) => total + ((char.codePointAt(0) ?? 0) <= 0xff ? 1 : 2),
+			0
+		);
 	}
 
 	function isSelected(text: string): boolean {
 		return submittedText === text || selectedOptions.has(text);
 	}
 
-	function handleOptionClick(option: ListOption | string) {
+	function handleOptionClick(option: MenuOption) {
 		if (submittedText !== null) return;
 		const text = getSubmitText(option);
 		if (schema.select_type === 'single') {
@@ -70,39 +84,43 @@
 	}
 
 	$: submitted = submittedText !== null;
+	$: listOptions = schema.layout === 'list' ? (schema.options ?? []) : [];
+	$: listHasMetadata = listOptions.some(
+		(option) => typeof option !== 'string' && Boolean(option.value)
+	);
+	$: maxListOptionUnits = listOptions.reduce(
+		(maxUnits, option) => Math.max(maxUnits, measureTextUnits(getOptionLabel(option))),
+		0
+	);
+	$: useTwoColumnList =
+		schema.layout === 'list' &&
+		schema.select_type === 'single' &&
+		listOptions.length >= 4 &&
+		!listHasMetadata &&
+		panelWidth >= 720 &&
+		maxListOptionUnits <= 44;
 </script>
 
 <div
-	class="my-2 w-4/5 rounded-2xl border border-gray-100 bg-white px-5 pb-6 pt-6 dark:border-gray-800 dark:bg-gray-900"
+	bind:clientWidth={panelWidth}
+	class="my-2 w-full max-w-[56rem] rounded-[28px] border border-[#e5e5e5] bg-white px-6 pb-6 pt-6 shadow-[0_1px_0_rgba(17,17,17,0.02)] dark:border-gray-800 dark:bg-gray-900"
 >
-	<!-- Header: icon + title + description -->
-	<div class="mb-3 flex items-center gap-2">
-		<svg
-			class="h-4 w-4 flex-shrink-0 text-gray-500 dark:text-gray-400"
-			viewBox="0 0 20 20"
-			fill="currentColor"
-			aria-hidden="true"
-		>
-			<path
-				fill-rule="evenodd"
-				d="M2 4.75A.75.75 0 0 1 2.75 4h14.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 4.75Zm0 4.08a.75.75 0 0 1 .75-.75h9.5a.75.75 0 0 1 0 1.5h-9.5a.75.75 0 0 1-.75-.75Zm0 4.08a.75.75 0 0 1 .75-.75h6.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1-.75-.75Z"
-				clip-rule="evenodd"
-			/>
-		</svg>
-		<span class="text-sm font-semibold text-gray-800 dark:text-gray-100">{schema.title}</span>
+	<div class="mb-3">
+		<h3 class="text-[14px] font-semibold text-[#111] dark:text-gray-100">{schema.title}</h3>
 	</div>
 
 	{#if schema.description}
-		<p class="pb-4 text-sm text-gray-500 dark:text-gray-400" style="line-height: 22px">{schema.description}</p>
+		<p class="pb-4 text-[14px] text-[#676767] dark:text-gray-400" style="line-height: 24px">
+			{schema.description}
+		</p>
 	{/if}
 
-	<!-- Groups layout -->
 	{#if schema.layout === 'groups' && schema.groups}
 		<div class="space-y-3">
 			{#each schema.groups as group}
 				<div class="flex items-start gap-4">
 					<div
-						class="w-24 flex-shrink-0 pt-1.5 text-xs font-medium uppercase tracking-wide text-gray-400 dark:text-gray-500"
+						class="w-24 flex-shrink-0 pt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#999] dark:text-gray-500"
 					>
 						{group.label}
 					</div>
@@ -114,12 +132,11 @@
 								type="button"
 								disabled={submitted}
 								on:click={() => handleOptionClick(option)}
-								class="rounded-full border px-3.5 py-1 text-sm transition-colors
-									{sel
-									? 'border-transparent bg-black/5 text-gray-900 dark:bg-white/5 dark:text-gray-100'
-									: 'border-gray-200 bg-white text-gray-700 hover:bg-black/5 dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:bg-white/5'}
-									{submitted && !sel ? 'opacity-40' : ''}
-									{submitted ? 'cursor-default' : 'cursor-pointer'}"
+								class={`rounded-full border px-4 py-2 text-[13px] transition-all duration-150 ${
+									sel
+										? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
+										: 'border-[#e5e5e5] bg-white text-[#676767] hover:border-[#999] hover:bg-[#f7f7f8] hover:text-[#111] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
+								} ${submitted && !sel ? 'opacity-40' : ''} ${submitted ? 'cursor-default' : 'cursor-pointer'}`}
 							>
 								{option}
 							</button>
@@ -128,44 +145,46 @@
 				</div>
 			{/each}
 		</div>
-
-		<!-- List layout -->
 	{:else if schema.layout === 'list' && schema.options}
-		<div class="space-y-2">
+		<div class={useTwoColumnList ? 'grid grid-cols-2 gap-3' : 'space-y-2.5'}>
 			{#each schema.options as option}
 				{@const text = getSubmitText(option)}
 				{@const sel = isSelected(text)}
+				{@const label = getOptionLabel(option)}
 				<button
 					type="button"
 					disabled={submitted}
 					on:click={() => handleOptionClick(option)}
-					class="w-full rounded-xl px-4 py-2.5 text-left text-sm transition-colors
-						{sel
-						? 'bg-black/5 text-gray-900 dark:bg-white/5 dark:text-gray-100'
-						: 'bg-gray-100/80 text-gray-600 hover:bg-black/5 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/5'}
-						{submitted && !sel ? 'opacity-40' : ''}
-						{submitted ? 'cursor-default' : 'cursor-pointer'}"
+					class={`w-full rounded-[26px] border px-5 py-2.5 text-left transition-all duration-150 ${
+						sel
+							? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
+							: 'border-[#e5e5e5] bg-white text-[#676767] hover:border-[#999] hover:bg-[#f7f7f8] hover:text-[#111] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
+					} ${submitted && !sel ? 'opacity-45' : ''} ${submitted ? 'cursor-default' : 'cursor-pointer'} ${useTwoColumnList ? 'min-h-[3.00rem]' : ''}`}
 				>
-					<span>{typeof option === 'string' ? option : option.label}</span>
+					<span class="block text-[13px] leading-6">{label}</span>
 					{#if typeof option !== 'string' && option.value}
-						<span class="ml-2 text-xs opacity-50">PN: {option.value}</span>
+						<span class="mt-1 block text-[12px] text-[#9b9b9b] dark:text-gray-500"
+							>PN: {option.value}</span
+						>
 					{/if}
 				</button>
 			{/each}
 		</div>
 	{/if}
 
-	<!-- Footer: Confirm button for multi-select only, hidden once submitted -->
 	{#if !submitted && schema.select_type === 'multi'}
-		<div class="mt-4 flex items-center justify-end">
+		<div
+			class="mt-5 flex items-center justify-end border-t border-[#f0f0f0] pt-4 dark:border-gray-800"
+		>
 			<button
 				type="button"
 				disabled={selectedOptions.size === 0}
 				on:click={handleConfirm}
-				class="rounded-lg px-4 py-1.5 text-sm font-medium transition-colors
-					{selectedOptions.size > 0
-					? 'bg-gray-800 text-white hover:bg-gray-700 dark:bg-gray-200 dark:text-gray-900 dark:hover:bg-gray-300'
-					: 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600'}"
+				class={`rounded-full px-5 py-2.5 text-[13px] font-medium transition-all ${
+					selectedOptions.size > 0
+						? 'bg-[#111] text-white hover:bg-[#333] dark:bg-gray-200 dark:text-gray-900 dark:hover:bg-gray-300'
+						: 'cursor-not-allowed bg-[#f2f2f2] text-[#bbb] dark:bg-gray-800 dark:text-gray-600'
+				}`}
 			>
 				Confirm
 			</button>

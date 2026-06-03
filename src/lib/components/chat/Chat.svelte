@@ -47,7 +47,6 @@
 		selectedTerminalId,
 		showFileNavPath,
 		showFileNavDir,
-		pendingTerminalPreviewPath,
 		chatRequestQueues,
 		desktopEvent
 	} from '$lib/stores';
@@ -183,6 +182,7 @@
 	let generating = false;
 	let dragged = false;
 	let generationController = null;
+	let pendingTerminalDisplayFiles = new Map<string, string>();
 
 	let chat = null;
 	let tags = [];
@@ -195,6 +195,10 @@
 	};
 
 	let taskIds = null;
+
+	// Holds a truncated-query title for a brand-new chat until the backend
+	// has confirmed the chat_id so we can persist it to the DB.
+	let _pendingNewChatTitle = '';
 
 	// Chat Input
 	let prompt = '';
@@ -221,6 +225,9 @@
 
 		clearTimeout(saveControlsTimer);
 		await saveControls();
+		showControls.set(false);
+		showFileNavPath.set(null);
+		pendingTerminalDisplayFiles.clear();
 		loading = true;
 
 		prompt = '';
@@ -473,10 +480,30 @@
 		});
 	};
 
-	const terminalEventHandler = (type: string, data: any) => {
+	const openTerminalPreview = (path: string) => {
+		displayFileHandler(path, { showControls, showFileNavPath });
+	};
+
+	const flushPendingTerminalDisplayFile = (messageId?: string | null) => {
+		if (!messageId) return;
+
+		const path = pendingTerminalDisplayFiles.get(messageId);
+		if (!path) return;
+
+		pendingTerminalDisplayFiles.delete(messageId);
+		openTerminalPreview(path);
+	};
+
+	const terminalEventHandler = (type: string, data: any, message?: any) => {
 		if (type === 'terminal:display_file') {
 			if (!data?.path) return;
-			displayFileHandler(data.path, { showControls, showFileNavPath });
+
+			if (message?.role === 'assistant' && !message.done && message?.id) {
+				pendingTerminalDisplayFiles.set(message.id, data.path);
+				return;
+			}
+
+			openTerminalPreview(data.path);
 		} else if (type === 'terminal:write_file' || type === 'terminal:replace_file_content') {
 			if (!data?.path) return;
 			showFileNavDir.set(data.path);
@@ -510,10 +537,12 @@
 						// Set all response messages to done
 						for (const messageId of history.messages[message.parentId].childrenIds) {
 							history.messages[messageId].done = true;
+							flushPendingTerminalDisplayFile(messageId);
 						}
 						await processNextInQueue($chatId);
 					} else {
 						message.done = true;
+						flushPendingTerminalDisplayFile(message.id);
 					}
 				} else if (type === 'chat:message:delta' || type === 'message') {
 					message.content += data.content;
@@ -642,7 +671,7 @@
 					eventConfirmationInputValue = data?.value ?? '';
 					eventConfirmationInputType = data?.type ?? '';
 				} else if (type.startsWith('terminal:')) {
-					terminalEventHandler(type, data);
+					terminalEventHandler(type, data, message);
 				} else {
 					console.log('Unknown message type', data);
 				}
@@ -802,6 +831,7 @@
 				showCallOverlay.set(false);
 				showArtifacts.set(false);
 				showEmbeds.set(false);
+				showFileNavPath.set(null);
 			}
 		});
 
@@ -1230,9 +1260,7 @@
 			}
 		}
 
-		if ($mobile) {
-			await showControls.set(false);
-		}
+		await showControls.set(false);
 		await showCallOverlay.set(false);
 		await showArtifacts.set(false);
 
@@ -1484,37 +1512,10 @@
 
 				await tick();
 
-				// Auto-preview the last terminal file linked in this conversation
-				autoPreviewLastTerminalFile();
-
 				return true;
 			} else {
 				return null;
 			}
-		}
-	};
-
-	const autoPreviewLastTerminalFile = () => {
-		const pattern = /\(terminal-preview:\/\/([^)]+)\)/g;
-		let lastPath: string | null = null;
-		let lastTimestamp = 0;
-		for (const message of Object.values(history.messages)) {
-			const content =
-				typeof message.content === 'string' ? message.content : JSON.stringify(message.content ?? '');
-			let match;
-			while ((match = pattern.exec(content)) !== null) {
-				const ts = (message as any).timestamp ?? 0;
-				if (ts >= lastTimestamp) {
-					lastTimestamp = ts;
-					lastPath = match[1];
-				}
-			}
-		}
-		if (lastPath) {
-			// Open the panel first, then let FileNav consume the pending path
-			// at the end of its chatChanged/onMount init flow (after loadDir).
-			showControls.set(true);
-			pendingTerminalPreviewPath.set(lastPath);
 		}
 	};
 
@@ -1898,6 +1899,7 @@
 
 		if (done) {
 			message.done = true;
+			flushPendingTerminalDisplayFile(message.id);
 
 			if ($settings.responseAutoCopy) {
 				copyToClipboard(message.content);
@@ -2002,6 +2004,18 @@
 		}
 
 		history.currentId = userMessageId;
+
+		// If this is the first message in a new chat, compute a preview title
+		// from the query text. The Navbar gets it immediately; the DB is updated
+		// once the backend confirms the new chat_id (see sendMessage).
+		if (!$chatId) {
+			const rawContent = typeof inputContent === 'string' ? inputContent.trim() : '';
+			if (rawContent) {
+				const previewTitle = rawContent.length > 30 ? rawContent.slice(0, 30) + '...' : rawContent;
+				_pendingNewChatTitle = previewTitle;
+				chatTitle.set(previewTitle);
+			}
+		}
 
 		// focus on chat input (skip during voice call to avoid triggering mobile keyboard)
 		if (!$showCallOverlay) {
@@ -2585,6 +2599,19 @@
 							await updateChatById(localStorage.token, res.chat_id, {
 								params: params
 							});
+						}
+
+						// Persist the preview title (first-message text) so the
+						// sidebar shows it immediately while the backend generates
+						// the real auto-title via the chat:title socket event.
+						if (_pendingNewChatTitle) {
+							await updateChatById(localStorage.token, res.chat_id, {
+								title: _pendingNewChatTitle
+							});
+							chatTitle.set(_pendingNewChatTitle);
+							currentChatPage.set(1);
+							await chats.set(await getChatList(localStorage.token, $currentChatPage));
+							_pendingNewChatTitle = '';
 						}
 					}
 				}

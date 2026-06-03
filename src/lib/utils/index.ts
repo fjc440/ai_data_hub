@@ -397,9 +397,9 @@ export const generateInitialsImage = (name, backgroundColor = '#111111') => {
 	const initials =
 		sanitizedName.length > 0
 			? sanitizedName[0] +
-				(sanitizedName.split(' ').length > 1
-					? sanitizedName[sanitizedName.lastIndexOf(' ') + 1]
-					: '')
+			(sanitizedName.split(' ').length > 1
+				? sanitizedName[sanitizedName.lastIndexOf(' ') + 1]
+				: '')
 			: '';
 
 	ctx.fillText(initials.toUpperCase(), canvas.width / 2, canvas.height / 2);
@@ -559,10 +559,10 @@ export const compareVersion = (latest, current) => {
 	return current === '0.0.0'
 		? false
 		: current.localeCompare(latest, undefined, {
-				numeric: true,
-				sensitivity: 'case',
-				caseFirst: 'upper'
-			}) < 0;
+			numeric: true,
+			sensitivity: 'case',
+			caseFirst: 'upper'
+		}) < 0;
 };
 
 export const extractCurlyBraceWords = (text) => {
@@ -1997,5 +1997,12 @@ export const displayFileHandler = (
 	if (path) {
 		stores.showControls.set(true);
 		stores.showFileNavPath.set(path);
+		// Retry after 200ms: FileNav may not be mounted yet when the first
+		// emission fires (panel just opened), so the store value gets consumed
+		// before the subscription handler can act on it. The second emission
+		// lands once the component is fully mounted and ready.
+		setTimeout(() => {
+			stores.showFileNavPath.set(path);
+		}, 300);
 	}
 };

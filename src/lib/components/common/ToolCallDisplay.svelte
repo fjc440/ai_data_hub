@@ -15,6 +15,7 @@
 	import CheckCircle from '../icons/CheckCircle.svelte';
 	import Image from './Image.svelte';
 	import FullHeightIframe from './FullHeightIframe.svelte';
+	import IntentMenuPanel from '../chat/Messages/IntentMenuPanel.svelte';
 	import { settings } from '$lib/stores';
 
 	export let id: string = '';
@@ -32,6 +33,8 @@
 	export let open = false;
 	export let grouped = false;
 	export let className = '';
+	export let messageDone = true;
+	export let showProtocolPanel = true;
 
 	const RESULT_PREVIEW_LIMIT = 10000;
 	let expandedResult = false;
@@ -42,10 +45,24 @@
 
 	const componentId = id || uuidv4();
 
+	type IntentMenuSchema = {
+		title: string;
+		description?: string;
+		select_type: 'single' | 'multi';
+		layout: 'groups' | 'list';
+		groups?: { label: string; options: string[] }[];
+		options?: { label: string; value: string }[];
+	};
+
+	type ToolCardProtocolResult = {
+		panel?: string;
+		[key: string]: unknown;
+	};
+
 	function parseJSONString(str: string) {
 		try {
 			return parseJSONString(JSON.parse(str));
-		} catch (e) {
+		} catch {
 			return str;
 		}
 	}
@@ -58,7 +75,7 @@
 			} else {
 				return String(parsed);
 			}
-		} catch (e) {
+		} catch {
 			return str;
 		}
 	}
@@ -75,6 +92,46 @@
 		}
 	}
 
+	function parseIntentMenuSchema(rawArguments?: string): IntentMenuSchema | null {
+		if (!rawArguments) return null;
+
+		try {
+			return JSON.parse(rawArguments);
+		} catch {
+			try {
+				return JSON.parse(decode(rawArguments));
+			} catch {
+				return null;
+			}
+		}
+	}
+
+	function extractIntentMenuSchema(panelHtml: string): IntentMenuSchema | null {
+		if (!panelHtml) return null;
+
+		const detailsTagMatch = panelHtml.match(/<details\b([^>]*)>/i);
+		if (!detailsTagMatch) return null;
+
+		const attrMatch = detailsTagMatch[1]?.match(/arguments=(?:"([^"]*)"|'([^']*)')/i);
+		const rawArguments = attrMatch?.[1] ?? attrMatch?.[2] ?? '';
+		return parseIntentMenuSchema(rawArguments);
+	}
+
+	function extractToolCardProtocolResult(value: unknown): ToolCardProtocolResult | null {
+		if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+
+		const payload = value as Record<string, unknown>;
+		const panel = typeof payload.panel === 'string' ? payload.panel : '';
+		const hasIntentMenuPanel =
+			panel.includes('type="intent_menu"') || panel.includes("type='intent_menu'");
+
+		if (!hasIntentMenuPanel) {
+			return null;
+		}
+
+		return payload as ToolCardProtocolResult;
+	}
+
 	$: args = decode(attributes?.arguments ?? '');
 	export let resultContent: string = '';
 
@@ -86,6 +143,11 @@
 
 	$: parsedArgs = parseArguments(args);
 	$: parsedResult = parseJSONString(result);
+	$: toolCardResult = extractToolCardProtocolResult(parsedResult);
+	$: toolCardPanelSchema =
+		typeof toolCardResult?.panel === 'string'
+			? extractIntentMenuSchema(toolCardResult.panel)
+			: null;
 	$: executingLabel = $i18n
 		.t('Executing **{{NAME}}**...', {
 			NAME: attributes.name
@@ -248,6 +310,12 @@
 						</div>
 					{/if}
 				</div>
+			</div>
+		{/if}
+
+		{#if isDone && messageDone && showProtocolPanel && toolCardResult && toolCardPanelSchema}
+			<div class="mt-3 space-y-3">
+				<IntentMenuPanel schema={toolCardPanelSchema} />
 			</div>
 		{/if}
 	{/if}
