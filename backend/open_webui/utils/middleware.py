@@ -219,6 +219,119 @@ def _split_tool_calls(
     return expanded
 
 
+def _parse_gemma4_native_tool_calls(text: str) -> list[dict]:
+    """Gemma4: <|tool_call>call:func{key:<|"|>val<|"|>}<tool_call|>"""
+    results = []
+    for match in re.finditer(r'<\|tool_call>(.*?)<tool_call\|>', text, re.DOTALL):
+        raw = match.group(1).strip()
+        m = re.match(r'call:(\w+)\{(.*)\}', raw, re.DOTALL)
+        if not m:
+            continue
+        func_name = m.group(1)
+        params_raw = m.group(2)
+        args = {}
+        for pm in re.finditer(r'(\w+):<\|"\|>(.*?)<\|"\|>', params_raw, re.DOTALL):
+            args[pm.group(1)] = pm.group(2)
+        stripped = re.sub(r'\w+:<\|"\|>.*?<\|"\|>,?', '', params_raw)
+        for pm in re.finditer(r'(\w+):([^,}]+)', stripped):
+            key, val = pm.group(1).strip(), pm.group(2).strip().rstrip(',')
+            if key and key not in args:
+                args[key] = val
+        results.append({
+            'id': f'call_{uuid4().hex[:24]}',
+            'index': len(results),
+            'function': {'name': func_name, 'arguments': json.dumps(args, ensure_ascii=False)},
+        })
+    return results
+
+
+def _parse_qwen_native_tool_calls(text: str) -> list[dict]:
+    """Qwen: <tool_call>{"name": "func", "arguments": {...}}</tool_call>"""
+    results = []
+    for match in re.finditer(r'<tool_call>(.*?)</tool_call>', text, re.DOTALL):
+        try:
+            obj = json.loads(match.group(1).strip())
+            name = obj.get('name') or obj.get('function', {}).get('name', '')
+            arguments = obj.get('arguments') or obj.get('parameters') or {}
+            if not name:
+                continue
+            results.append({
+                'id': f'call_{uuid4().hex[:24]}',
+                'index': len(results),
+                'function': {
+                    'name': name,
+                    'arguments': json.dumps(arguments, ensure_ascii=False) if isinstance(arguments, dict) else arguments,
+                },
+            })
+        except (json.JSONDecodeError, AttributeError):
+            continue
+    return results
+
+
+def _parse_mistral_native_tool_calls(text: str) -> list[dict]:
+    """Mistral/functionary: [TOOL_CALLS] [{"name": "func", "arguments": {...}}]"""
+    results = []
+    m = re.search(r'\[TOOL_CALLS\]\s*(\[.*?\])', text, re.DOTALL)
+    if not m:
+        return results
+    try:
+        calls = json.loads(m.group(1))
+        for i, call in enumerate(calls):
+            name = call.get('name', '')
+            arguments = call.get('arguments') or call.get('parameters') or {}
+            if not name:
+                continue
+            results.append({
+                'id': f'call_{uuid4().hex[:24]}',
+                'index': i,
+                'function': {
+                    'name': name,
+                    'arguments': json.dumps(arguments, ensure_ascii=False) if isinstance(arguments, dict) else arguments,
+                },
+            })
+    except (json.JSONDecodeError, TypeError):
+        pass
+    return results
+
+
+# Registry: (parser_fn, strip_pattern) for tool call tokens that need execution.
+# Add new model formats here; the fallback loop tries each in order.
+_NATIVE_TOOL_CALL_PARSERS: list[tuple] = [
+    (_parse_gemma4_native_tool_calls, r'<\|tool_call>.*?<tool_call\|>'),
+    (_parse_qwen_native_tool_calls,   r'<tool_call>.*?</tool_call>'),
+    (_parse_mistral_native_tool_calls, r'\[TOOL_CALLS\]\s*\[.*?\]'),
+]
+
+def _extract_thinking_blocks(text: str) -> tuple[list[str], str]:
+    """Extract Gemma4 <|channel>thought...<channel|> blocks from text.
+
+    Returns (thinking_texts, cleaned_text). thinking_texts preserves content
+    for display as reasoning items; cleaned_text has the raw tokens removed.
+    The thinking content is NOT discarded — callers should convert it to
+    'reasoning' output items so it remains visible and in context.
+    """
+    thinking_texts = []
+    for m in re.finditer(r'<\|channel>thought(.*?)<channel\|>', text, re.DOTALL):
+        content = m.group(1).strip()
+        if content:
+            thinking_texts.append(content)
+    cleaned = re.sub(r'<\|channel>thought.*?<channel\|>', '', text, flags=re.DOTALL).strip()
+    return thinking_texts, cleaned
+
+
+def _extract_native_tool_calls(text: str) -> tuple[list[dict], str]:
+    """Try each registered tool call parser; return (tool_calls, cleaned_text).
+    Does NOT strip thinking tokens — those are handled separately via
+    _extract_thinking_blocks so they can be converted to reasoning items.
+    """
+    for parser_fn, strip_pattern in _NATIVE_TOOL_CALL_PARSERS:
+        results = parser_fn(text)
+        if results:
+            cleaned = re.sub(strip_pattern, '', text, flags=re.DOTALL).strip()
+            return results, cleaned
+    return [], text
+
+
 def get_citation_source_from_tool_result(
     tool_name: str, tool_params: dict, tool_result: str, tool_id: str = ''
 ) -> list[dict]:
@@ -4854,6 +4967,41 @@ async def streaming_chat_response_handler(response, ctx):
                                     prior_output.pop()
                             output = []
                             await stream_body_handler(res, new_form_data)
+
+                            # Fallback: scan output_text for leaked model tokens.
+                            # Runs unconditionally so all leaked tokens are handled
+                            # even when tool calls were already picked up via delta.tool_calls.
+                            for item in output:
+                                if item.get('type') == 'message':
+                                    new_content = []
+                                    for part in item.get('content', []):
+                                        if part.get('type') != 'output_text':
+                                            new_content.append(part)
+                                            continue
+
+                                        text = part.get('text', '')
+
+                                        # 1. Extract thinking blocks → convert to reasoning items
+                                        thinking_texts, text = _extract_thinking_blocks(text)
+                                        for thinking in thinking_texts:
+                                            output.insert(
+                                                output.index(item),
+                                                {
+                                                    'type': 'reasoning',
+                                                    'status': 'completed',
+                                                    'summary': [{'type': 'text', 'text': thinking}],
+                                                },
+                                            )
+
+                                        # 2. Extract native tool call tokens → queue for execution
+                                        native_calls, text = _extract_native_tool_calls(text)
+                                        if native_calls and not tool_calls:
+                                            tool_calls.append(_split_tool_calls(native_calls))
+
+                                        new_content.append({**part, 'text': text})
+
+                                    item['content'] = new_content
+
                             output[:0] = prior_output
                             prior_output = []
                         else:
