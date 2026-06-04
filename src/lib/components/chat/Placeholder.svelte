@@ -82,10 +82,13 @@
 			guide: { en: 'Describe your needs', zh: '告诉我，你的需求' },
 			suggestions: [
 				{ en: 'Recommend me a dock with 4 USB-A ports', zh: '给我推荐一个有4个USB-A口的扩展坞' },
-				{ en: 'Recommend Lenovo keyboards under $30', zh: '给我推荐 $30 以下的联想键盘' },
 				{
-					en: 'Please recommend a mouse with a warranty period of more than one year',
-					zh: '给我推荐一款保修期1年以上的鼠标'
+					en: 'Recommend some Lenovo wireless mouse under $50',
+					zh: '给我推荐几款 $50 以下的联想无线鼠标'
+				},
+				{
+					en: 'Please recommend a backpack with the function of shockproof and waterproof',
+					zh: '给我推荐一款支持防水的电脑包'
 				}
 			]
 		},
