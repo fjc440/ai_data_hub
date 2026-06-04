@@ -76,6 +76,10 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 - Do not report success unless the requested behavior was verified.
 - Prefer deterministic tools for formatting, linting, renaming, and validation.
 - Tests verify intent, not just behavior. Every test must encode WHY the behavior matters, not just WHAT it does.
+- `npm run check` / `svelte-check` can emit very large existing diagnostics. Do not paste full output into the agent context. Redirect output to a temp log, then report only the exit code, total error/warning summary, and diagnostics matching files changed in the current task.
+- For targeted frontend validation, prefer commands like:
+  `PATH=/Users/greygao/.nvm/versions/node/v22.22.2/bin:$PATH npm run check > /tmp/open-webui-check.log 2>&1; rg "path/to/changed/File.svelte" /tmp/open-webui-check.log`
+- If the full check fails only because of known unrelated repository-wide diagnostics, state that explicitly and include the filtered result for touched files.
 
 ---
 

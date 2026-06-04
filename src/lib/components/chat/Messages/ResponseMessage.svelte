@@ -150,7 +150,7 @@
 	export let addMessages: Function;
 
 	setContext('menuSelectHandler', (text: string) => {
-		submitMessage(message?.id, text);
+		submitMessage(history.currentId ?? message?.id, text);
 	});
 
 	// Find any existing user-message child of this assistant message so the panel
@@ -838,7 +838,7 @@
 										setInputText(text);
 									}}
 									onMenuSelect={(text) => {
-										submitMessage(message?.id, text);
+										submitMessage(history.currentId ?? message?.id, text);
 									}}
 									onSave={({ raw, oldContent, newContent }) => {
 										history.messages[message.id].content = history.messages[

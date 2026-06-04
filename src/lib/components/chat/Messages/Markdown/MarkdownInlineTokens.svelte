@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DOMPurify from 'dompurify';
+	import { decode } from 'html-entities';
 	import { toast } from 'svelte-sonner';
 
 	import type { Token } from 'marked';
@@ -27,6 +28,7 @@
 	export let tokens: Token[];
 	export let sourceIds = [];
 	export let onSourceClick: Function = () => {};
+	export let onMenuSelect: Function = () => {};
 
 	/**
 	 * Check if a URL is a same-origin note link and return the note ID if so.
@@ -49,7 +51,26 @@
 	/**
 	 * Handle link clicks - intercept same-origin app URLs for in-app navigation
 	 */
-	const handleLinkClick = (e: MouseEvent, href: string) => {
+	const getQuickQuestionTitle = (token: Token) => {
+		const linkToken = token as any;
+		const raw = String(linkToken?.raw ?? '');
+		const match = raw.match(/^\[([\s\S]+)\]\([^)]+\)$/);
+		return (match?.[1] || String(linkToken?.text ?? '')).trim();
+	};
+
+	const handleLinkClick = (e: MouseEvent, href: string, token?: Token) => {
+		if (href.startsWith('quick-question://') || href === '#quick-question') {
+			e.preventDefault();
+			const title = token ? getQuickQuestionTitle(token) : '';
+			const prompt = decode(
+				String((token as any)?.title ?? '').trim() || (title ? `Please introduce ${title}` : '')
+			);
+			if (prompt) {
+				onMenuSelect(prompt);
+			}
+			return;
+		}
+
 		// Terminal file preview links — open in FileNav right panel
 		if (href.startsWith('terminal-preview://')) {
 			e.preventDefault();
@@ -98,10 +119,14 @@
 				target="_blank"
 				rel="nofollow"
 				title={token.title}
-				class={token.href.startsWith('terminal-preview://') ? 'italic !text-blue-900 dark:!text-blue-300' : ''}
-				on:click={(e) => handleLinkClick(e, token.href)}
+				class={token.href.startsWith('terminal-preview://')
+					? 'italic !text-blue-900 dark:!text-blue-300'
+					: token.href.startsWith('quick-question://') || token.href === '#quick-question'
+						? 'quick-question-link'
+						: ''}
+				on:click={(e) => handleLinkClick(e, token.href, token)}
 			>
-				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} {done} />
+				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} {onMenuSelect} {done} />
 			</a>
 		{:else}
 			<a
@@ -109,22 +134,26 @@
 				target="_blank"
 				rel="nofollow"
 				title={token.title}
-				class={token.href.startsWith('terminal-preview://') ? 'italic !text-blue-900 dark:!text-blue-300' : ''}
-				on:click={(e) => handleLinkClick(e, token.href)}>{token.text}</a
+				class={token.href.startsWith('terminal-preview://')
+					? 'italic !text-blue-900 dark:!text-blue-300'
+					: token.href.startsWith('quick-question://') || token.href === '#quick-question'
+						? 'quick-question-link'
+						: ''}
+				on:click={(e) => handleLinkClick(e, token.href, token)}>{token.text}</a
 			>
 		{/if}
 	{:else if token.type === 'image'}
 		<Image src={token.href} alt={token.text} />
 	{:else if token.type === 'strong'}
-		<strong><svelte:self id={`${id}-strong`} tokens={token.tokens} {onSourceClick} /></strong>
+		<strong><svelte:self id={`${id}-strong`} tokens={token.tokens} {onSourceClick} {onMenuSelect} /></strong>
 	{:else if token.type === 'em'}
-		<em><svelte:self id={`${id}-em`} tokens={token.tokens} {onSourceClick} /></em>
+		<em><svelte:self id={`${id}-em`} tokens={token.tokens} {onSourceClick} {onMenuSelect} /></em>
 	{:else if token.type === 'codespan'}
 		<CodespanToken {token} {done} />
 	{:else if token.type === 'br'}
 		<br />
 	{:else if token.type === 'del'}
-		<del><svelte:self id={`${id}-del`} tokens={token.tokens} {onSourceClick} /></del>
+		<del><svelte:self id={`${id}-del`} tokens={token.tokens} {onSourceClick} {onMenuSelect} /></del>
 	{:else if token.type === 'inlineKatex'}
 		{#if token.text}
 			<KatexRenderer content={token.text} displayMode={token?.displayMode ?? false} />
@@ -158,3 +187,33 @@
 		<TextToken {token} {done} />
 	{/if}
 {/each}
+
+<style>
+	.quick-question-link {
+		color: #111827 !important;
+		cursor: pointer !important;
+		font-weight: 500 !important;
+		text-decoration-line: underline !important;
+		text-decoration-style: dashed !important;
+		text-decoration-color: #9ca3af !important;
+		text-underline-offset: 3px !important;
+		transition:
+			color 160ms ease,
+			text-decoration-color 160ms ease;
+	}
+
+	.quick-question-link:hover {
+		color: #4b5563 !important;
+		text-decoration-color: #6b7280 !important;
+	}
+
+	:global(.dark) .quick-question-link {
+		color: #f3f4f6 !important;
+		text-decoration-color: #9ca3af !important;
+	}
+
+	:global(.dark) .quick-question-link:hover {
+		color: #d1d5db !important;
+		text-decoration-color: #e5e7eb !important;
+	}
+</style>

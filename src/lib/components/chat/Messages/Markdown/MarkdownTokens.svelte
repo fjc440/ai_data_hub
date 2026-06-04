@@ -286,6 +286,7 @@
 				{done}
 				{sourceIds}
 				{onSourceClick}
+				{onMenuSelect}
 			/>
 		</svelte:element>
 	{:else if token.type === 'code'}
@@ -339,6 +340,7 @@
 												{done}
 												{sourceIds}
 												{onSourceClick}
+												{onMenuSelect}
 											/>
 										</div>
 									</div>
@@ -365,6 +367,7 @@
 												{done}
 												{sourceIds}
 												{onSourceClick}
+												{onMenuSelect}
 											/>
 										</div>
 									</td>
@@ -653,6 +656,7 @@
 					{done}
 					{sourceIds}
 					{onSourceClick}
+					{onMenuSelect}
 				/>
 			</span>
 		{:else}
@@ -663,6 +667,7 @@
 					{done}
 					{sourceIds}
 					{onSourceClick}
+					{onMenuSelect}
 				/>
 			</p>
 		{/if}
@@ -689,6 +694,7 @@
 				{done}
 				{sourceIds}
 				{onSourceClick}
+				{onMenuSelect}
 			/>
 		{:else}
 			{unescapeHtml(token.text)}

@@ -14,7 +14,7 @@
 | Styling | Tailwind CSS (v4) + PostCSS | 4.x |
 | Language | TypeScript (strict mode) | 5.5 |
 | Package Manager | npm | >=6.0.0 |
-| Node | Node.js | >=18.13.0 <=22.x.x |
+| Node | Node.js | 22.x (use `nvm use 22`; local verified path: `/Users/greygao/.nvm/versions/node/v22.22.2/bin/node`) |
 | Linting | ESLint + Prettier | - |
 | Testing | Vitest (unit) + Cypress (E2E) | - |
 | i18n | i18next + browser language detector | - |
