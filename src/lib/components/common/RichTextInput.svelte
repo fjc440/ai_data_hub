@@ -1006,7 +1006,7 @@
 
 							const { state, dispatch } = view;
 							const { from, to } = state.selection;
-							const lines = event.data.split('\n');
+							const lines = event.data.replace(/\r\n/g, '\n').replace(/\n+$/g, '').split('\n');
 							const nodes = [];
 
 							lines.forEach((line, index) => {
@@ -1123,7 +1123,12 @@
 					},
 					paste: (view, event) => {
 						if (event.clipboardData) {
-							const plainText = event.clipboardData.getData('text/plain');
+							const rawPlainText = event.clipboardData.getData('text/plain');
+							const plainText = rawPlainText.replace(/\r\n/g, '\n').replace(/\n+$/g, '');
+							if (rawPlainText && !plainText && plainText !== rawPlainText) {
+								event.preventDefault();
+								return true;
+							}
 							if (plainText) {
 								if (largeTextAsFile && plainText.length > PASTED_TEXT_CHARACTER_LIMIT) {
 									// Delegate handling of large text pastes to the parent component.
@@ -1145,7 +1150,7 @@
 										(navigator.userAgent.includes('Safari') &&
 											!navigator.userAgent.includes('Version'))); // iOS WebView (in-app browsers)
 
-								if (isMobile && isWebView && plainText.includes('\n')) {
+								if ((isMobile && isWebView && plainText.includes('\n')) || plainText !== rawPlainText) {
 									// Manually deconstruct the pasted text and insert it with hard breaks
 									// to preserve the multi-line formatting.
 									const { state, dispatch } = view;

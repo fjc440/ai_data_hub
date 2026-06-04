@@ -94,9 +94,14 @@ export const sanitizeResponseContent = (content: string) => {
 };
 
 export const processResponseContent = (content: string) => {
+	content = normalizeSmartQuotesInLinks(content);
 	content = processChineseContent(content);
 	return content.trim();
 };
+
+function normalizeSmartQuotesInLinks(content: string): string {
+	return content.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+}
 
 function isChineseChar(char: string): boolean {
 	return /\p{Script=Han}/u.test(char);

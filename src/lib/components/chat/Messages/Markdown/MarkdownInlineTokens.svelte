@@ -58,12 +58,20 @@
 		return (match?.[1] || String(linkToken?.text ?? '')).trim();
 	};
 
+	const isQuickActionHref = (href: string) =>
+		href.startsWith('quick-question://') || href === '#quick-question' || href === '#quickstart';
+
+	const getQuickActionFallback = (href: string, title: string) => {
+		if (!title) return '';
+		return href === '#quickstart' ? title : `Please introduce ${title}`;
+	};
+
 	const handleLinkClick = (e: MouseEvent, href: string, token?: Token) => {
-		if (href.startsWith('quick-question://') || href === '#quick-question') {
+		if (isQuickActionHref(href)) {
 			e.preventDefault();
 			const title = token ? getQuickQuestionTitle(token) : '';
 			const prompt = decode(
-				String((token as any)?.title ?? '').trim() || (title ? `Please introduce ${title}` : '')
+				String((token as any)?.title ?? '').trim() || getQuickActionFallback(href, title)
 			);
 			if (prompt) {
 				onMenuSelect(prompt);
@@ -118,10 +126,10 @@
 				href={token.href}
 				target="_blank"
 				rel="nofollow"
-				title={token.title}
+				title={isQuickActionHref(token.href) ? undefined : token.title}
 				class={token.href.startsWith('terminal-preview://')
 					? 'italic !text-blue-900 dark:!text-blue-300'
-					: token.href.startsWith('quick-question://') || token.href === '#quick-question'
+					: isQuickActionHref(token.href)
 						? 'quick-question-link'
 						: ''}
 				on:click={(e) => handleLinkClick(e, token.href, token)}
@@ -133,10 +141,10 @@
 				href={token.href}
 				target="_blank"
 				rel="nofollow"
-				title={token.title}
+				title={isQuickActionHref(token.href) ? undefined : token.title}
 				class={token.href.startsWith('terminal-preview://')
 					? 'italic !text-blue-900 dark:!text-blue-300'
-					: token.href.startsWith('quick-question://') || token.href === '#quick-question'
+					: isQuickActionHref(token.href)
 						? 'quick-question-link'
 						: ''}
 				on:click={(e) => handleLinkClick(e, token.href, token)}>{token.text}</a
@@ -189,10 +197,14 @@
 {/each}
 
 <style>
-	.quick-question-link {
+	.quick-question-link,
+	:global(.markdown-prose a.quick-question-link),
+	:global(.markdown-prose a[href='#quickstart']),
+	:global(.markdown-prose a[href='#quick-question']) {
 		color: #111827 !important;
 		cursor: pointer !important;
 		font-weight: 500 !important;
+		text-decoration: underline dashed #9ca3af !important;
 		text-decoration-line: underline !important;
 		text-decoration-style: dashed !important;
 		text-decoration-color: #9ca3af !important;
@@ -202,18 +214,30 @@
 			text-decoration-color 160ms ease;
 	}
 
-	.quick-question-link:hover {
+	.quick-question-link:hover,
+	:global(.markdown-prose a.quick-question-link:hover),
+	:global(.markdown-prose a[href='#quickstart']:hover),
+	:global(.markdown-prose a[href='#quick-question']:hover) {
 		color: #4b5563 !important;
+		text-decoration: underline dashed #6b7280 !important;
 		text-decoration-color: #6b7280 !important;
 	}
 
-	:global(.dark) .quick-question-link {
+	:global(.dark) .quick-question-link,
+	:global(.dark .markdown-prose a.quick-question-link),
+	:global(.dark .markdown-prose a[href='#quickstart']),
+	:global(.dark .markdown-prose a[href='#quick-question']) {
 		color: #f3f4f6 !important;
+		text-decoration: underline dashed #9ca3af !important;
 		text-decoration-color: #9ca3af !important;
 	}
 
-	:global(.dark) .quick-question-link:hover {
+	:global(.dark) .quick-question-link:hover,
+	:global(.dark .markdown-prose a.quick-question-link:hover),
+	:global(.dark .markdown-prose a[href='#quickstart']:hover),
+	:global(.dark .markdown-prose a[href='#quick-question']:hover) {
 		color: #d1d5db !important;
+		text-decoration: underline dashed #e5e7eb !important;
 		text-decoration-color: #e5e7eb !important;
 	}
 </style>

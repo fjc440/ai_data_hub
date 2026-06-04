@@ -602,16 +602,99 @@
 		}
 	};
 
+	const escapeClipboardHtml = (text: string) =>
+		text
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+
+	const textToClipboardHtml = (text: string) => escapeClipboardHtml(text).replace(/\n/g, '<br>');
+
+	const BLOCK_COPY_TAGS = new Set([
+		'ADDRESS',
+		'ARTICLE',
+		'ASIDE',
+		'BLOCKQUOTE',
+		'DD',
+		'DIV',
+		'DL',
+		'DT',
+		'FIGCAPTION',
+		'FIGURE',
+		'FOOTER',
+		'H1',
+		'H2',
+		'H3',
+		'H4',
+		'H5',
+		'H6',
+		'HEADER',
+		'LI',
+		'MAIN',
+		'P',
+		'PRE',
+		'SECTION',
+		'TR'
+	]);
+
+	const getPlainTextFromClone = (node: Node): string => {
+		let text = '';
+
+		const appendLineBreak = () => {
+			if (text && !text.endsWith('\n')) {
+				text += '\n';
+			}
+		};
+
+		const visit = (current: Node) => {
+			if (current.nodeType === Node.TEXT_NODE) {
+				const content = current.textContent ?? '';
+				if (content.trim().length === 0) {
+					if (text.length > 0 && !text.endsWith('\n') && !text.endsWith(' ')) {
+						text += ' ';
+					}
+					return;
+				}
+				text += content;
+				return;
+			}
+
+			if (current.nodeType !== Node.ELEMENT_NODE && current.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) {
+				return;
+			}
+
+			const element = current as Element;
+			if (element.nodeName === 'BR') {
+				text += '\n';
+				return;
+			}
+
+			current.childNodes.forEach(visit);
+
+			if (BLOCK_COPY_TAGS.has(element.nodeName)) {
+				appendLineBreak();
+			}
+		};
+
+		visit(node);
+		return text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+	};
+
 	const contentCopyHandler = (e) => {
 		if (contentContainerElement) {
 			e.preventDefault();
 			// Get the selected HTML
 			const selection = window.getSelection();
+			if (!selection || selection.rangeCount === 0) return;
+
 			const range = selection.getRangeAt(0);
 			const tempDiv = document.createElement('div');
 
 			// Remove background, color, and font styles
 			tempDiv.appendChild(range.cloneContents());
+			const plainText = getPlainTextFromClone(tempDiv);
 
 			tempDiv.querySelectorAll('table').forEach((table) => {
 				table.style.borderCollapse = 'collapse';
@@ -625,8 +708,11 @@
 			});
 
 			// Put cleaned HTML + plain text into clipboard
-			e.clipboardData.setData('text/html', tempDiv.innerHTML);
-			e.clipboardData.setData('text/plain', selection.toString());
+			e.clipboardData.setData(
+				'text/html',
+				tempDiv.querySelector('table') ? tempDiv.innerHTML.trim() : textToClipboardHtml(plainText)
+			);
+			e.clipboardData.setData('text/plain', plainText);
 		}
 	};
 

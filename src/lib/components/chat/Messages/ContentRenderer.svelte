@@ -93,6 +93,10 @@
 
 	let contentContainerElement;
 	let floatingButtonsElement;
+	$: floatingActionButtons = Array.isArray($settings?.floatingActionButtons)
+		? $settings.floatingActionButtons
+		: [];
+	$: activeFloatingButtons = floatingButtons && floatingActionButtons.length > 0;
 
 	let sourceIds = [];
 	$: getSourceIds(sources);
@@ -214,7 +218,7 @@
 		}
 	}
 
-	$: if (floatingButtons && contentContainerElement) {
+	$: if (activeFloatingButtons && contentContainerElement) {
 		attachListeners();
 	} else {
 		detachListeners();
@@ -289,11 +293,11 @@
 	{/if}
 </div>
 
-{#if floatingButtons}
+{#if activeFloatingButtons}
 	<FloatingButtons
 		bind:this={floatingButtonsElement}
 		{id}
-		actions={$settings?.floatingActionButtons ?? []}
+		actions={floatingActionButtons}
 		onSetInputText={(text) => {
 			onSetInputText(text);
 			closeFloatingButtons();
