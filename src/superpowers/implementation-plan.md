@@ -94,11 +94,19 @@
 | 9.4 | Settings account avatar: keep default avatar aligned with sidebar footer styling in light mode | Done   | `src/lib/components/chat/Settings/Account/UserProfileImage.svelte`                                                |
 | 9.5 | Response footer: remove info icon, align icon colors, add slightly more vertical spacing       | Done   | `src/lib/components/chat/Messages/ResponseMessage.svelte`                                                         |
 
+## Phase 10: Feedback Entry & Modal
+
+| #    | Task                                                           | Status | Files                                                                                                         |
+| ---- | -------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
+| 10.1 | Add sidebar user-menu `Feedback` entry                         | Done   | `src/lib/components/layout/Sidebar/UserMenu.svelte`                                                           |
+| 10.2 | Add standalone feedback modal aligned with shared modal styles | Done   | `src/lib/components/layout/Sidebar/FeedbackModal.svelte`, `src/lib/components/common/Modal.svelte`            |
+| 10.3 | Wire frontend feedback submission API                          | Done   | `src/lib/apis/evaluations/index.ts`, `src/lib/components/layout/Sidebar/FeedbackModal.svelte`                 |
+| 10.4 | Validate modal behavior and backend submission                 | Done   | `src/lib/components/layout/Sidebar/UserMenu.svelte`, `src/lib/components/layout/Sidebar/FeedbackModal.svelte` |
+
 ---
 
 ## Skipped (by decision)
 
-- Settings/Feedback module
 - VisionGate splash screen
 - AI Avatar component
 - Composer bottom bar simplification (integration toggles already conditional)

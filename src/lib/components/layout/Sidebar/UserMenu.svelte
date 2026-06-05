@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { createEventDispatcher, getContext, onMount, tick } from 'svelte';
+	import { createEventDispatcher, getContext, tick } from 'svelte';
 
 	import { goto } from '$app/navigation';
-	import { fade, slide } from 'svelte/transition';
 
 	import { getUsage } from '$lib/apis';
 	import { getSessionUser, userSignOut } from '$lib/apis/auths';
@@ -16,31 +15,26 @@
 		config,
 		settings
 	} from '$lib/stores';
-
-	import { WEBUI_API_BASE_URL } from '$lib/constants';
-
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import QuestionMarkCircle from '$lib/components/icons/QuestionMarkCircle.svelte';
 	import Map from '$lib/components/icons/Map.svelte';
 	import Keyboard from '$lib/components/icons/Keyboard.svelte';
+	import ChatBubbleOval from '$lib/components/icons/ChatBubbleOval.svelte';
 	import ShortcutsModal from '$lib/components/chat/ShortcutsModal.svelte';
 	import UserAvatar from '$lib/components/common/UserAvatar.svelte';
 	import Settings from '$lib/components/icons/Settings.svelte';
 	import Code from '$lib/components/icons/Code.svelte';
 	import UserGroup from '$lib/components/icons/UserGroup.svelte';
 	import SignOut from '$lib/components/icons/SignOut.svelte';
-	import FaceSmile from '$lib/components/icons/FaceSmile.svelte';
 	import UserStatusModal from './UserStatusModal.svelte';
-	import Emoji from '$lib/components/common/Emoji.svelte';
-	import XMark from '$lib/components/icons/XMark.svelte';
 	import Note from '$lib/components/icons/Note.svelte';
 	import Pin from '$lib/components/icons/Pin.svelte';
 	import PinSlash from '$lib/components/icons/PinSlash.svelte';
-	import { updateUserStatus, updateUserSettings } from '$lib/apis/users';
-	import { toast } from 'svelte-sonner';
+	import FeedbackModal from './FeedbackModal.svelte';
+	import { updateUserSettings } from '$lib/apis/users';
 
-	const i18n = getContext('i18n');
+	const i18n = getContext<any>('i18n');
 
 	export let show = false;
 	export let role = '';
@@ -54,6 +48,7 @@
 	export let showActiveUsers = true;
 
 	let showUserStatusModal = false;
+	let showFeedbackModal = false;
 	let shiftKey = false;
 
 	const dispatch = createEventDispatcher();
@@ -116,6 +111,7 @@
 		user.set(await getSessionUser(localStorage.token));
 	}}
 />
+<FeedbackModal bind:show={showFeedbackModal} />
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <Dropdown bind:show onOpenChange={handleDropdownChange} {align}>
@@ -127,9 +123,9 @@
 		>
 			{#if profile}
 				<div class=" flex gap-3.5 w-full p-2.5 items-center">
-				<div class=" items-center flex shrink-0">
-					<UserAvatar name={$user?.name ?? ''} size="size-10" textSize="text-sm" />
-				</div>
+					<div class=" items-center flex shrink-0">
+						<UserAvatar name={$user?.name ?? ''} size="size-10" textSize="text-sm" />
+					</div>
 
 					<div class=" flex flex-col w-full flex-1">
 						<div class="font-medium line-clamp-1 pr-2">
@@ -158,8 +154,8 @@
 					</div>
 				</div>
 
-			<hr class=" border-gray-100 dark:border-gray-800 my-1.5 p-0" />
-		{/if}
+				<hr class=" border-gray-100 dark:border-gray-800 my-1.5 p-0" />
+			{/if}
 
 			<button
 				class="flex rounded-xl py-1.5 px-3 w-full hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer select-none"
@@ -179,6 +175,26 @@
 					<Settings className="w-5 h-5" strokeWidth="1.5" />
 				</div>
 				<div class=" self-center truncate">{$i18n.t('Settings')}</div>
+			</button>
+
+			<button
+				class="flex rounded-xl py-1.5 px-3 w-full hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer select-none"
+				type="button"
+				on:click={async () => {
+					show = false;
+					await tick();
+					showFeedbackModal = true;
+
+					if ($mobile) {
+						await tick();
+						showSidebar.set(false);
+					}
+				}}
+			>
+				<div class=" self-center mr-3">
+					<ChatBubbleOval className="w-5 h-5" strokeWidth="1.5" />
+				</div>
+				<div class=" self-center truncate">{$i18n.t('Feedback')}</div>
 			</button>
 
 			{#if role === 'admin'}
@@ -462,9 +478,9 @@
 			{/if}
 
 			{#if help}
-		<hr class=" border-gray-100 dark:border-gray-800 my-1 p-0" />
+				<hr class=" border-gray-100 dark:border-gray-800 my-1 p-0" />
 
-			<!-- {$i18n.t('Help')} -->
+				<!-- {$i18n.t('Help')} -->
 
 				{#if $user?.role === 'admin'}
 					<a
@@ -522,25 +538,25 @@
 				</button>
 			{/if}
 
-		<hr class=" border-gray-100 dark:border-gray-800 my-1.5 p-0" />
+			<hr class=" border-gray-100 dark:border-gray-800 my-1.5 p-0" />
 
-		<button
-			class="flex rounded-xl py-1.5 px-3 w-full hover:bg-red-50 dark:hover:bg-red-950/30 transition cursor-pointer select-none text-red-500 dark:text-red-400"
-			type="button"
-			on:click={async () => {
-				const res = await userSignOut();
-				user.set(null);
-				localStorage.removeItem('token');
+			<button
+				class="flex rounded-xl py-1.5 px-3 w-full hover:bg-red-50 dark:hover:bg-red-950/30 transition cursor-pointer select-none text-red-500 dark:text-red-400"
+				type="button"
+				on:click={async () => {
+					const res = await userSignOut();
+					user.set(null);
+					localStorage.removeItem('token');
 
-				location.href = res?.redirect_url ?? '/auth';
-				show = false;
-			}}
-		>
-			<div class=" self-center mr-3">
-				<SignOut className="w-5 h-5" strokeWidth="1.5" />
-			</div>
-			<div class=" self-center truncate">{$i18n.t('Sign Out')}</div>
-		</button>
+					location.href = res?.redirect_url ?? '/auth';
+					show = false;
+				}}
+			>
+				<div class=" self-center mr-3">
+					<SignOut className="w-5 h-5" strokeWidth="1.5" />
+				</div>
+				<div class=" self-center truncate">{$i18n.t('Sign Out')}</div>
+			</button>
 
 			{#if showActiveUsers && ($config?.features?.enable_public_active_users_count || role === 'admin') && usage}
 				{#if usage?.user_count}

@@ -272,6 +272,52 @@ export const exportAllFeedbacks = async (token: string = '', modelId: string = '
 	return res;
 };
 
+export const createUserSuggestion = async (token: string, suggestion: { content: string }) => {
+	let error = null;
+
+	const res = await fetch(`${WEBUI_API_BASE_URL}/evaluations/suggestion`, {
+		method: 'POST',
+		headers: {
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+			authorization: `Bearer ${token}`
+		},
+		body: JSON.stringify({
+			...suggestion
+		})
+	})
+		.then(async (res) => {
+			if (!res.ok) {
+				let requestError = null;
+
+				try {
+					requestError = await res.json();
+				} catch {
+					requestError = {
+						detail:
+							res.status === 404
+								? 'Feedback service is unavailable.'
+								: `${res.status} ${res.statusText}`
+					};
+				}
+
+				throw requestError;
+			}
+			return res.json();
+		})
+		.catch((err) => {
+			error = err.detail ?? err.message ?? err;
+			console.error(err);
+			return null;
+		});
+
+	if (error) {
+		throw error;
+	}
+
+	return res;
+};
+
 export const createNewFeedback = async (token: string, feedback: object) => {
 	let error = null;
 
