@@ -400,7 +400,7 @@
 			{/if}
 			<iframe
 				src={serveUrl}
-				sandbox="allow-scripts allow-same-origin allow-downloads{($settings?.iframeSandboxAllowForms ??
+				sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox{($settings?.iframeSandboxAllowForms ??
 				false)
 					? ' allow-forms'
 					: ''}"
@@ -413,7 +413,7 @@
 			{/if}
 			<iframe
 				srcdoc={injectCsp(fileContent, $config?.ui?.iframe_csp ?? '')}
-				sandbox="allow-scripts allow-downloads{($settings?.iframeSandboxAllowForms ?? false)
+				sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox{($settings?.iframeSandboxAllowForms ?? false)
 					? ' allow-forms'
 					: ''}{($settings?.iframeSandboxAllowSameOrigin ?? false) ? ' allow-same-origin' : ''}"
 				class="w-full h-full border-none bg-white"

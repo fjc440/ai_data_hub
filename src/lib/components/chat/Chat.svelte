@@ -2709,6 +2709,23 @@
 	};
 
 	const submitMessage = async (parentId, prompt) => {
+		// Respect the queue: if the assistant is still generating, enqueue instead of interrupting
+		const lastMessage = history.currentId ? history.messages[history.currentId] : null;
+		const isGenerating = lastMessage && lastMessage.role === 'assistant' && !lastMessage.done;
+
+		if (isGenerating) {
+			if ($settings?.enableMessageQueue ?? true) {
+				chatRequestQueues.update((q) => ({
+					...q,
+					[$chatId]: [...(q[$chatId] ?? []), { id: uuidv4(), prompt, files: [] }]
+				}));
+				return;
+			} else {
+				await stopResponse();
+				await tick();
+			}
+		}
+
 		let userPrompt = prompt;
 		let userMessageId = uuidv4();
 

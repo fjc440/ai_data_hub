@@ -159,7 +159,7 @@ textarea::placeholder {
 .markdown-prose img,
 .markdown-prose-sm img,
 .markdown-prose-xs img {
-	width: 40%;
+	width: 50%;
 	display: block;
 	margin-left: auto;
 	margin-right: auto;
