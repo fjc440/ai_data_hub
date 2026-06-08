@@ -52,6 +52,7 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 
 ## Working Style
 
+- **Ask before scanning.** When the problem scope is unclear, ask the user ONE targeted question first. Do not run broad multi-file searches or read large components until you know exactly what you're looking for. The user knows the codebase; use them as the fastest lookup.
 - State assumptions before making non-trivial changes. No silent assumptions — surface tradeoffs, ask before guessing, push back when a simpler approach exists.
 - Keep changes small and scoped to the request. Minimum code that solves the problem. No speculative features, no abstractions for single-use code.
 - Read the surrounding code before editing. Before adding code in a file, read the file's exports, the immediate caller, and any obvious shared utilities.
@@ -66,6 +67,18 @@ We are modifying the **frontend UI and functionality** on top of the upstream pr
 - Define success criteria before starting a multi-step task. Loop until verified — don't prescribe steps, define what success looks like and iterate.
 - Fail loud: if you can't be sure something worked, say so explicitly. "Migration completed" is wrong if records were skipped silently. "Tests pass" is wrong if any were skipped.
 - Checkpoint after every significant step: summarize what was done, what's verified, what's left. If you lose track, stop and restate.
+
+---
+
+## Debugging Process
+
+For runtime bugs, follow this sequence strictly — do NOT do broad code scans first:
+
+1. **Hypothesize before looking.** From the symptom, state ONE specific hypothesis ("I think X isn't being called because Y"). Confirm with the user before reading code.
+2. **Ask for the entry point.** The user knows the codebase better than a grep. Ask "which file/function handles X?" instead of searching.
+3. **Minimum viable logs.** Add 1–2 `console.log` at the outermost entry of the suspect flow (e.g., "did this function even get called?"). Do NOT read the full call chain to understand context first.
+4. **One log round → one conclusion.** Read the output, identify the exact failure point, fix only that. Do not pre-emptively fix adjacent issues.
+5. **Never remove debug logs until the user says to.** The user may need to run multiple test scenarios.
 
 ---
 

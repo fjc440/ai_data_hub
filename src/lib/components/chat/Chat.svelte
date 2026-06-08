@@ -153,9 +153,7 @@
 	// models load after initNewChat() already ran with an empty models list.
 	// Mirrors initNewChat()'s fallback chain: default_models config → first available.
 	$: if ($models.length > 0 && $user?.role !== 'admin') {
-		const _available = $models
-			.filter((m) => !(m?.info?.meta?.hidden ?? false))
-			.map((m) => m.id);
+		const _available = $models.filter((m) => !(m?.info?.meta?.hidden ?? false)).map((m) => m.id);
 		if (_available.length > 0) {
 			const _defaultModels = $config?.default_models
 				? $config.default_models.split(',').filter((id) => _available.includes(id))
@@ -488,22 +486,44 @@
 		if (!messageId) return;
 
 		const path = pendingTerminalDisplayFiles.get(messageId);
-		if (!path) return;
+		console.log('[flush] messageId:', messageId, 'path:', path, 'map:', [
+			...pendingTerminalDisplayFiles.entries()
+		]);
+		if (path) {
+			pendingTerminalDisplayFiles.delete(messageId);
+			openTerminalPreview(path);
+			return;
+		}
 
-		pendingTerminalDisplayFiles.delete(messageId);
-		openTerminalPreview(path);
+		// Fallback: LLM reused a terminal-preview link from context without calling the tool.
+		// Scan the completed message content and auto-trigger the last link found.
+		const msg = history.messages[messageId];
+		if (msg?.role === 'assistant' && msg.done) {
+			const content = typeof msg.content === 'string' ? msg.content : '';
+			const matches = [...content.matchAll(/\(terminal-preview:\/\/([^)]+)\)/g)];
+			if (matches.length > 0) {
+				openTerminalPreview(matches[matches.length - 1][1]);
+			}
+		}
 	};
 
 	const terminalEventHandler = (type: string, data: any, message?: any) => {
 		if (type === 'terminal:display_file') {
 			if (!data?.path) return;
+			console.log(
+				'[terminal:display_file] path:',
+				data.path,
+				'message.done:',
+				message?.done,
+				'message.id:',
+				message?.id
+			);
 
+			// Store for flush on SSE done. If socket arrives after done, the
+			// content-scan fallback in flushPendingTerminalDisplayFile handles it.
 			if (message?.role === 'assistant' && !message.done && message?.id) {
 				pendingTerminalDisplayFiles.set(message.id, data.path);
-				return;
 			}
-
-			openTerminalPreview(data.path);
 		} else if (type === 'terminal:write_file' || type === 'terminal:replace_file_content') {
 			if (!data?.path) return;
 			showFileNavDir.set(data.path);
@@ -513,7 +533,7 @@
 	};
 
 	const chatEventHandler = async (event, cb) => {
-		console.log(event);
+		// console.log(event);
 
 		if (event.chat_id === $chatId) {
 			await tick();
@@ -522,6 +542,20 @@
 			if (message) {
 				const type = event?.data?.type ?? null;
 				const data = event?.data?.data ?? null;
+				if (type?.startsWith('terminal:')) {
+					console.log(
+						'[chatEventHandler terminal]',
+						type,
+						'message_id:',
+						event.message_id,
+						'found:',
+						!!message,
+						'chatId match:',
+						event.chat_id,
+						'===',
+						$chatId
+					);
+				}
 
 				if (type === 'status') {
 					if (message?.statusHistory) {
@@ -1955,7 +1989,7 @@
 			await processNextInQueue(chatId);
 		}
 
-		console.log(data);
+		// console.log(data);
 		await tick();
 
 		if (autoScroll) {
