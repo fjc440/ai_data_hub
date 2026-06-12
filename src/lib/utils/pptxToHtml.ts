@@ -11,6 +11,13 @@
 const EMU_PER_PX = 9525;
 const emuToPx = (emu: number) => Math.round(emu / EMU_PER_PX);
 
+/** Supersampling factor: canvas is rendered this many times larger than the
+ *  logical slide size, then displayed at logical size for a sharp result. */
+const RENDER_SCALE = 2;
+
+/** Convert point sizes (PPTX spcPts is in hundredths of a point) to pixels. */
+const ptToPx = (pt: number) => (pt * 96) / 72;
+
 const parseEmu = (val: string | null | undefined): number => (val ? parseInt(val, 10) || 0 : 0);
 
 const SCHEME_COLORS: Record<string, string> = {
@@ -154,10 +161,16 @@ export async function pptxToImages(
 		}
 
 		// ── Create canvas and render slide ───────────────────────────
+		// Render at a higher pixel density so the exported PNG stays crisp
+		// when scaled up in the preview (source canvas was 1× → browser
+		// upscaling blurred everything, especially text and small icons).
 		const canvas = document.createElement('canvas');
-		canvas.width = slideW;
-		canvas.height = slideH;
+		canvas.width = slideW * RENDER_SCALE;
+		canvas.height = slideH * RENDER_SCALE;
 		const ctx = canvas.getContext('2d')!;
+		ctx.scale(RENDER_SCALE, RENDER_SCALE);
+		ctx.imageSmoothingEnabled = true;
+		ctx.imageSmoothingQuality = 'high';
 
 		// White background
 		ctx.fillStyle = '#ffffff';
@@ -472,87 +485,159 @@ export async function pptxToImages(
 			const txBody = shape.getElementsByTagName('p:txBody')[0];
 			if (!txBody) continue;
 
-			const paragraphs = txBody.getElementsByTagName('a:p');
-
-			ctx.save();
-
-			let cursorY = y;
 			const defaultFontSize = 12;
 
+			// Body insets (default 0.1"/0.05" per OOXML spec) and vertical anchor.
+			const bodyPr = txBody.getElementsByTagName('a:bodyPr')[0];
+			const readIns = (attr: string, def: number) => {
+				const raw = bodyPr?.getAttribute(attr);
+				return raw != null ? emuToPx(parseEmu(raw)) : def;
+			};
+			const lIns = readIns('lIns', 10);
+			const rIns = readIns('rIns', 10);
+			const tIns = readIns('tIns', 5);
+			const bIns = readIns('bIns', 5);
+			const anchor = bodyPr?.getAttribute('anchor') ?? 't';
+			const innerW = Math.max(1, w - lIns - rIns);
+
+			// First pass: wrap every paragraph into laid-out lines so we can
+			// honor horizontal alignment and vertical anchoring before drawing.
+			type Seg = { text: string; font: string; color: string; width: number };
+			type Line = {
+				segs: Seg[];
+				pt: number;
+				width: number;
+				align: string;
+				padTop: number;
+				padBottom: number;
+			};
+			const lines: Line[] = [];
+
+			// spcBef/spcAft come as spcPts (hundredths of a point) → px.
+			const readSpacing = (pPr: Element | undefined, tag: string): number => {
+				const el = pPr?.getElementsByTagName(tag)[0];
+				const pts = el?.getElementsByTagName('a:spcPts')[0];
+				if (pts) return ptToPx(parseInt(pts.getAttribute('val') ?? '0', 10) / 100);
+				return 0;
+			};
+
+			const paragraphs = txBody.getElementsByTagName('a:p');
 			for (let pi = 0; pi < paragraphs.length; pi++) {
 				const para = paragraphs[pi];
+				const pPr = para.getElementsByTagName('a:pPr')[0];
+				const align = pPr?.getAttribute('algn') ?? 'l';
+				const spcBef = readSpacing(pPr, 'a:spcBef');
+				const spcAft = readSpacing(pPr, 'a:spcAft');
 				const runs = para.getElementsByTagName('a:r');
 
 				if (runs.length === 0) {
-					cursorY += defaultFontSize * 1.5;
+					lines.push({
+						segs: [],
+						pt: defaultFontSize,
+						width: 0,
+						align,
+						padTop: spcBef,
+						padBottom: spcAft
+					});
 					continue;
 				}
 
-				// Calculate max font size in this paragraph for line height
-				let maxFontPt = defaultFontSize;
+				// Tokenize all runs into styled words (keeping whitespace tokens).
+				type Token = { text: string; font: string; color: string; pt: number; width: number };
+				const tokens: Token[] = [];
 				for (let ri = 0; ri < runs.length; ri++) {
 					const rPr = runs[ri].getElementsByTagName('a:rPr')[0];
-					if (rPr) {
-						const sz = rPr.getAttribute('sz');
-						if (sz) {
-							const pt = parseInt(sz, 10) / 100;
-							if (pt > maxFontPt) maxFontPt = pt;
-						}
-					}
-				}
-
-				const lineHeight = maxFontPt * 1.4;
-				cursorY += maxFontPt; // baseline offset
-
-				let cursorX = x + 4; // small left padding
-
-				for (let ri = 0; ri < runs.length; ri++) {
-					const run = runs[ri];
-					const rPr = run.getElementsByTagName('a:rPr')[0];
-					const text = run.getElementsByTagName('a:t')[0]?.textContent ?? '';
+					const text = runs[ri].getElementsByTagName('a:t')[0]?.textContent ?? '';
 					if (!text) continue;
 
 					let fontPt = defaultFontSize;
 					let bold = false;
 					let italic = false;
 					let color = '#000000';
-
+					let family = 'Calibri';
 					if (rPr) {
 						if (rPr.getAttribute('b') === '1') bold = true;
 						if (rPr.getAttribute('i') === '1') italic = true;
 						const sz = rPr.getAttribute('sz');
 						if (sz) fontPt = parseInt(sz, 10) / 100;
 						const solidFill = rPr.getElementsByTagName('a:solidFill')[0];
-						if (solidFill) {
-							const srgb = solidFill.getElementsByTagName('a:srgbClr')[0];
-							if (srgb) {
-								const val = srgb.getAttribute('val');
-								if (val) color = `#${val}`;
-							}
-						}
+						const srgb = solidFill?.getElementsByTagName('a:srgbClr')[0];
+						const val = srgb?.getAttribute('val');
+						if (val) color = `#${val}`;
+						const tf = rPr.getElementsByTagName('a:latin')[0]?.getAttribute('typeface');
+						if (tf) family = tf;
 					}
 
-					ctx.font = `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontPt}pt Calibri, Arial, sans-serif`;
-					ctx.fillStyle = color;
-					ctx.textBaseline = 'alphabetic';
-
-					// Simple word-wrap within the shape bounds
-					const words = text.split(/(\s+)/);
-					for (const word of words) {
-						const metrics = ctx.measureText(word);
-						if (cursorX + metrics.width > x + w && cursorX > x + 4) {
-							cursorX = x + 4;
-							cursorY += lineHeight;
-						}
-						if (cursorY > slideH) break;
-						ctx.fillText(word, cursorX, cursorY);
-						cursorX += metrics.width;
+					const font = `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontPt}pt "${family}", Calibri, Arial, sans-serif`;
+					ctx.font = font;
+					for (const part of text.split(/(\s+)/)) {
+						if (part === '') continue;
+						tokens.push({ text: part, font, color, pt: fontPt, width: ctx.measureText(part).width });
 					}
 				}
 
-				cursorY += lineHeight * 0.4; // paragraph spacing
+				// Greedy word-wrap into lines within innerW.
+				let cur: Seg[] = [];
+				let curWidth = 0;
+				let curPt = 0;
+				let firstLine = true;
+				const flush = (isLast: boolean) => {
+					lines.push({
+						segs: cur,
+						pt: curPt || defaultFontSize,
+						width: curWidth,
+						align,
+						padTop: firstLine ? spcBef : 0,
+						padBottom: isLast ? spcAft : 0
+					});
+					firstLine = false;
+				};
+				for (const tok of tokens) {
+					const isSpace = /^\s+$/.test(tok.text);
+					if (isSpace && cur.length === 0) continue; // drop leading space
+					if (!isSpace && cur.length > 0 && curWidth + tok.width > innerW) {
+						flush(false);
+						cur = [];
+						curWidth = 0;
+						curPt = 0;
+					}
+					cur.push({ text: tok.text, font: tok.font, color: tok.color, width: tok.width });
+					curWidth += tok.width;
+					if (tok.pt > curPt) curPt = tok.pt;
+				}
+				flush(true);
 			}
 
+			// Second pass: position vertically per anchor, then draw each line.
+			const lineGap = 1.6; // single line spacing ≈ 1.2× font size
+			let totalHeight = 0;
+			for (const ln of lines) totalHeight += ln.padTop + ln.pt * lineGap + ln.padBottom;
+
+			let curY: number;
+			if (anchor === 'ctr') curY = y + Math.max(tIns, (h - totalHeight) / 2);
+			else if (anchor === 'b') curY = y + Math.max(tIns, h - bIns - totalHeight);
+			else curY = y + tIns;
+
+			ctx.save();
+			ctx.textBaseline = 'alphabetic';
+			for (const ln of lines) {
+				curY += ln.padTop;
+				const baseline = curY + ln.pt; // ascent ≈ font size from line top
+				let drawX: number;
+				if (ln.align === 'ctr') drawX = x + lIns + (innerW - ln.width) / 2;
+				else if (ln.align === 'r') drawX = x + w - rIns - ln.width;
+				else drawX = x + lIns;
+
+				if (baseline <= slideH) {
+					for (const seg of ln.segs) {
+						ctx.font = seg.font;
+						ctx.fillStyle = seg.color;
+						ctx.fillText(seg.text, drawX, baseline);
+						drawX += seg.width;
+					}
+				}
+				curY += ln.pt * lineGap + ln.padBottom;
+			}
 			ctx.restore();
 		}
 
