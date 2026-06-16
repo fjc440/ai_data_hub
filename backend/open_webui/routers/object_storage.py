@@ -3,8 +3,8 @@
 POST /api/v1/object-storage/upload streams an uploaded file to an object-storage
 platform (currently Aliyun OSS). The target bucket is decided server-side from a
 business enum (VOC / PC / ACC) — the frontend may NOT specify the real bucket —
-while the directory prefix is caller-supplied. The response includes a presigned
-temporary download URL because the buckets are private.
+while the directory prefix is caller-supplied. The buckets are public-read, so
+the response includes a permanent public download URL (no expiry).
 """
 
 import logging
@@ -22,8 +22,10 @@ from open_webui.config import (
     OBJECT_STORAGE_BUCKET_VOC,
     OBJECT_STORAGE_BUCKET_PC,
     OBJECT_STORAGE_BUCKET_ACC,
+    OBJECT_STORAGE_ROOT_VOC,
+    OBJECT_STORAGE_ROOT_PC,
+    OBJECT_STORAGE_ROOT_ACC,
     OBJECT_STORAGE_MAX_FILE_SIZE,
-    OBJECT_STORAGE_URL_EXPIRES_IN,
 )
 from open_webui.storage.object_storage import get_object_storage_provider, ObjectStorageProvider
 from open_webui.utils.auth import get_verified_user
@@ -48,6 +50,15 @@ BUSINESS_BUCKET_MAP = {
     BusinessBucket.VOC: OBJECT_STORAGE_BUCKET_VOC,
     BusinessBucket.PC: OBJECT_STORAGE_BUCKET_PC,
     BusinessBucket.ACC: OBJECT_STORAGE_BUCKET_ACC,
+}
+
+# Per-business root prefix inside the bucket. The final object key is
+# {root}/{directory}/{uuid8}_{filename}, isolating each business under its own
+# root (e.g. ACC -> lenovo-sales-agent/acc, VOC -> lenovo-novadata-prod/voc_agent).
+BUSINESS_ROOT_MAP = {
+    BusinessBucket.VOC: OBJECT_STORAGE_ROOT_VOC,
+    BusinessBucket.PC: OBJECT_STORAGE_ROOT_PC,
+    BusinessBucket.ACC: OBJECT_STORAGE_ROOT_ACC,
 }
 
 
@@ -115,14 +126,17 @@ def sanitize_filename(filename: Optional[str]) -> str:
     return name
 
 
-def build_object_key(directory: str, stored_filename: str) -> str:
-    """Compose {directory}/{stored_filename} from the caller-specified path.
+def build_object_key(root: str, directory: str, stored_filename: str) -> str:
+    """Compose {root}/{directory}/{stored_filename}.
 
-    The object key is fully caller-controlled (no business prefix); `business`
-    only selects the target bucket. The empty directory is skipped, so the key
-    degrades to just the filename.
+    `root` is the per-business root prefix (server-controlled, from the business
+    enum); `directory` is the caller-specified path. Empty segments are skipped,
+    so the key degrades gracefully (e.g. no directory -> {root}/{filename};
+    no root -> {directory}/{filename}).
     """
     parts = []
+    if root:
+        parts.append(root.strip('/'))
     if directory:
         parts.append(directory)
     parts.append(stored_filename)
@@ -171,7 +185,6 @@ class ObjectStorageUploadResponse(BaseModel):
     object_key: str
     uri: str
     url: str
-    url_expires_in: int
     size: int
     content_type: str
     filename: str
@@ -193,17 +206,18 @@ async def upload_object(
     directory: Optional[str] = Form(None),
     user=Depends(get_verified_user),
 ):
-    """Upload a single file to object storage and return a presigned download URL."""
+    """Upload a single file to object storage and return a permanent public download URL."""
     bucket = BUSINESS_BUCKET_MAP.get(business)
     if not bucket:
         # business is enum-validated by FastAPI; this guards an unmapped enum.
         raise HTTPException(status_code=400, detail='Invalid business')
 
     clean_dir = normalize_directory(directory)
+    root = BUSINESS_ROOT_MAP.get(business, '')
     original_filename = file.filename or ''
     base_name = sanitize_filename(original_filename)
     stored_filename = f'{uuid.uuid4().hex[:_UUID_PREFIX_LEN]}_{base_name}'
-    object_key = build_object_key(clean_dir, stored_filename)
+    object_key = build_object_key(root, clean_dir, stored_filename)
 
     # Early rejection via Content-Length when present, before reading the body.
     content_length = request.headers.get('content-length')
@@ -240,7 +254,7 @@ async def upload_object(
     try:
         result = provider.upload(spooled, bucket, object_key, content_type)
         uri = provider.build_uri(bucket, object_key)
-        url = provider.generate_presigned_url(bucket, object_key, OBJECT_STORAGE_URL_EXPIRES_IN)
+        url = provider.generate_public_url(bucket, object_key)
     except HTTPException:
         raise
     except Exception as e:
@@ -258,7 +272,6 @@ async def upload_object(
         object_key=object_key,
         uri=uri,
         url=url,
-        url_expires_in=OBJECT_STORAGE_URL_EXPIRES_IN,
         size=result.size or size,
         content_type=content_type,
         filename=stored_filename,

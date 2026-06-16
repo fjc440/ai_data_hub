@@ -4,11 +4,14 @@ This is intentionally separate from `open_webui/storage/provider.py`:
 - `provider.py` is OpenWebUI's internal file storage (single global bucket,
   bound to the DB `FileModel`).
 - This module is a general-purpose, multi-bucket uploader selected at request
-  time by a business enum, returning a presigned download URL.
+  time by a business enum, returning a permanent public download URL.
 
 Only the Aliyun OSS provider is implemented. XCloud and Local S3 are reserved
 (they raise NotImplementedError) so the platform can be switched via config
 without changing call sites.
+
+Buckets are public-read, so the download URL is a permanent, unsigned public
+URL (no expiry) rather than a time-limited presigned URL.
 """
 
 import logging
@@ -52,8 +55,11 @@ class ObjectStorageProvider(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def generate_presigned_url(self, bucket: str, object_key: str, expires_in: int) -> str:
-        """Return a time-limited URL that grants temporary GET access to the object."""
+    def generate_public_url(self, bucket: str, object_key: str) -> str:
+        """Return a permanent, public URL that grants anonymous GET access to the object.
+
+        Buckets are public-read, so this URL never expires and is not signed.
+        """
         raise NotImplementedError
 
     def build_uri(self, bucket: str, object_key: str) -> str:
@@ -110,12 +116,16 @@ class AliyunOSSProvider(ObjectStorageProvider):
             size = getattr(file, 'tell', lambda: 0)()
         return UploadResult(bucket=bucket, object_key=object_key, size=int(size or 0))
 
-    def generate_presigned_url(self, bucket: str, object_key: str, expires_in: int) -> str:
-        try:
-            return self._bucket(bucket).sign_url('GET', object_key, expires_in)
-        except Exception as e:
-            log.exception(f'Aliyun OSS presign failed for {bucket}/{object_key}: {e}')
-            raise
+    def generate_public_url(self, bucket: str, object_key: str) -> str:
+        """Build the permanent virtual-hosted public URL for a public-read bucket.
+
+        Form: https://{bucket}.{host}/{object_key}, where {host} is the endpoint
+        with any scheme stripped (e.g. 'oss-cn-hangzhou.aliyuncs.com'). Object
+        keys are already restricted to URL-safe chars by the router, so the path
+        is used as-is. No signing / no expiry.
+        """
+        host = self._endpoint.split('://', 1)[-1].strip('/')
+        return f'https://{bucket}.{host}/{object_key}'
 
 
 class XCloudProvider(ObjectStorageProvider):
@@ -129,7 +139,7 @@ class XCloudProvider(ObjectStorageProvider):
     def upload(self, file: BinaryIO, bucket: str, object_key: str, content_type: str) -> UploadResult:
         raise NotImplementedError('XCloud object-storage provider is not implemented yet.')
 
-    def generate_presigned_url(self, bucket: str, object_key: str, expires_in: int) -> str:
+    def generate_public_url(self, bucket: str, object_key: str) -> str:
         raise NotImplementedError('XCloud object-storage provider is not implemented yet.')
 
 
@@ -144,7 +154,7 @@ class LocalS3Provider(ObjectStorageProvider):
     def upload(self, file: BinaryIO, bucket: str, object_key: str, content_type: str) -> UploadResult:
         raise NotImplementedError('Local S3 object-storage provider is not implemented yet.')
 
-    def generate_presigned_url(self, bucket: str, object_key: str, expires_in: int) -> str:
+    def generate_public_url(self, bucket: str, object_key: str) -> str:
         raise NotImplementedError('Local S3 object-storage provider is not implemented yet.')
 
 

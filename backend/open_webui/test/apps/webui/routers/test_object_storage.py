@@ -87,15 +87,24 @@ class TestSanitizeFilename:
 
 
 class TestBuildObjectKey:
-    def test_with_directory(self):
-        # Key is the caller-specified path only — no business prefix.
-        key = router_mod.build_object_key('2026/06', 'abcd1234_sales.xlsx')
-        assert key == '2026/06/abcd1234_sales.xlsx'
+    def test_with_root_and_directory(self):
+        # Final key is {root}/{directory}/{stored_filename}.
+        key = router_mod.build_object_key('acc', '2026/06', 'abcd1234_sales.xlsx')
+        assert key == 'acc/2026/06/abcd1234_sales.xlsx'
 
     def test_without_directory(self):
-        # Empty directory degrades the key to just the stored filename.
-        key = router_mod.build_object_key('', 'abcd1234_f.txt')
-        assert key == 'abcd1234_f.txt'
+        # Empty directory degrades to {root}/{stored_filename}.
+        key = router_mod.build_object_key('voc_agent', '', 'abcd1234_f.txt')
+        assert key == 'voc_agent/abcd1234_f.txt'
+
+    def test_without_root(self):
+        # Empty root degrades to {directory}/{stored_filename}.
+        key = router_mod.build_object_key('', '2026/06', 'abcd1234_f.txt')
+        assert key == '2026/06/abcd1234_f.txt'
+
+    def test_root_slashes_are_trimmed(self):
+        key = router_mod.build_object_key('/acc/', '2026', 'abcd1234_f.txt')
+        assert key == 'acc/2026/abcd1234_f.txt'
 
 
 class TestBucketMap:
@@ -108,6 +117,14 @@ class TestBucketMap:
             == router_mod.BUSINESS_BUCKET_MAP[router_mod.BusinessBucket.ACC]
             == 'lenovo-sales-agent'
         )
+
+
+class TestRootMap:
+    def test_business_root_prefixes(self):
+        # Each business is isolated under its own root inside the bucket.
+        assert router_mod.BUSINESS_ROOT_MAP[router_mod.BusinessBucket.VOC] == 'voc_agent'
+        assert router_mod.BUSINESS_ROOT_MAP[router_mod.BusinessBucket.PC] == 'pc'
+        assert router_mod.BUSINESS_ROOT_MAP[router_mod.BusinessBucket.ACC] == 'acc'
 
 
 # --------------------------------------------------------------------------
@@ -135,7 +152,9 @@ def _patch_provider(monkeypatch, *, size=5, upload_exc=None):
     else:
         provider.upload.return_value = UploadResult(bucket='b', object_key='k', size=size)
     provider.build_uri.return_value = 'oss://lenovo-sales-agent/PC/k'
-    provider.generate_presigned_url.return_value = 'https://signed.example/obj?Signature=x'
+    provider.generate_public_url.return_value = (
+        'https://lenovo-sales-agent.oss-cn-hangzhou.aliyuncs.com/PC/k'
+    )
     monkeypatch.setattr(router_mod, '_get_provider', lambda: provider)
     return provider
 
@@ -153,13 +172,14 @@ def test_upload_success(client, monkeypatch):
     assert body['bucket'] == 'lenovo-sales-agent'
     assert body['business'] == 'PC'
     assert body['original_filename'] == 'sales.xlsx'
-    # Key is the caller-specified directory + uuid-prefixed filename, no business prefix.
-    assert body['object_key'].startswith('2026/06/reports/')
-    assert not body['object_key'].startswith('PC/')
+    # Key is {business root}/{caller directory}/{uuid-prefixed filename}.
+    # PC -> root 'pc', so the key lives under pc/.
+    assert body['object_key'].startswith('pc/2026/06/reports/')
     assert body['object_key'].endswith('_sales.xlsx')
     assert body['filename'].endswith('_sales.xlsx')
     assert body['url'].startswith('https://')
-    assert body['url_expires_in'] == router_mod.OBJECT_STORAGE_URL_EXPIRES_IN
+    # Public-read bucket: permanent URL, no expiry field in the response.
+    assert 'url_expires_in' not in body
     assert body['size'] == 5
 
     # Provider was called with the server-selected bucket, not anything client-supplied.

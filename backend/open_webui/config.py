@@ -1041,13 +1041,17 @@ OBJECT_STORAGE_BUCKET_VOC = os.environ.get('OBJECT_STORAGE_BUCKET_VOC', 'lenovo-
 OBJECT_STORAGE_BUCKET_PC = os.environ.get('OBJECT_STORAGE_BUCKET_PC', 'lenovo-sales-agent')
 OBJECT_STORAGE_BUCKET_ACC = os.environ.get('OBJECT_STORAGE_BUCKET_ACC', 'lenovo-sales-agent')
 
+# Business-enum -> root prefix inside the bucket. Prepended to the caller-supplied
+# directory so each business is isolated under its own root, e.g. the final object
+# key is {root}/{directory}/{uuid8}_{filename}. Empty root keeps the old behavior.
+OBJECT_STORAGE_ROOT_VOC = os.environ.get('OBJECT_STORAGE_ROOT_VOC', 'voc_agent')
+OBJECT_STORAGE_ROOT_PC = os.environ.get('OBJECT_STORAGE_ROOT_PC', 'pc')
+OBJECT_STORAGE_ROOT_ACC = os.environ.get('OBJECT_STORAGE_ROOT_ACC', 'acc')
+
 # Max upload size (bytes); server rejects larger uploads with HTTP 413. Default 5MB.
 OBJECT_STORAGE_MAX_FILE_SIZE = int(
     os.environ.get('OBJECT_STORAGE_MAX_FILE_SIZE', 5 * 1024 * 1024)
 )
-
-# Presigned download-URL lifetime (seconds) for private buckets. Default 1 hour.
-OBJECT_STORAGE_URL_EXPIRES_IN = int(os.environ.get('OBJECT_STORAGE_URL_EXPIRES_IN', 3600))
 
 ####################################
 # File Upload DIR

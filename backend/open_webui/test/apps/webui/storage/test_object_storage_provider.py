@@ -1,8 +1,9 @@
 """Unit tests for the generic object-storage provider abstraction.
 
 The Aliyun OSS provider is exercised with the oss2 SDK fully mocked, so these
-tests verify our wiring (per-bucket handle reuse, sign_url args, size accounting,
-config guard, reserved-provider behavior) without any network access.
+tests verify our wiring (per-bucket handle reuse, permanent public URL building,
+size accounting, config guard, reserved-provider behavior) without any network
+access.
 
 WHY these matter:
 - upload() must report the SERVER-confirmed byte count, not a client-trusted one.
@@ -87,13 +88,24 @@ class TestAliyunOSSProvider:
         result = provider.upload(data, 'b', 'k', 'application/octet-stream')
         assert result.size == 6
 
-    def test_presigned_url_uses_get_and_expiry(self, configured, monkeypatch):
-        _, bucket_handle = _install_fake_oss2(monkeypatch)
+    def test_public_url_is_permanent_virtual_hosted(self, configured, monkeypatch):
+        _install_fake_oss2(monkeypatch)
         provider = objstore.AliyunOSSProvider()
 
-        url = provider.generate_presigned_url('lenovo-sales-agent', 'PC/x/abc_f.txt', 3600)
-        bucket_handle.sign_url.assert_called_once_with('GET', 'PC/x/abc_f.txt', 3600)
-        assert url.startswith('https://')
+        # Public-read bucket -> permanent, unsigned virtual-hosted URL (no expiry).
+        url = provider.generate_public_url('lenovo-sales-agent', 'PC/x/abc_f.txt')
+        assert url == 'https://lenovo-sales-agent.oss-cn-hangzhou.aliyuncs.com/PC/x/abc_f.txt'
+
+    def test_public_url_strips_endpoint_scheme(self, monkeypatch):
+        # Endpoint configured with a scheme must not produce a doubled scheme.
+        monkeypatch.setattr(objstore, 'ALIYUN_OSS_ENDPOINT', 'https://oss-cn-hangzhou.aliyuncs.com')
+        monkeypatch.setattr(objstore, 'ALIYUN_OSS_ACCESS_KEY_ID', 'ak-id')
+        monkeypatch.setattr(objstore, 'ALIYUN_OSS_ACCESS_KEY_SECRET', 'ak-secret')
+        _install_fake_oss2(monkeypatch)
+        provider = objstore.AliyunOSSProvider()
+
+        url = provider.generate_public_url('b', 'k.txt')
+        assert url == 'https://b.oss-cn-hangzhou.aliyuncs.com/k.txt'
 
     def test_bucket_handles_are_cached_per_bucket(self, configured, monkeypatch):
         fake, _ = _install_fake_oss2(monkeypatch)
