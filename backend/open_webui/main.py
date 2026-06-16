@@ -106,6 +106,7 @@ from open_webui.routers import (
     terminals,
     automations,
     calendar,
+    object_storage,
 )
 
 from open_webui.routers.retrieval import (
@@ -1456,6 +1457,9 @@ app.include_router(utils.router, prefix='/api/v1/utils', tags=['utils'])
 app.include_router(terminals.router, prefix='/api/v1/terminals', tags=['terminals'])
 app.include_router(automations.router, prefix='/api/v1/automations', tags=['automations'])
 app.include_router(calendar.router, prefix='/api/v1/calendars', tags=['calendars'])
+app.include_router(
+    object_storage.router, prefix='/api/v1/object-storage', tags=['object-storage']
+)
 
 # SCIM 2.0 API for identity management
 if ENABLE_SCIM:

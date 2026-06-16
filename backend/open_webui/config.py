@@ -1022,6 +1022,34 @@ AZURE_STORAGE_CONTAINER_NAME = os.environ.get('AZURE_STORAGE_CONTAINER_NAME', No
 AZURE_STORAGE_KEY = os.environ.get('AZURE_STORAGE_KEY', None)
 
 ####################################
+# OBJECT STORAGE (generic upload API: Aliyun OSS / XCloud / Local S3)
+####################################
+
+# Which object-storage platform the generic /object-storage upload API targets.
+# Supported: 'aliyun' (implemented), 'xcloud' / 'local_s3' (reserved, not implemented).
+OBJECT_STORAGE_PROVIDER = os.environ.get('OBJECT_STORAGE_PROVIDER', 'aliyun')
+
+# Aliyun OSS credentials / connection. Provided via env only, never hardcoded.
+ALIYUN_OSS_ENDPOINT = os.environ.get('ALIYUN_OSS_ENDPOINT', None)
+ALIYUN_OSS_ACCESS_KEY_ID = os.environ.get('ALIYUN_OSS_ACCESS_KEY_ID', None)
+ALIYUN_OSS_ACCESS_KEY_SECRET = os.environ.get('ALIYUN_OSS_ACCESS_KEY_SECRET', None)
+ALIYUN_OSS_REGION = os.environ.get('ALIYUN_OSS_REGION', None)
+
+# Business-enum -> real bucket mapping. The frontend may NOT specify the real
+# bucket; it only sends a business enum (VOC / PC / ACC) which the server maps here.
+OBJECT_STORAGE_BUCKET_VOC = os.environ.get('OBJECT_STORAGE_BUCKET_VOC', 'lenovo-novadata-prod')
+OBJECT_STORAGE_BUCKET_PC = os.environ.get('OBJECT_STORAGE_BUCKET_PC', 'lenovo-sales-agent')
+OBJECT_STORAGE_BUCKET_ACC = os.environ.get('OBJECT_STORAGE_BUCKET_ACC', 'lenovo-sales-agent')
+
+# Max upload size (bytes); server rejects larger uploads with HTTP 413. Default 5MB.
+OBJECT_STORAGE_MAX_FILE_SIZE = int(
+    os.environ.get('OBJECT_STORAGE_MAX_FILE_SIZE', 5 * 1024 * 1024)
+)
+
+# Presigned download-URL lifetime (seconds) for private buckets. Default 1 hour.
+OBJECT_STORAGE_URL_EXPIRES_IN = int(os.environ.get('OBJECT_STORAGE_URL_EXPIRES_IN', 3600))
+
+####################################
 # File Upload DIR
 ####################################
 
