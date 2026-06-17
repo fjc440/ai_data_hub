@@ -130,7 +130,7 @@
 			case 'automations':
 				return (
 					$config?.features?.enable_automations &&
-					($user?.role === 'admin' || $user?.permissions?.features?.automations)
+					($user?.role === 'admin' || ($user?.permissions?.features?.automations ?? true))
 				);
 			case 'calendar':
 				return (
@@ -1077,7 +1077,7 @@
 					<div class="px-2 flex justify-center text-gray-800 dark:text-gray-200">
 						<a
 							id="sidebar-new-chat-button"
-							class="group grow flex h-9 items-center gap-3 rounded-xl px-3 bg-[#f0f0f0] hover:bg-[#e5e5e5] dark:bg-gray-900 dark:hover:bg-gray-800 transition outline-none"
+							class="group grow flex h-9 items-center gap-3 rounded-xl px-3 hover:bg-[#f0f0f0] dark:hover:bg-gray-900 transition outline-none text-[#676767] dark:text-gray-400 hover:text-[#111] dark:hover:text-white"
 							href="/"
 							draggable="false"
 							on:click={newChatHandler}
@@ -1097,7 +1097,7 @@
 						</a>
 					</div>
 
-					<div id="pinned-menu-items-list" class="mt-2">
+					<div id="pinned-menu-items-list" class="mt-0">
 						{#each pinnedItems as itemId (itemId)}
 							{@const meta = getMenuItemMeta(itemId)}
 							{#if meta && isMenuItemVisible(itemId)}
