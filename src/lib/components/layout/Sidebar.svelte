@@ -80,7 +80,7 @@
 	import RecentChatsDropdown from './Sidebar/RecentChatsDropdown.svelte';
 
 	const BREAKPOINT = 768;
-	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace'];
+	const DEFAULT_PINNED_ITEMS = ['notes', 'workspace', 'automations'];
 
 	let scrollTop = 0;
 
