@@ -30,10 +30,7 @@
 
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
-	import Funnel from '$lib/components/icons/Funnel.svelte';
-	import ListBullet from '$lib/components/icons/ListBullet.svelte';
-	import ChartBar from '$lib/components/icons/ChartBar.svelte';
-	import QuestionMarkCircle from '$lib/components/icons/QuestionMarkCircle.svelte';
+	import { getSuggestionIcon } from './suggestionIcons';
 	import MessageInput from './MessageInput.svelte';
 	import FolderPlaceholder from './Placeholder/FolderPlaceholder.svelte';
 	import FolderTitle from './Placeholder/FolderTitle.svelte';
@@ -75,71 +72,12 @@
 	let models = [];
 	let selectedModelIdx = 0;
 
-	const SCENARIOS = [
-		{
-			icon: Funnel,
-			label: { en: 'Product Recommendation', zh: '产品推荐' },
-			guide: { en: 'Describe your needs', zh: '告诉我，你的需求' },
-			suggestions: [
-				{ en: 'Recommend me a dock with 4 USB-A ports', zh: '给我推荐一个有4个USB-A口的扩展坞' },
-				{ en: 'Recommend Lenovo keyboards under $30', zh: '给我推荐 $30 以下的联想键盘' },
-				{
-					en: 'Please recommend a mouse with a warranty period of more than one year',
-					zh: '给我推荐一款保修期1年以上的鼠标'
-				}
-			]
-		},
-		{
-			icon: ListBullet,
-			label: { en: 'Amazon Listing', zh: '亚马逊模板' },
-			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
-			suggestions: [
-				{
-					en: 'Generate amazon listing for TBT5 Smart Dock',
-					zh: '给联想TBT5 Smart Dock生成一个亚马逊上架模板'
-				},
-				{ en: 'Generate amazon listing for 4XD1S19778', zh: '给4XD1S19778生成一个亚马逊上架模板' },
-				{
-					en: 'Amazon listing template for the Lenovo Essential Wired Combo Keyboard and Mouse.',
-					zh: 'Lenovo Essential Wired Combo Keyboard and Mouse的亚马逊模板'
-				}
-			]
-		},
-		{
-			icon: ChartBar,
-			label: { en: 'Report Generation', zh: '产品报告' },
-			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
-			suggestions: [
-				{
-					en: 'Give me product report for X9 Earbuds-NA Version',
-					zh: '针对X9 Earbuds-NA Version生成一个报告'
-				},
-				{ en: 'Give me product report for 4XD1S19778', zh: '给4XD1S19778生成一给报告' },
-				{
-					en: 'Report on the Lenovo Integrated Phone Stand for Keyboard 6000.',
-					zh: 'Lenovo Integrated Phone Stand for Keyboard 6000的报告'
-				}
-			]
-		},
-		{
-			icon: QuestionMarkCircle,
-			label: { en: 'Product Q&A', zh: '产品问答' },
-			guide: { en: 'Tell me the product name or PN code', zh: '输入产品名称或 PN 码' },
-			suggestions: [
-				{ en: 'Give me specifications about Headset 6550', zh: '帮我查下6550这款耳机的规格' },
-				{
-					en: 'I want to know the compatibility of 4XD1S19778',
-					zh: '我想知道 4XD1S19778 的兼容性'
-				},
-				{
-					en: 'EOL of Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams)',
-					zh: 'Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams) 下线时间'
-				}
-			]
-		}
-	];
+	$: SCENARIOS = ($config?.prompt_suggestion_categories ?? []).map((c) => ({
+		...c,
+		icon: getSuggestionIcon(c.icon)
+	}));
 
-	let activeScenario: (typeof SCENARIOS)[0] | null = null;
+	let activeScenario: any = null;
 
 	const GREETINGS = [
 		{ en: '{name}, what would you like to explore?', zh: '{name}，想了解点什么？' },
