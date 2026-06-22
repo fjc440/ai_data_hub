@@ -314,3 +314,4 @@ cypress/screenshots
 
 # agent-browser screenshots and automated snapshots
 snapshots/
+deploy/output/

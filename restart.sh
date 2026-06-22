@@ -1,0 +1,52 @@
+#!/bin/bash
+
+CONTAINER="ai-data-hub"
+IMAGE="open-webui:latest"
+DB_BACKUP="/home/ubuntu/Desktop/vertical_ai/db/webui.db"
+
+echo "▶ 当前容器状态："
+docker inspect --format \
+  '  image:  {{.Config.Image}}
+  status: {{.State.Status}}
+  ports:  {{json .NetworkSettings.Ports}}' \
+  "$CONTAINER" 2>/dev/null || echo "  （容器不存在）"
+
+echo ""
+read -rp "确认用新镜像替换？[y/N] " confirm
+[[ "$confirm" =~ ^[Yy]$ ]] || { echo "已取消"; exit 0; }
+
+echo ""
+echo "▶ 备份数据库..."
+mkdir -p "$(dirname "$DB_BACKUP")"
+docker cp "$CONTAINER":/app/backend/data/webui.db "$DB_BACKUP" 2>/dev/null && \
+  echo "  已备份到 $DB_BACKUP" || echo "  （旧容器不存在，跳过备份）"
+
+echo "▶ 停止并删除旧容器..."
+docker rm -f "$CONTAINER" 2>/dev/null || true
+
+echo "▶ 启动新容器..."
+docker run -d \
+  --name "$CONTAINER" \
+  --restart always \
+  -p 3001:3000 \
+  -e WEBUI_SSL_CERT_VERIFY=false \
+  -e AIOHTTP_CLIENT_SESSION_SSL=False \
+  -e HOST=0.0.0.0 \
+  -e PORT=3000 \
+  "$IMAGE"
+
+echo "▶ 等待容器启动..."
+sleep 3
+
+echo "▶ 恢复数据库..."
+if [ -f "$DB_BACKUP" ]; then
+  docker cp "$DB_BACKUP" "$CONTAINER":/app/backend/data/webui.db
+  docker restart "$CONTAINER"
+  echo "  数据库已恢复，容器已重启"
+else
+  echo "  无备份文件，跳过恢复"
+fi
+
+echo ""
+echo "✓ 完成"
+docker ps --filter "name=$CONTAINER" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
