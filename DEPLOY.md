@@ -23,7 +23,7 @@ chmod +x export-image.sh
 
 ```bash
 scp deploy/output/open-webui_*.tar \
-  ubuntu@192.168.36.35:~/Desktop/vertical_ai/ai-data-hub-v1/deploy/
+  ubuntu@10.106.36.35:~/Desktop/vertical_ai/ai-data-hub-v1/deploy/
 ```
 
 ---
