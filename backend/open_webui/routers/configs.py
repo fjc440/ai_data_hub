@@ -650,6 +650,38 @@ async def set_default_suggestions(
 
 
 ############################
+# SetPromptSuggestionCategories
+############################
+
+
+class PromptSuggestionCategory(BaseModel):
+    icon: str = 'Funnel'
+    label: dict = {}
+    guide: dict = {}
+    suggestions: list[dict] = []
+
+
+class SetPromptSuggestionCategoriesForm(BaseModel):
+    categories: list[PromptSuggestionCategory]
+
+
+@router.get('/suggestion_categories', response_model=list[PromptSuggestionCategory])
+async def get_prompt_suggestion_categories(request: Request, user=Depends(get_verified_user)):
+    return request.app.state.config.PROMPT_SUGGESTION_CATEGORIES
+
+
+@router.post('/suggestion_categories', response_model=list[PromptSuggestionCategory])
+async def set_prompt_suggestion_categories(
+    request: Request,
+    form_data: SetPromptSuggestionCategoriesForm,
+    user=Depends(get_admin_user),
+):
+    data = form_data.model_dump()
+    request.app.state.config.PROMPT_SUGGESTION_CATEGORIES = data['categories']
+    return request.app.state.config.PROMPT_SUGGESTION_CATEGORIES
+
+
+############################
 # SetBanners
 ############################
 
