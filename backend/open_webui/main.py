@@ -415,6 +415,7 @@ from open_webui.config import (
     PENDING_USER_OVERLAY_CONTENT,
     PENDING_USER_OVERLAY_TITLE,
     DEFAULT_PROMPT_SUGGESTIONS,
+    PROMPT_SUGGESTION_CATEGORIES,
     DEFAULT_MODELS,
     DEFAULT_PINNED_MODELS,
     DEFAULT_ARENA_MODEL,
@@ -898,6 +899,7 @@ app.state.config.DEFAULT_MODEL_PARAMS = DEFAULT_MODEL_PARAMS
 
 
 app.state.config.DEFAULT_PROMPT_SUGGESTIONS = DEFAULT_PROMPT_SUGGESTIONS
+app.state.config.PROMPT_SUGGESTION_CATEGORIES = PROMPT_SUGGESTION_CATEGORIES
 app.state.config.DEFAULT_USER_ROLE = DEFAULT_USER_ROLE
 app.state.config.DEFAULT_GROUP_ID = DEFAULT_GROUP_ID
 
@@ -2409,6 +2411,7 @@ async def get_app_config(request: Request):
                 'default_models': app.state.config.DEFAULT_MODELS,
                 'default_pinned_models': app.state.config.DEFAULT_PINNED_MODELS,
                 'default_prompt_suggestions': app.state.config.DEFAULT_PROMPT_SUGGESTIONS,
+                'prompt_suggestion_categories': app.state.config.PROMPT_SUGGESTION_CATEGORIES,
                 'user_count': user_count,
                 'code': {
                     'engine': app.state.config.CODE_EXECUTION_ENGINE,
