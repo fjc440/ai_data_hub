@@ -1315,6 +1315,65 @@ DEFAULT_PROMPT_SUGGESTIONS = PersistentConfig(
     default_prompt_suggestions,
 )
 
+# Two-level prompt suggestion categories rendered as bubbles on the chat
+# placeholder. Each category: {icon, label:{en,zh}, guide:{en,zh},
+# suggestions:[{en,zh}]}. Default seed mirrors the previously hardcoded
+# SCENARIOS so behavior is unchanged with zero admin action.
+try:
+    prompt_suggestion_categories = json.loads(os.environ.get('PROMPT_SUGGESTION_CATEGORIES', '[]'))
+except Exception as e:
+    log.exception(f'Error loading PROMPT_SUGGESTION_CATEGORIES: {e}')
+    prompt_suggestion_categories = []
+if prompt_suggestion_categories == []:
+    prompt_suggestion_categories = [
+        {
+            'icon': 'Funnel',
+            'label': {'en': 'Product Recommendation', 'zh': '产品推荐'},
+            'guide': {'en': 'Describe your needs', 'zh': '告诉我，你的需求'},
+            'suggestions': [
+                {'en': 'Recommend me a dock with 4 USB-A ports', 'zh': '给我推荐一个有4个USB-A口的扩展坞'},
+                {'en': 'Recommend some Lenovo wireless mouse under $50', 'zh': '给我推荐几款 $50 以下的联想无线鼠标'},
+                {'en': 'Please recommend a backpack with the function of shockproof and waterproof', 'zh': '给我推荐一款支持防水的电脑包'},
+            ],
+        },
+        {
+            'icon': 'ListBullet',
+            'label': {'en': 'Amazon Listing', 'zh': '亚马逊模板'},
+            'guide': {'en': 'Tell me the product name or PN code', 'zh': '输入产品名称或 PN 码'},
+            'suggestions': [
+                {'en': 'Generate amazon listing for TBT5 Smart Dock', 'zh': '给联想TBT5 Smart Dock生成一个亚马逊上架模板'},
+                {'en': 'Generate amazon listing for 4XD1S19778', 'zh': '给4XD1S19778生成一个亚马逊上架模板'},
+                {'en': 'Amazon listing template for the Lenovo Essential Wired Combo Keyboard and Mouse.', 'zh': 'Lenovo Essential Wired Combo Keyboard and Mouse的亚马逊模板'},
+            ],
+        },
+        {
+            'icon': 'ChartBar',
+            'label': {'en': 'Report Generation', 'zh': '产品报告'},
+            'guide': {'en': 'Tell me the product name or PN code', 'zh': '输入产品名称或 PN 码'},
+            'suggestions': [
+                {'en': 'Give me product report for X9 Earbuds-NA Version', 'zh': '针对X9 Earbuds-NA Version生成一个报告'},
+                {'en': 'Give me product report for 4XD1S19778', 'zh': '给4XD1S19778生成一给报告'},
+                {'en': 'Report on the Lenovo Integrated Phone Stand for Keyboard 6000.', 'zh': 'Lenovo Integrated Phone Stand for Keyboard 6000的报告'},
+            ],
+        },
+        {
+            'icon': 'QuestionMarkCircle',
+            'label': {'en': 'Product Q&A', 'zh': '产品问答'},
+            'guide': {'en': 'Tell me the product name or PN code', 'zh': '输入产品名称或 PN 码'},
+            'suggestions': [
+                {'en': 'Give me specifications about Headset 6550', 'zh': '帮我查下6550这款耳机的规格'},
+                {'en': 'I want to know the compatibility of 4XD1S19778', 'zh': '我想知道 4XD1S19778 的兼容性'},
+                {'en': 'EOL of Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams)', 'zh': 'Lenovo Dual-Mode Wireless ANC Headset 6550 (USB-C, Teams) 下线时间'},
+            ],
+        },
+    ]
+
+PROMPT_SUGGESTION_CATEGORIES = PersistentConfig(
+    'PROMPT_SUGGESTION_CATEGORIES',
+    'ui.prompt_suggestion_categories',
+    prompt_suggestion_categories,
+)
+
 MODEL_ORDER_LIST = PersistentConfig(
     'MODEL_ORDER_LIST',
     'ui.model_order_list',
