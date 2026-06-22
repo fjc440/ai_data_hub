@@ -5,6 +5,11 @@
 	import { toast } from 'svelte-sonner';
 
 	import { getBaseModels } from '$lib/apis/models';
+	import {
+		getPromptSuggestionCategories,
+		setPromptSuggestionCategories
+	} from '$lib/apis/configs';
+	import PromptSuggestionCategories from './Interface/PromptSuggestionCategories.svelte';
 
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import Switch from '$lib/components/common/Switch.svelte';
@@ -37,6 +42,19 @@
 
 	const updateInterfaceHandler = async () => {
 		taskConfig = await updateTaskConfig(localStorage.token, taskConfig);
+
+		const savedCategories = await setPromptSuggestionCategories(
+			localStorage.token,
+			promptSuggestionCategories
+		).catch((err) => {
+			toast.error(`${err}`);
+			return null;
+		});
+
+		if (savedCategories) {
+			promptSuggestionCategories = savedCategories;
+			config.set({ ...$config, prompt_suggestion_categories: savedCategories } as any);
+		}
 	};
 
 	let workspaceModels = null;
@@ -44,9 +62,14 @@
 
 	let models = null;
 
+	let promptSuggestionCategories: any[] = [];
+
 	const init = async () => {
 		try {
 			taskConfig = await getTaskConfig(localStorage.token);
+
+			promptSuggestionCategories =
+				(await getPromptSuggestionCategories(localStorage.token).catch(() => [])) ?? [];
 
 			workspaceModels = await getBaseModels(localStorage.token);
 			baseModels = await getModels(localStorage.token, null, false);
@@ -404,6 +427,16 @@
 							)}
 						/>
 					</Tooltip>
+				</div>
+
+				<div class="mb-3.5">
+					<div class=" mb-1 text-base font-medium">
+						{$i18n.t('Prompt Suggestion Categories')}
+					</div>
+
+					<hr class=" border-gray-100/30 dark:border-gray-850/30 my-2" />
+
+					<PromptSuggestionCategories bind:categories={promptSuggestionCategories} />
 				</div>
 			</div>
 		</div>
