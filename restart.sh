@@ -24,6 +24,7 @@ docker cp "$CONTAINER":/app/backend/data/webui.db "$DB_BACKUP" 2>/dev/null && \
 
 echo "▶ 停止旧容器（保留，不删除）..."
 OLD_CONTAINER="${CONTAINER}_old"
+docker rm "$OLD_CONTAINER" 2>/dev/null && echo "  已清理上次遗留的 $OLD_CONTAINER" || true
 docker stop "$CONTAINER" 2>/dev/null || true
 docker rename "$CONTAINER" "$OLD_CONTAINER" 2>/dev/null || true
 echo "  旧容器已重命名为 $OLD_CONTAINER"
