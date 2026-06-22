@@ -23,6 +23,11 @@ services:
     environment:
       - 'OLLAMA_BASE_URL=http://ollama:11434'
       - 'WEBUI_SECRET_KEY='
+      - 'OBJECT_STORAGE_PROVIDER=aliyun'
+      - 'ALIYUN_OSS_ENDPOINT=oss-cn-hangzhou.aliyuncs.com'
+      - 'ALIYUN_OSS_REGION=oss-cn-hangzhou'
+      - 'ALIYUN_OSS_ACCESS_KEY_ID=LTAI5t8yRrJg3gyj9spJYJMk'
+      - 'ALIYUN_OSS_ACCESS_KEY_SECRET=O0Kt28Bu8yH233Q0PhfLeHgabReQk4'
     extra_hosts:
       - host.docker.internal:host-gateway
     restart: unless-stopped

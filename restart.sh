@@ -21,8 +21,11 @@ mkdir -p "$(dirname "$DB_BACKUP")"
 docker cp "$CONTAINER":/app/backend/data/webui.db "$DB_BACKUP" 2>/dev/null && \
   echo "  已备份到 $DB_BACKUP" || echo "  （旧容器不存在，跳过备份）"
 
-echo "▶ 停止并删除旧容器..."
-docker rm -f "$CONTAINER" 2>/dev/null || true
+echo "▶ 停止旧容器（保留，不删除）..."
+OLD_CONTAINER="${CONTAINER}_old"
+docker stop "$CONTAINER" 2>/dev/null || true
+docker rename "$CONTAINER" "$OLD_CONTAINER" 2>/dev/null || true
+echo "  旧容器已重命名为 $OLD_CONTAINER"
 
 echo "▶ 启动新容器..."
 docker run -d \
@@ -50,3 +53,6 @@ fi
 echo ""
 echo "✓ 完成"
 docker ps --filter "name=$CONTAINER" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+echo ""
+echo "⚠ 旧容器 $OLD_CONTAINER 已停止保留，确认无误后执行以下命令删除："
+echo "  docker rm $OLD_CONTAINER"

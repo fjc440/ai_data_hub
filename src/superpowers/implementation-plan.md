@@ -103,6 +103,15 @@
 | 10.3 | Wire frontend feedback submission API                          | Done   | `src/lib/apis/evaluations/index.ts`, `src/lib/components/layout/Sidebar/FeedbackModal.svelte`                 |
 | 10.4 | Validate modal behavior and backend submission                 | Done   | `src/lib/components/layout/Sidebar/UserMenu.svelte`, `src/lib/components/layout/Sidebar/FeedbackModal.svelte` |
 
+## Phase 11: Ubuntu Build Failure Incident Response
+
+| #    | Task                                                                  | Status      | Files                                             |
+| ---- | --------------------------------------------------------------------- | ----------- | ------------------------------------------------- |
+| 11.1 | Document the EPIPE investigation, evidence, root cause, and timeline  | Done        | `src/superpowers/security-incident-2026-06-22.md` |
+| 11.2 | Preserve malicious persistence and executable artifacts on the host   | Done        | Server quarantine directory                       |
+| 11.3 | Disable malicious cron persistence and stop the associated process    | Done        | `/etc/cron.d/apt-compat`, running processes       |
+| 11.4 | Verify persistence does not return and full build succeeds            | Done        | Server runtime                                    |
+
 ---
 
 ## Skipped (by decision)
