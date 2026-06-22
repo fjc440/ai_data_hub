@@ -3,6 +3,7 @@
 CONTAINER="ai-data-hub"
 IMAGE="open-webui:latest"
 DB_BACKUP="/home/ubuntu/Desktop/vertical_ai/db/webui.db"
+ENV_FILE="$(dirname "$0")/.env_prod"
 
 echo "▶ 当前容器状态："
 docker inspect --format \
@@ -28,6 +29,11 @@ docker rename "$CONTAINER" "$OLD_CONTAINER" 2>/dev/null || true
 echo "  旧容器已重命名为 $OLD_CONTAINER"
 
 echo "▶ 启动新容器..."
+ENV_ARGS=""
+if [ -f "$ENV_FILE" ]; then
+  ENV_ARGS="--env-file $ENV_FILE"
+  echo "  加载环境变量：$ENV_FILE"
+fi
 docker run -d \
   --name "$CONTAINER" \
   --restart always \
@@ -36,6 +42,7 @@ docker run -d \
   -e AIOHTTP_CLIENT_SESSION_SSL=False \
   -e HOST=0.0.0.0 \
   -e PORT=3000 \
+  $ENV_ARGS \
   "$IMAGE"
 
 echo "▶ 等待容器启动..."
