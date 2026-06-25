@@ -112,6 +112,13 @@
 | 11.3 | Disable malicious cron persistence and stop the associated process    | Done        | `/etc/cron.d/apt-compat`, running processes       |
 | 11.4 | Verify persistence does not return and full build succeeds            | Done        | Server runtime                                    |
 
+## Phase 12: Open Terminal Single-Container Hardening
+
+| #    | Task                                                               | Status      | Files                                                   |
+| ---- | ------------------------------------------------------------------ | ----------- | ------------------------------------------------------- |
+| 12.1 | Review failure modes and define layered session-reclamation design | Done   | `src/superpowers/open-terminal-single-container-hardening.md` |
+| 12.2 | Document deployment gates, monitoring, rollback, and verification  | Done   | `src/superpowers/open-terminal-single-container-hardening.md` |
+
 ---
 
 ## Skipped (by decision)
