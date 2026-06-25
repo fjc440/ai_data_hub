@@ -5,12 +5,13 @@
 
 	interface GroupOption {
 		label: string;
-		options: string[];
+		options: MenuOption[];
 	}
 
 	interface ListOption {
 		label: string;
 		value: string;
+		disabled?: boolean;
 	}
 
 	interface IntentMenuSchema {
@@ -42,6 +43,8 @@
 
 	function getSubmitText(option: MenuOption): string {
 		if (typeof option === 'string') return option;
+		// groups: 回传裸 value(intent_key),对齐 route_product 的 selected_intent 回流
+		if (schema.layout === 'groups') return option.value || option.label;
 		return option.value ? `${option.label} (PN: ${option.value})` : option.label;
 	}
 
@@ -60,8 +63,12 @@
 		return submittedText === text || selectedOptions.has(text);
 	}
 
+	function isOptionDisabled(option: MenuOption): boolean {
+		return typeof option !== 'string' && option.disabled === true;
+	}
+
 	function handleOptionClick(option: MenuOption) {
-		if (submittedText !== null) return;
+		if (submittedText !== null || isOptionDisabled(option)) return;
 		const text = getSubmitText(option);
 		if (schema.select_type === 'single') {
 			submittedText = text;
@@ -116,32 +123,33 @@
 	{/if}
 
 	{#if schema.layout === 'groups' && schema.groups}
-		<div class="space-y-3">
+		<div class="flex gap-3">
 			{#each schema.groups as group}
-				<div class="flex items-start gap-4">
+				<div class="flex flex-1 flex-col gap-2">
 					<div
-						class="w-24 flex-shrink-0 pt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#999] dark:text-gray-500"
+						class="pb-1 text-center text-[13px] font-medium text-[#111] dark:text-gray-100"
 					>
 						{group.label}
 					</div>
-					<div class="flex flex-wrap gap-2">
-						{#each group.options as option}
-							{@const text = option}
-							{@const sel = isSelected(text)}
-							<button
-								type="button"
-								disabled={submitted}
-								on:click={() => handleOptionClick(option)}
-								class={`rounded-full border px-4 py-2 text-[13px] transition-all duration-150 ${
-									sel
-										? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
+					{#each group.options as option}
+						{@const text = getSubmitText(option)}
+						{@const sel = isSelected(text)}
+						{@const optionDisabled = isOptionDisabled(option)}
+						<button
+							type="button"
+							disabled={submitted || optionDisabled}
+							on:click={() => handleOptionClick(option)}
+							class={`w-full rounded-[18px] border px-4 py-2.5 text-center text-[13px] transition-all duration-150 ${
+								sel
+									? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
+									: optionDisabled
+										? 'cursor-not-allowed border-[#e5e5e5] bg-[#f7f7f8] text-[#aaa] opacity-60 dark:border-gray-700 dark:bg-white/5 dark:text-gray-600'
 										: 'border-[#e5e5e5] bg-white text-[#676767] hover:border-[#999] hover:bg-[#f7f7f8] hover:text-[#111] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
-								} ${submitted && !sel ? 'opacity-40' : ''} ${submitted ? 'cursor-default' : 'cursor-pointer'}`}
-							>
-								{option}
-							</button>
-						{/each}
-					</div>
+							} ${submitted && !sel ? 'opacity-40' : ''} ${submitted ? 'cursor-default' : optionDisabled ? '' : 'cursor-pointer'}`}
+						>
+							{getOptionLabel(option)}
+						</button>
+					{/each}
 				</div>
 			{/each}
 		</div>
@@ -151,15 +159,18 @@
 				{@const text = getSubmitText(option)}
 				{@const sel = isSelected(text)}
 				{@const label = getOptionLabel(option)}
+				{@const optionDisabled = isOptionDisabled(option)}
 				<button
 					type="button"
-					disabled={submitted}
+					disabled={submitted || optionDisabled}
 					on:click={() => handleOptionClick(option)}
 					class={`w-full rounded-[26px] border px-5 py-2.5 text-left transition-all duration-150 ${
 						sel
 							? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
-							: 'border-[#e5e5e5] bg-white text-[#676767] hover:border-[#999] hover:bg-[#f7f7f8] hover:text-[#111] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
-					} ${submitted && !sel ? 'opacity-45' : ''} ${submitted ? 'cursor-default' : 'cursor-pointer'} ${useTwoColumnList ? 'min-h-[3.00rem]' : ''}`}
+							: optionDisabled
+								? 'cursor-not-allowed border-[#e5e5e5] bg-[#f7f7f8] text-[#aaa] opacity-60 dark:border-gray-700 dark:bg-white/5 dark:text-gray-600'
+								: 'border-[#e5e5e5] bg-white text-[#676767] hover:border-[#999] hover:bg-[#f7f7f8] hover:text-[#111] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
+					} ${submitted && !sel ? 'opacity-45' : ''} ${submitted ? 'cursor-default' : optionDisabled ? '' : 'cursor-pointer'} ${useTwoColumnList ? 'min-h-[3.00rem]' : ''}`}
 				>
 					<span class="block text-[13px] leading-6">{label}</span>
 					{#if typeof option !== 'string' && option.value}
