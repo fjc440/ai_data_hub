@@ -24,6 +24,7 @@
 	import ConsecutiveDetailsGroup from './ConsecutiveDetailsGroup.svelte';
 	import IntentMenuPanel from '$lib/components/chat/Messages/IntentMenuPanel.svelte';
 	import ProductGalleryPanel from '$lib/components/chat/Messages/ProductGalleryPanel.svelte';
+	import ProductRecommendPanel from '$lib/components/chat/Messages/ProductRecommendPanel.svelte';
 
 	import HtmlToken from './HTMLToken.svelte';
 	import Clipboard from '$lib/components/icons/Clipboard.svelte';
@@ -590,6 +591,16 @@
 					<ProductGalleryPanel {schema} />
 				{/if}
 			{/if}
+		{:else if token?.attributes?.type === 'product_recommend'}
+			{#if done}
+				{@const schema = parseIntentMenuSchema(token.attributes.arguments)}
+				{#if schema}
+					<ProductRecommendPanel
+						{schema}
+						onSelect={(text) => onMenuSelect(text)}
+					/>
+				{/if}
+			{/if}
 		{:else if token?.attributes?.type === 'tool_calls'}
 			<!-- Tool calls have dedicated handling with ToolCallDisplay component -->
 			<ToolCallDisplay
@@ -739,6 +750,11 @@
 			<div transition:fly={{ y: 18, duration: 240, opacity: 0.18 }}>
 				{#if panel.schema?.type === 'product_gallery'}
 					<ProductGalleryPanel schema={panel.schema} />
+				{:else if panel.schema?.type === 'product_recommend'}
+					<ProductRecommendPanel
+						schema={panel.schema}
+						onSelect={(text) => onMenuSelect(text)}
+					/>
 				{:else}
 					<IntentMenuPanel
 						schema={panel.schema}

@@ -17,6 +17,7 @@
 	import FullHeightIframe from './FullHeightIframe.svelte';
 	import IntentMenuPanel from '../chat/Messages/IntentMenuPanel.svelte';
 	import ProductGalleryPanel from '../chat/Messages/ProductGalleryPanel.svelte';
+	import ProductRecommendPanel from '../chat/Messages/ProductRecommendPanel.svelte';
 	import { settings } from '$lib/stores';
 
 	export let id: string = '';
@@ -127,7 +128,9 @@
 			panel.includes('type="intent_menu"') ||
 			panel.includes("type='intent_menu'") ||
 			panel.includes('type="product_gallery"') ||
-			panel.includes("type='product_gallery'");
+			panel.includes("type='product_gallery'") ||
+			panel.includes('type="product_recommend"') ||
+			panel.includes("type='product_recommend'");
 
 		if (!hasRenderablePanel) {
 			return null;
@@ -321,6 +324,8 @@
 			<div class="mt-3 space-y-3">
 				{#if toolCardPanelSchema.type === 'product_gallery'}
 					<ProductGalleryPanel schema={toolCardPanelSchema} />
+				{:else if toolCardPanelSchema.type === 'product_recommend'}
+					<ProductRecommendPanel schema={toolCardPanelSchema} />
 				{:else}
 					<IntentMenuPanel schema={toolCardPanelSchema} />
 				{/if}
