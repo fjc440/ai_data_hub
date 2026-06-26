@@ -43,9 +43,7 @@
 
 <ImagePreview bind:show={showPreview} src={previewSrc} alt={previewAlt} />
 
-<div
-	class="my-2 w-full max-w-[56rem] rounded-[28px] border border-[#e5e5e5] bg-white px-6 pb-6 pt-6 shadow-[0_1px_0_rgba(17,17,17,0.02)] dark:border-gray-800 dark:bg-gray-900"
->
+<div class="my-2 w-full max-w-[56rem]">
 	<div class="mb-3">
 		<h3 class="text-[14px] font-semibold text-[#111] dark:text-gray-100">{schema.title}</h3>
 	</div>

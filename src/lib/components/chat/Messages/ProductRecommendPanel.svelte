@@ -44,12 +44,11 @@
 	}
 </script>
 
-<div
-	class="my-2 w-full max-w-[56rem] rounded-[28px] border border-[#e5e5e5] bg-white px-6 pb-6 pt-6 shadow-[0_1px_0_rgba(17,17,17,0.02)] dark:border-gray-800 dark:bg-gray-900"
->
-	<div class="mb-3">
-		<h3 class="text-[14px] font-semibold text-[#111] dark:text-gray-100">{schema.title}</h3>
-	</div>
+<!-- 无外框，直接渲染轮播 -->
+<div class="my-2 w-full">
+	{#if schema.title}
+		<h3 class="mb-3 text-[14px] font-semibold text-[#111] dark:text-gray-100">{schema.title}</h3>
+	{/if}
 
 	{#if items.length > 0}
 		<div class="relative">
@@ -57,7 +56,7 @@
 			<button
 				type="button"
 				on:click={() => scrollBy(-232)}
-				class="absolute left-[-16px] top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[16px] text-[#9ca3af] transition-all hover:border-[#d1d5db] hover:text-[#1a1a1a] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500"
+				class="absolute left-[-16px] top-[70px] z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[16px] text-[#9ca3af] transition-all hover:border-[#d1d5db] hover:text-[#1a1a1a] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500"
 				aria-label="scroll left"
 			>‹</button>
 
@@ -70,7 +69,7 @@
 					{@const isSelected = submittedText !== null && submittedText.includes(item.pn)}
 					<!-- svelte-ignore a11y-interactive-supports-focus -->
 					<div
-						class={`group relative flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white transition-all dark:border-gray-700 dark:bg-gray-850/50 ${
+						class={`group/card relative flex w-[220px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white transition-all dark:border-gray-700 dark:bg-gray-850/50 ${
 							submitted && !isSelected ? 'pointer-events-none opacity-40' : ''
 						} ${submitted ? '' : 'cursor-pointer hover:border-[#d1d5db]'}`}
 						role="button"
@@ -96,20 +95,14 @@
 							{/if}
 						</div>
 
-						<!-- 卡体 -->
-						<div class="flex flex-1 flex-col gap-2 p-3">
-							{#if item.badge}
-								<span
-									class="w-fit rounded bg-[#f4f4f5] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6b7280]"
-									>{item.badge}</span
-								>
-							{/if}
+						<!-- 卡体：标题 → PN → 价格 → [divider] → tags -->
+						<div class="flex flex-1 flex-col p-3">
 							<div
-								class="line-clamp-2 text-[14px] font-semibold leading-[1.4] text-[#1a1a1a] dark:text-gray-100"
+								class="mb-1.5 line-clamp-2 text-[14px] font-semibold leading-[1.4] text-[#1a1a1a] dark:text-gray-100"
 							>
 								{item.product}
 							</div>
-							<div class="flex items-center gap-1.5">
+							<div class="mb-2 flex items-center gap-1.5">
 								<span class="font-mono text-[12px] text-[#6b7280] dark:text-gray-400"
 									>{item.pn}</span
 								>
@@ -135,7 +128,7 @@
 								</button>
 							</div>
 							{#if item.price}
-								<div class="text-[17px] font-bold text-[#1a1a1a] dark:text-gray-100">
+								<div class="mb-0 text-[17px] font-bold text-[#1a1a1a] dark:text-gray-100">
 									${item.price}
 								</div>
 							{/if}
@@ -146,17 +139,17 @@
 									{#each item.tags as tag}
 										<span
 											class="rounded bg-[#f4f4f5] px-2 py-0.5 text-[11px] text-[#6b7280] dark:bg-gray-700 dark:text-gray-400"
-											>{tag}</span
+											>{tag.length > 28 ? tag.slice(0, 26) + '…' : tag}</span
 										>
 									{/each}
 								</div>
 							{/if}
 						</div>
 
-						<!-- Hover overlay -->
+						<!-- Hover overlay（group/card 命名，只影响本卡） -->
 						{#if !submitted}
 							<div
-								class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-[rgba(26,26,26,0.78)] text-center text-[14px] font-medium leading-[1.5] text-white opacity-0 backdrop-blur-[2px] transition-opacity duration-[180ms] group-hover:opacity-100"
+								class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-[rgba(26,26,26,0.78)] text-center text-[14px] font-medium leading-[1.5] text-white opacity-0 backdrop-blur-[2px] transition-opacity duration-[180ms] group-hover/card:opacity-100"
 							>
 								<div class="flex flex-col items-center gap-2">
 									<span>Click to learn more</span>
@@ -172,7 +165,7 @@
 			<button
 				type="button"
 				on:click={() => scrollBy(232)}
-				class="absolute right-[-16px] top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[16px] text-[#9ca3af] transition-all hover:border-[#d1d5db] hover:text-[#1a1a1a] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500"
+				class="absolute right-[-16px] top-[70px] z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#e5e7eb] bg-white text-[16px] text-[#9ca3af] transition-all hover:border-[#d1d5db] hover:text-[#1a1a1a] dark:border-gray-700 dark:bg-gray-800 dark:text-gray-500"
 				aria-label="scroll right"
 			>›</button>
 		</div>
