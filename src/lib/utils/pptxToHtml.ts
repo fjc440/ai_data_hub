@@ -35,6 +35,27 @@ const resolveColor = (fillEl: Element): string | null => {
 	return null;
 };
 
+const drawPresetPath = (
+	ctx: CanvasRenderingContext2D,
+	geom: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number
+) => {
+	if (geom === 'ellipse') {
+		ctx.beginPath();
+		ctx.ellipse(x + w / 2, y + h / 2, Math.max(1, w / 2), Math.max(1, h / 2), 0, 0, Math.PI * 2);
+		return true;
+	}
+	if (geom === 'rect') {
+		ctx.beginPath();
+		ctx.rect(x, y, w || 1, h || 1);
+		return true;
+	}
+	return false;
+};
+
 /** Load a data URI into an Image element and wait for it. */
 const loadImage = (src: string): Promise<HTMLImageElement> =>
 	new Promise((resolve, reject) => {
@@ -318,6 +339,9 @@ export async function pptxToImages(
 			// ── Shape fill and outline ───────────────────────────────
 			const spPr = shape.getElementsByTagName('p:spPr')[0];
 			if (spPr) {
+				const prstGeom = spPr.getElementsByTagName('a:prstGeom')[0];
+				const geom = prstGeom?.getAttribute('prst') ?? 'rect';
+
 				// Only look for solidFill as direct child of spPr (not inside a:ln)
 				let shapeFill: Element | null = null;
 				for (const child of Array.from(spPr.children)) {
@@ -330,7 +354,11 @@ export async function pptxToImages(
 					const srgb = shapeFill.getElementsByTagName('a:srgbClr')[0];
 					if (srgb) {
 						ctx.fillStyle = `#${srgb.getAttribute('val')}`;
-						ctx.fillRect(x, y, w || 1, h || 1);
+						if (drawPresetPath(ctx, geom, x, y, w, h)) {
+							ctx.fill();
+						} else {
+							ctx.fillRect(x, y, w || 1, h || 1);
+						}
 					}
 				}
 
@@ -343,12 +371,12 @@ export async function pptxToImages(
 							const lnW = Math.max(1, emuToPx(parseEmu(ln.getAttribute('w'))));
 							ctx.strokeStyle = lnColor;
 							ctx.lineWidth = lnW;
-							const prstGeom = spPr.getElementsByTagName('a:prstGeom')[0];
-							const geom = prstGeom?.getAttribute('prst') ?? 'rect';
 							if (geom === 'line') {
 								ctx.beginPath();
 								ctx.moveTo(x, y);
 								ctx.lineTo(x + w, y + h);
+								ctx.stroke();
+							} else if (drawPresetPath(ctx, geom, x, y, w, h)) {
 								ctx.stroke();
 							} else {
 								ctx.strokeRect(x, y, w || 1, h || 1);

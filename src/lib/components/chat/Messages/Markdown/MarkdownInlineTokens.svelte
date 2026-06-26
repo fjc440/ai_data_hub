@@ -85,13 +85,6 @@
 			const path = href.slice('terminal-preview://'.length);
 			showControls.set(true);
 			showFileNavPath.set(path);
-			// Retry after 200ms: FileNav may not be mounted yet when the first
-			// emission fires (panel just opened), so the store value gets consumed
-			// before the subscription handler can act on it. The second emission
-			// lands once the component is fully mounted and ready.
-			setTimeout(() => {
-				showFileNavPath.set(path);
-			}, 300);
 			return;
 		}
 		try {

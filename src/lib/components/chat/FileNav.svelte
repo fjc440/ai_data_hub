@@ -785,14 +785,12 @@
 	};
 
 	// ── Lifecycle ────────────────────────────────────────────────────────
-	onMount(async () => {
-		const terminal = getTerminal();
-		if (!terminal) return;
-
+	onMount(() => {
+		let destroyed = false;
 		let handledDisplayFile = false;
 
 		const unsubFileNav = showFileNavPath.subscribe(async (filePath) => {
-			if (!filePath || !selectedTerminal) return;
+			if (destroyed || !filePath || !selectedTerminal) return;
 			handledDisplayFile = true;
 			handlingDisplayFile = true;
 			try {
@@ -805,7 +803,9 @@
 
 				// Always reload directory to ensure entries are fresh
 				await loadDir(dir);
+				if (destroyed) return;
 				await tick();
+				if (destroyed) return;
 
 				const entry = entries.find((e) => e.name === fileName);
 				if (entry) {
@@ -820,7 +820,7 @@
 		});
 
 		const unsubFileNavDir = showFileNavDir.subscribe(async (filePath) => {
-			if (!filePath || !selectedTerminal) return;
+			if (destroyed || !filePath || !selectedTerminal) return;
 			showFileNavDir.set(null);
 			filePath = normalizePath(filePath);
 
@@ -830,32 +830,44 @@
 			if (selectedFile) {
 				if (selectedFile === filePath || currentPath.startsWith(dir)) {
 					const fileName = selectedFile.split('/').pop() ?? '';
+					if (destroyed) return;
 					await openEntry({ name: fileName, type: 'file', size: 0 });
 				}
 			} else {
 				if (currentPath.startsWith(dir) || dir.startsWith(currentPath)) {
+					if (destroyed) return;
 					await loadDir(currentPath);
 				}
 			}
 		});
 
-		if (!handledDisplayFile) {
+		const init = async () => {
+			const terminal = getTerminal();
+			if (!terminal || destroyed) return;
+
+			if (handledDisplayFile) {
+				mounted = true;
+				return;
+			}
+
 			loading = true;
 
 			// Discover server features on initial mount
 			const config = await getTerminalConfig(terminal.url, terminal.key);
+			if (destroyed) return;
 			terminalEnabled = config?.features?.terminal !== false;
 
 			if (chatId || savedPath === '/') {
 				// Fetch session-specific cwd from the server (or global default for new chats)
 				const rawCwd = await getCwd(terminal.url, terminal.key, chatId ?? undefined);
+				if (destroyed) return;
 				const cwd = rawCwd ? normalizePath(rawCwd) : null;
 				if (cwd) savedPath = cwd.endsWith('/') ? cwd : cwd + '/';
 			}
 			loadDir(savedPath);
-		}
 
-		mounted = true;
+			mounted = true;
+		};
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if (e.key === 'Shift') shiftKey = true;
@@ -876,7 +888,11 @@
 		window.addEventListener('blur', onBlur);
 		document.addEventListener('visibilitychange', onVisibilityChange);
 
+		init();
+
 		return () => {
+			destroyed = true;
+			mounted = false;
 			unsubFileNav();
 			unsubFileNavDir();
 			window.removeEventListener('keydown', onKeyDown);
