@@ -16,6 +16,7 @@
 	import Image from './Image.svelte';
 	import FullHeightIframe from './FullHeightIframe.svelte';
 	import IntentMenuPanel from '../chat/Messages/IntentMenuPanel.svelte';
+	import ProductGalleryPanel from '../chat/Messages/ProductGalleryPanel.svelte';
 	import { settings } from '$lib/stores';
 
 	export let id: string = '';
@@ -106,7 +107,7 @@
 		}
 	}
 
-	function extractIntentMenuSchema(panelHtml: string): IntentMenuSchema | null {
+	function extractPanelSchema(panelHtml: string): any {
 		if (!panelHtml) return null;
 
 		const detailsTagMatch = panelHtml.match(/<details\b([^>]*)>/i);
@@ -122,10 +123,13 @@
 
 		const payload = value as Record<string, unknown>;
 		const panel = typeof payload.panel === 'string' ? payload.panel : '';
-		const hasIntentMenuPanel =
-			panel.includes('type="intent_menu"') || panel.includes("type='intent_menu'");
+		const hasRenderablePanel =
+			panel.includes('type="intent_menu"') ||
+			panel.includes("type='intent_menu'") ||
+			panel.includes('type="product_gallery"') ||
+			panel.includes("type='product_gallery'");
 
-		if (!hasIntentMenuPanel) {
+		if (!hasRenderablePanel) {
 			return null;
 		}
 
@@ -146,7 +150,7 @@
 	$: toolCardResult = extractToolCardProtocolResult(parsedResult);
 	$: toolCardPanelSchema =
 		typeof toolCardResult?.panel === 'string'
-			? extractIntentMenuSchema(toolCardResult.panel)
+			? extractPanelSchema(toolCardResult.panel)
 			: null;
 	$: executingLabel = $i18n
 		.t('Executing **{{NAME}}**...', {
@@ -315,7 +319,11 @@
 
 		{#if isDone && messageDone && showProtocolPanel && toolCardResult && toolCardPanelSchema}
 			<div class="mt-3 space-y-3">
-				<IntentMenuPanel schema={toolCardPanelSchema} />
+				{#if toolCardPanelSchema.type === 'product_gallery'}
+					<ProductGalleryPanel schema={toolCardPanelSchema} />
+				{:else}
+					<IntentMenuPanel schema={toolCardPanelSchema} />
+				{/if}
 			</div>
 		{/if}
 	{/if}
