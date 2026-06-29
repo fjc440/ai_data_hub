@@ -34,6 +34,10 @@
 	let url = '';
 	let key = '';
 	let auth_type = 'bearer';
+	let auto_token_url = '';
+	let auto_token_api_key = '';
+	let auto_token_username = '';
+	let auto_token_password = '';
 
 	let connectionType = 'external';
 	let provider = '';
@@ -101,6 +105,14 @@
 				key,
 				config: {
 					auth_type,
+					...(auth_type === 'auto_token'
+						? {
+								auto_token_url,
+								auto_token_api_key,
+								auto_token_username,
+								auto_token_password
+							}
+						: {}),
 					...(provider ? { provider } : azure ? { azure: true } : {}),
 					api_version: apiVersion,
 					...(_headers ? { headers: _headers } : {})
@@ -189,6 +201,14 @@
 				connection_type: connectionType,
 				auth_type,
 				headers: headers ? JSON.parse(headers) : undefined,
+				...(auth_type === 'auto_token'
+					? {
+							auto_token_url,
+							auto_token_api_key,
+							auto_token_username,
+							auto_token_password
+						}
+					: {}),
 				...(provider ? { provider } : !ollama && azure ? { azure: true } : {}),
 				...(azure ? { api_version: apiVersion } : {}),
 				...(apiType ? { api_type: apiType } : {})
@@ -203,6 +223,10 @@
 		url = '';
 		key = '';
 		auth_type = 'bearer';
+		auto_token_url = '';
+		auto_token_api_key = '';
+		auto_token_username = '';
+		auto_token_password = '';
 		prefixId = '';
 		tags = [];
 		modelIds = [];
@@ -217,6 +241,11 @@
 			headers = connection.config?.headers
 				? JSON.stringify(connection.config.headers, null, 2)
 				: '';
+
+			auto_token_url = connection.config?.auto_token_url ?? '';
+			auto_token_api_key = connection.config?.auto_token_api_key ?? '';
+			auto_token_username = connection.config?.auto_token_username ?? '';
+			auto_token_password = connection.config?.auto_token_password ?? '';
 
 			enable = connection.config?.enable ?? true;
 			tags = connection.config?.tags ?? [];
@@ -385,6 +414,7 @@
 										>
 											<option value="none">{$i18n.t('None')}</option>
 											<option value="bearer">{$i18n.t('Bearer')}</option>
+											<option value="auto_token">{$i18n.t('Auto Token')}</option>
 
 											{#if !ollama}
 												<option value="session">{$i18n.t('Session')}</option>
@@ -405,6 +435,10 @@
 												placeholder={$i18n.t('API Key')}
 												required={false}
 											/>
+										{:else if auth_type === 'auto_token'}
+											<div class="text-xs self-center translate-y-[1px] text-gray-500 dark:text-gray-400">
+												{$i18n.t('Token fetched automatically from APIHub')}
+											</div>
 										{:else if auth_type === 'none'}
 											<div
 												class={`text-xs self-center translate-y-[1px] ${($settings?.highContrastMode ?? false) ? 'text-gray-800 dark:text-gray-100' : 'text-gray-500'}`}
@@ -434,6 +468,74 @@
 								</div>
 							</div>
 						</div>
+
+						{#if auth_type === 'auto_token'}
+							<div class="px-1 mt-2">
+								<div class="flex flex-col gap-2">
+									<div class="flex flex-col w-full">
+										<label
+											for="auto-token-url"
+											class={`mb-0.5 text-xs ${($settings?.highContrastMode ?? false) ? 'text-gray-800 dark:text-gray-100' : 'text-gray-500'}`}
+										>
+											{$i18n.t('Token URL')}
+										</label>
+										<input
+											id="auto-token-url"
+											class={`w-full rounded-lg py-2 px-4 text-sm bg-transparent ${($settings?.highContrastMode ?? false) ? 'placeholder:text-gray-700 dark:placeholder:text-gray-100' : 'outline-hidden placeholder:text-gray-300 dark:placeholder:text-gray-700'}`}
+											bind:value={auto_token_url}
+											placeholder="https://apihub-us-test.lenovo.com/token"
+											required
+										/>
+									</div>
+
+									<div class="flex flex-col w-full">
+										<label
+											for="auto-token-api-key"
+											class={`mb-0.5 text-xs ${($settings?.highContrastMode ?? false) ? 'text-gray-800 dark:text-gray-100' : 'text-gray-500'}`}
+										>
+											{$i18n.t('X-API-KEY (Client Key)')}
+										</label>
+										<SensitiveInput
+											id="auto-token-api-key"
+											bind:value={auto_token_api_key}
+											placeholder={$i18n.t('Enter your APIHub Client Key')}
+											required={true}
+										/>
+									</div>
+
+									<div class="flex flex-col w-full">
+										<label
+											for="auto-token-username"
+											class={`mb-0.5 text-xs ${($settings?.highContrastMode ?? false) ? 'text-gray-800 dark:text-gray-100' : 'text-gray-500'}`}
+										>
+											{$i18n.t('Username (Account Name)')}
+										</label>
+										<input
+											id="auto-token-username"
+											class={`w-full rounded-lg py-2 px-4 text-sm bg-transparent ${($settings?.highContrastMode ?? false) ? 'placeholder:text-gray-700 dark:placeholder:text-gray-100' : 'outline-hidden placeholder:text-gray-300 dark:placeholder:text-gray-700'}`}
+											bind:value={auto_token_username}
+											placeholder={$i18n.t('Enter your APIHub username')}
+											required
+										/>
+									</div>
+
+									<div class="flex flex-col w-full">
+										<label
+											for="auto-token-password"
+											class={`mb-0.5 text-xs ${($settings?.highContrastMode ?? false) ? 'text-gray-800 dark:text-gray-100' : 'text-gray-500'}`}
+										>
+											{$i18n.t('Password (Client Secret)')}
+										</label>
+										<SensitiveInput
+											id="auto-token-password"
+											bind:value={auto_token_password}
+											placeholder={$i18n.t('Enter your APIHub Client Secret')}
+											required={true}
+										/>
+									</div>
+								</div>
+							</div>
+						{/if}
 
 						{#if !ollama && !direct}
 							<div class="flex gap-2 mt-2">

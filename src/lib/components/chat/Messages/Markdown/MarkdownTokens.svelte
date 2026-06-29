@@ -24,6 +24,7 @@
 	import ConsecutiveDetailsGroup from './ConsecutiveDetailsGroup.svelte';
 	import IntentMenuPanel from '$lib/components/chat/Messages/IntentMenuPanel.svelte';
 	import ProductGalleryPanel from '$lib/components/chat/Messages/ProductGalleryPanel.svelte';
+	import ProductRecommendationPanel from '$lib/components/chat/Messages/ProductRecommendationPanel.svelte';
 
 	import HtmlToken from './HTMLToken.svelte';
 	import Clipboard from '$lib/components/icons/Clipboard.svelte';
@@ -588,6 +589,13 @@
 				{@const schema = parseIntentMenuSchema(token.attributes.arguments)}
 				{#if schema}
 					<ProductGalleryPanel {schema} />
+				{/if}
+			{/if}
+		{:else if token?.attributes?.type === 'product_recommendation'}
+			{#if done}
+				{@const schema = parseIntentMenuSchema(token.attributes.arguments)}
+				{#if schema}
+					<ProductRecommendationPanel {schema} onSelect={(text) => onMenuSelect(text)} />
 				{/if}
 			{/if}
 		{:else if token?.attributes?.type === 'tool_calls'}

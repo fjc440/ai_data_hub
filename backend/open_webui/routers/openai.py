@@ -64,6 +64,7 @@ from open_webui.utils.session_pool import (
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.headers import include_user_info_headers, get_custom_headers
 from open_webui.utils.anthropic import is_anthropic_url, get_anthropic_models
+from open_webui.utils.apihub_token import get_token as get_apihub_token
 
 log = logging.getLogger(__name__)
 
@@ -184,8 +185,14 @@ async def get_headers_and_cookies(
     token = None
     auth_type = config.get('auth_type')
 
-    if auth_type == 'bearer' or auth_type is None:
-        # Default to bearer if not specified
+    if auth_type == 'auto_token':
+        token = await get_apihub_token({
+            'token_url': config.get('auto_token_url', ''),
+            'api_key': config.get('auto_token_api_key', ''),
+            'username': config.get('auto_token_username', ''),
+            'password': config.get('auto_token_password', ''),
+        })
+    elif auth_type == 'bearer' or auth_type is None:
         token = f'{key}'
     elif auth_type == 'none':
         token = None
