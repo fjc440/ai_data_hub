@@ -125,31 +125,35 @@
 	{#if schema.layout === 'groups' && schema.groups}
 		<div class="flex gap-3">
 			{#each schema.groups as group}
-				<div class="flex flex-1 flex-col gap-2">
+				<div
+					class="flex flex-1 flex-col overflow-hidden rounded-[12px] border border-[#e5e7eb] dark:border-gray-700"
+				>
 					<div
-						class="pb-1 text-center text-[13px] font-medium text-[#111] dark:text-gray-100"
+						class="border-b border-[#e5e7eb] bg-[#fafafa] px-3.5 py-2.5 text-center text-[13px] font-semibold tracking-[0.02em] text-[#1a1a1a] dark:border-gray-700 dark:bg-gray-800/40 dark:text-gray-100"
 					>
 						{group.label}
 					</div>
-					{#each group.options as option}
-						{@const text = getSubmitText(option)}
-						{@const sel = isSelected(text)}
-						{@const optionDisabled = isOptionDisabled(option)}
-						<button
-							type="button"
-							disabled={submitted || optionDisabled}
-							on:click={() => handleOptionClick(option)}
-							class={`w-full rounded-[18px] border px-4 py-2.5 text-center text-[13px] transition-all duration-150 ${
-								sel
-									? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
-									: optionDisabled
-										? 'cursor-not-allowed border-[#e5e5e5] bg-[#f7f7f8] text-[#aaa] opacity-60 dark:border-gray-700 dark:bg-white/5 dark:text-gray-600'
-										: 'border-[#e5e5e5] bg-white text-[#676767] hover:border-[#999] hover:bg-[#f7f7f8] hover:text-[#111] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
-							} ${submitted && !sel ? 'opacity-40' : ''} ${submitted ? 'cursor-default' : optionDisabled ? '' : 'cursor-pointer'}`}
-						>
-							{getOptionLabel(option)}
-						</button>
-					{/each}
+					<div class="flex flex-col gap-1.5 p-3.5">
+						{#each group.options as option}
+							{@const text = getSubmitText(option)}
+							{@const sel = isSelected(text)}
+							{@const optionDisabled = isOptionDisabled(option)}
+							<button
+								type="button"
+								disabled={submitted || optionDisabled}
+								on:click={() => handleOptionClick(option)}
+								class={`w-full rounded-[6px] border px-3 py-2 text-center text-[13px] leading-[1.4] transition-all duration-150 active:scale-[0.97] ${
+									sel
+										? 'border-[#111] bg-[#f7f7f8] text-[#111] shadow-[0_0_0_1px_#111] dark:border-gray-100 dark:bg-white/10 dark:text-gray-100'
+										: optionDisabled
+											? 'cursor-not-allowed border-[#e5e7eb] bg-[#f7f7f8] text-[#aaa] opacity-60 dark:border-gray-700 dark:bg-white/5 dark:text-gray-600'
+											: 'border-[#e5e7eb] bg-white text-[#1a1a1a] hover:border-[#d1d5db] hover:bg-[#f4f4f5] dark:border-gray-700 dark:bg-transparent dark:text-gray-300 dark:hover:border-gray-500 dark:hover:bg-white/5 dark:hover:text-gray-100'
+								} ${submitted && !sel ? 'opacity-40' : ''} ${submitted ? 'cursor-default' : optionDisabled ? '' : 'cursor-pointer'}`}
+							>
+								{getOptionLabel(option)}
+							</button>
+						{/each}
+					</div>
 				</div>
 			{/each}
 		</div>
