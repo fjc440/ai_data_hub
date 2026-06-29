@@ -241,9 +241,10 @@
 					: content;
 
 				if (!done) {
-					// Keep complete intent_menu blocks renderable during streaming.
+					// Keep complete intent_menu / product_recommend blocks renderable during streaming.
 					// Only strip a trailing incomplete opener so raw HTML never flashes.
 					c = c.replace(/<details type="intent_menu"(?:(?!<\/details>)[\s\S])*$/g, '');
+					c = c.replace(/<details type="product_recommend"(?:(?!<\/details>)[\s\S])*$/g, '');
 				}
 				return c;
 			})()}
